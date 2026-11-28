@@ -2246,5 +2246,16 @@
 "Ouvrir la rue contributeurs à la carte",
 "Carte de Mexico",
 "Les limites n'ont pas chargé.",
-"Limites"
+"Limites",
+"Toute la ville de Mexico",
+"Limites d'Alcaldía depuis OpenStreetMap, récupérées {0}{1}{2}. Les résultats sont limités à la zone que vous choisissez.",
+"cellules dans",
+"en",
+"toujours dans",
+"Couverture des résultats uniquement",
+"Cellules conservées dont le centre se trouve à l'intérieur de l'arrondissement:",
+"Limite d'Alcaldía depuis OpenStreetMap, récupéré {0}{1}{2} simplifié à environ {3} m. Pas un dossier de frontière officiel.",
+"Garder les cellules les plus chaudes {0}, classées dans toute la ville: chaleur de surface au moins {1} °C au-dessus de la ville typique.",
+"Les cellules sur la bordure de l'arrondissement comptent où leur centre tombe; les limites sont de OpenStreetMap, pas un fichier officiel.",
+"Les limites de l'arrondissement n'ont pas été chargées, les résultats ne peuvent donc pas être limités à un arrondissement."
 ]

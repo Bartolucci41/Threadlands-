@@ -2246,5 +2246,16 @@
 "OpenStreet Contribuidores do mapa",
 "Mapa da Cidade do México",
 "Os limites do borough não carregaram.",
-"Limites de contorno"
+"Limites de contorno",
+"Toda a Cidade do México",
+"Limites de Alcaldía do OpenStreetMap, obtidos {0}{1}{2}. Os resultados são limitados à área que você escolher.",
+"células em",
+"em",
+"ainda em",
+"Apenas os resultados cobrem",
+"Células mantidas cujo centro é dentro do bairro:",
+"Limite de Alcaldía do OpenStreetMap, obtido {0}{1}{2} simplificado para cerca de {3} m. Não é um ficheiro oficial.",
+"Mantive o mais quente {0} de células, classificadas em toda a cidade: calor de superfície, pelo menos {1} ° C acima do típico da cidade.",
+"Células na borda do bairro contam onde seu centro cai; os limites são do OpenStreetMap, não um arquivo oficial.",
+"Os limites do borough não carregaram, então os resultados não podem ser limitados a um bairro."
 ]
