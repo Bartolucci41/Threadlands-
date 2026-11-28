@@ -1,6 +1,6 @@
 name: Map fixtures
 # Fetches what the map workspace needs from outside:
-# - schools for Mexico City from OpenStreetMap (saved to data/layers/, with the date and attribution)
+# - schools and alcaldía (borough) boundaries for Mexico City from OpenStreetMap (saved to data/layers/, with the date and attribution)
 # - a small set of OpenFreeMap vector tiles, fonts and terrain tiles for local testing (saved to the "fixtures" branch, never served by the site)
 on:
   push:
@@ -38,10 +38,61 @@ jobs:
           json.dump({'layer': 'schools', 'source': 'OpenStreetMap contributors (ODbL)', 'query': 'amenity=school, nodes and areas', 'fetched': datetime.date.today().isoformat(), 'count': len(pts), 'note': 'Only schools mapped in OpenStreetMap; coverage may be incomplete.', 'points': pts}, open('data/layers/mexico-city/schools.json', 'w'), ensure_ascii=False, separators=(',', ':'))
           print(len(pts), 'schools')
           PY
+      - name: Borough boundaries from OpenStreetMap
+        run: |
+          python3 - <<'PY'
+          import json, os, re, unicodedata, urllib.parse, urllib.request, datetime
+          q = '[out:json][timeout:180];area["ISO3166-2"="MX-CMX"]->.a;rel(area.a)["boundary"="administrative"]["admin_level"="6"];out geom;'
+          data = None
+          for u in ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']:
+              try:
+                  r = urllib.request.urlopen(urllib.request.Request(u, data=urllib.parse.urlencode({'data': q}).encode(), headers={'User-Agent': 'Threadlands map fixtures (threadlands.org)'}), timeout=200)
+                  data = json.loads(r.read()); break
+              except Exception as e:
+                  print('failed', u, e)
+          if not data: raise SystemExit('no Overpass server answered')
+          def stitch(ways):
+              segs = [w for w in ways if len(w) > 1]; rings = []
+              while segs:
+                  cur = segs.pop(0)
+                  while cur[0] != cur[-1]:
+                      for i, sg in enumerate(segs):
+                          if sg[0] == cur[-1]: cur = cur + sg[1:]; break
+                          if sg[-1] == cur[-1]: cur = cur + sg[::-1][1:]; break
+                      else: break
+                      segs.pop(i)
+                  if cur[0] == cur[-1] and len(cur) >= 4: rings.append(cur)
+              return rings
+          def rdp(pts, eps):
+              if len(pts) < 3: return pts
+              (x1, y1), (x2, y2) = pts[0], pts[-1]; dx, dy = x2 - x1, y2 - y1; L = (dx * dx + dy * dy) ** 0.5 or 1e-12
+              dmax, k = 0, 0
+              for i in range(1, len(pts) - 1):
+                  d = abs(dy * pts[i][0] - dx * pts[i][1] + x2 * y1 - y2 * x1) / L
+                  if d > dmax: dmax, k = d, i
+              if dmax <= eps: return [pts[0], pts[-1]]
+              return rdp(pts[:k + 1], eps)[:-1] + rdp(pts[k:], eps)
+          def slug(s):
+              s = unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower()
+              return re.sub(r'[^a-z0-9]+', '-', s).strip('-')
+          out = []
+          for el in data['elements']:
+              if el.get('type') != 'relation': continue
+              t = el.get('tags') or {}
+              ways = [[(round(p['lon'], 6), round(p['lat'], 6)) for p in m.get('geometry') or []] for m in el.get('members', []) if m.get('type') == 'way' and m.get('role') in ('outer', '')]
+              rings = [[[round(x, 5), round(y, 5)] for x, y in rdp(r, 0.00012)] for r in stitch(ways)]
+              rings = [r for r in rings if len(r) >= 4]
+              if not rings: print('no rings for', t.get('name')); continue
+              out.append({'name': t.get('name', ''), 'slug': slug(t.get('name', '')), 'osm': el['id'], 'rings': rings})
+          out.sort(key=lambda a: a['name'])
+          print(len(out), 'boroughs:', ', '.join(a['name'] for a in out))
+          if not 10 <= len(out) <= 20: raise SystemExit('unexpected number of boroughs; not saving')
+          json.dump({'layer': 'boroughs', 'source': 'OpenStreetMap contributors (ODbL)', 'query': 'boundary=administrative, admin_level=6, inside MX-CMX', 'fetched': datetime.date.today().isoformat(), 'count': len(out), 'note': 'Alcaldía boundaries as mapped in OpenStreetMap, simplified to about 15 m. Not an official boundary file.', 'areas': out}, open('data/layers/mexico-city/boroughs.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+          PY
       - name: Save schools
         run: |
           git config user.name "threadlands-bot"; git config user.email "threadlands-bot@users.noreply.github.com"
-          git add data/layers; git commit -m "Map layer: Mexico City schools from OpenStreetMap" || true
+          git add data/layers; git commit -m "Map layers: Mexico City schools and borough boundaries from OpenStreetMap" || true
           git pull --rebase origin main && git push || true
       - name: Test tiles, fonts and terrain
         run: |
