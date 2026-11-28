@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Nunito:wght@700&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="../assets/site.css?v=92">
+<link rel="stylesheet" href="../assets/site.css?v=93">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
 <script src="../assets/i18n.js?v=4" defer></script>
 <script src="../assets/feedback.js?v=1" defer></script>
@@ -119,7 +119,34 @@
     </section>
 
     <section class="mw-pane" id="pane-compare" role="tabpanel" aria-labelledby="tab-compare" hidden>
-      <h2 class="mw-sh">Compare and explore</h2>
+      <h2 class="mw-sh">Compare options for a decision</h2>
+      <p class="mw-note" id="mw-cneed">Make a map first, with Ask or Layers. Then compare versions of it here, choose one and save it as a brief.</p>
+      <div class="mw-cmp" id="mw-cmp" hidden>
+        <label class="mw-lab" for="mw-cq">Decision question</label>
+        <input type="text" class="mw-in" id="mw-cq" maxlength="160">
+        <label class="mw-lab" for="mw-cv">What changes between options</label>
+        <select class="mw-sel" id="mw-cv"></select>
+        <div class="mw-cvals" id="mw-cvals"></div>
+        <p class="mw-note" id="mw-cfixed"></p>
+        <button type="button" class="btn btn-primary mw-sm" id="mw-crun">Compare options</button>
+        <div id="mw-cres" hidden>
+          <div class="mw-ctab-wrap"><table class="mw-ctab" id="mw-ctab"></table></div>
+          <p class="mw-note">Choose the option you would take forward. Tap Show to see it on the map.</p>
+          <label class="mw-lab" for="mw-cwhy">Why this option</label>
+          <textarea id="mw-cwhy" rows="2" maxlength="400" placeholder="For example: reaches most schools while keeping the pilot small enough to visit every site"></textarea>
+          <label class="mw-lab" for="mw-cname">Name</label>
+          <input type="text" class="mw-in" id="mw-cname" maxlength="90">
+          <div class="mw-acts">
+            <button type="button" class="btn btn-primary mw-sm" id="mw-csave">Save analysis</button>
+            <button type="button" class="btn mw-sm" id="mw-cbrief">Open the brief</button>
+          </div>
+          <p class="mw-msg" id="mw-cmsg" role="status"></p>
+        </div>
+      </div>
+      <h2 class="mw-sh">Saved analyses</h2>
+      <ul class="mw-saved" id="mw-saved"></ul>
+      <p class="mw-note">Saved in this browser. Each one has a link that reopens it and recomputes the numbers from the current data.</p>
+      <h2 class="mw-sh">Compare with the 2050 scenario</h2>
       <div class="mw-tools">
         <button type="button" class="btn" id="mw-swipe" aria-pressed="false">Compare: today and the wetland scenario</button>
         <button type="button" class="btn" id="mw-3d" aria-pressed="false">3D terrain and buildings</button>
@@ -137,6 +164,7 @@
       <ul class="mw-cant" id="mw-cant"></ul>
       <div class="mw-acts">
         <button type="button" class="btn mw-sm" id="mw-tolayers">Adjust in Layers</button>
+        <button type="button" class="btn mw-sm" id="mw-tocmp">Compare options and save</button>
         <button type="button" class="btn mw-sm" id="mw-undo">Undo</button>
         <button type="button" class="btn mw-sm" id="mw-share">Copy link to this map</button>
         <button type="button" class="btn btn-primary mw-sm" id="mw-draft">Start a draft effort</button>
@@ -147,6 +175,7 @@
     <p class="mw-foot">Every result shows its layers, filters, sources and resolution. The calculations behind heat and tree cover are the same ones used across Threadlands; <a href="../how-it-works/">see the methods</a>.</p>
   </aside>
 </main>
+<article class="mw-brief" id="mw-brief" hidden aria-labelledby="br-h"></article>
 <footer class="site-foot2">
   <div class="wrap foot-grid">
     <div class="foot-brand"><a class="wordmark foot-wm" href="../" translate="no">Threadlands</a><p>A civic climate map. See what&rsquo;s happening where you live, map what you notice, and explore what could change.</p><button type="button" class="fb-btn" data-feedback=""><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Send feedback</button></div>
@@ -354,9 +383,8 @@
     if (M && M.getLayer('boroughs-sel')) M.setFilter('boroughs-sel', ['==', ['get', 'slug'], slug || '']);
     var a = areaOf(slug); if (a && fly && M) M.fitBounds(areaBounds(a), { padding: 30, duration: 800 });
   }
-  function run(r, understood, push, scroll) {
-    if (!DET) return;
-    if (push !== false && RES) HIST.push(RES.r);
+  // One calculation for the map, the option comparison and the brief
+  function compute(r) {
     var c = DET.c, n = DET.n, keep = new Uint8Array(n).fill(1), steps = [], hasAny = false;
     var heatCut = r.heat != null ? q(c.heat, r.heat) : null;
     var SG = SCH && SCH.points && SCH.points.length ? grid(SCH.points.map(function (p) { return [p[0], p[1]]; }), 0.01) : null;
@@ -378,9 +406,23 @@
       if (r.school != null && SG && !(nearestKm(SG, c.lat[i], c.lng[i], r.school / 1000) <= r.school / 1000)) { keep[i] = 0; continue; }
       if (r.noshade != null && PG && nearestKm(PG, c.lat[i], c.lng[i], r.noshade / 1000) <= r.noshade / 1000) { keep[i] = 0; continue; }
     }
-    if (!hasAny) { msg('Nothing to map yet. Try one of the recipes, or mention heat, trees, schools or people.'); return; }
-    var cnt = 0, ppl = 0, sch = 0;
+    var cnt = 0, ppl = 0;
     for (i = 0; i < n; i++) if (keep[i]) { cnt++; ppl += c.pop[i] || 0; }
+    return { r: r, keep: keep, cnt: cnt, ppl: ppl, steps: steps, hasAny: hasAny, AR: AR };
+  }
+  function cantList(r, AR) {
+    var cant = ['<span>Street-level shade, private trees and building shadows are not in these layers.</span>', '<span>Each result is a cell about 140 m across, not a single street or corner.</span>'];
+    if (r.school != null) cant.push('<span>Schools missing from OpenStreetMap are not counted, and access routes to schools aren’t known.</span>');
+    if (r.noshade != null) cant.push('<span>Only projects and efforts listed on Threadlands are excluded; the illustrative example is not counted.</span>');
+    if (AR) cant.push('<span>Cells on the borough edge count where their center falls; boundaries are from OpenStreetMap, not an official file.</span>');
+    return cant;
+  }
+  function run(r, understood, push, scroll) {
+    if (!DET) return;
+    var X = compute(r);
+    if (!X.hasAny) { msg('Nothing to map yet. Try one of the recipes, or mention heat, trees, schools or people.'); return; }
+    if (push !== false && RES) HIST.push(RES.r);
+    var keep = X.keep, cnt = X.cnt, ppl = X.ppl, steps = X.steps, AR = X.AR;
     RES = { r: r, keep: keep, cnt: cnt, ppl: ppl, steps: steps };
     paintResult();
     var cellKm2 = DET.ix.cell_km2 || 0.015;
@@ -393,10 +435,7 @@
     $('#mw-understood').innerHTML = understood || '';
     $('#mw-sum').innerHTML = (noBor ? '<p class="mw-scope warn"><b><span>Results cover all of</span> ' + where + '.</b> <span>Borough boundaries didn’t load, so results can’t be limited to one borough.</span></p>' : AR ? '<p class="mw-scope"><span>Results cover only</span> <b>' + esc(AR.name) + '</b>.</p>' : '<p class="mw-scope"><span>Results cover all of</span> ' + where + '.</p>') + '<p class="mw-big"><b>' + cnt.toLocaleString('en-US') + '</b> <span>cells match</span></p><p><span>Roughly</span> <b>' + (cnt * cellKm2).toFixed(1) + ' km²</b> <span>where about</span> <b>' + T.fmtN(ppl) + '</b> <span>people live.</span></p>';
     $('#mw-steps').innerHTML = steps.map(function (s) { return '<li><label><input type="checkbox" checked data-step="' + s.k + '"> ' + (s.h || '<span>' + s.t + '</span>') + '</label>' + (s.s ? '<small>' + esc(s.s) + '</small>' : '') + '</li>'; }).join('');
-    var cant = ['<span>Street-level shade, private trees and building shadows are not in these layers.</span>', '<span>Each result is a cell about 140 m across, not a single street or corner.</span>'];
-    if (r.school != null) cant.push('<span>Schools missing from OpenStreetMap are not counted, and access routes to schools aren’t known.</span>');
-    if (r.noshade != null) cant.push('<span>Only projects and efforts listed on Threadlands are excluded; the illustrative example is not counted.</span>');
-    if (AR) cant.push('<span>Cells on the borough edge count where their center falls; boundaries are from OpenStreetMap, not an official file.</span>');
+    var cant = cantList(r, AR);
     $('#mw-cant').innerHTML = cant.map(function (x) { return '<li>' + x + '</li>'; }).join('');
     $('#mw-undo').disabled = !HIST.length;
     $('#mw-draftbox').hidden = true;
@@ -418,16 +457,16 @@
   function enc(r) { return Object.keys(r).filter(function (k) { return r[k] != null && r[k] !== ''; }).map(function (k) { return k + ':' + r[k]; }).join(','); }
   function dec(s) { var r = {}; (s || '').split(',').forEach(function (p) { var kv = p.split(':'); if (kv[0] && kv[1] != null && /^(heat|tree|school|noshade|people)$/.test(kv[0])) r[kv[0]] = +kv[1]; else if (kv[0] === 'area' && /^[a-z0-9-]+$/.test(kv[1] || '')) r.area = kv[1]; }); return r; }
   function writeHash() {
-    var c = M ? M.getCenter() : null, h = '#' + SLUG + '?' + (RES ? 'r=' + enc(RES.r) + '&' : '') + (c ? 'v=' + c.lat.toFixed(4) + ',' + c.lng.toFixed(4) + ',' + M.getZoom().toFixed(1) : '') + (DR.length ? '&d=' + encDraw() : '');
+    var c = M ? M.getCenter() : null, h = '#' + SLUG + '?' + (RES ? 'r=' + enc(RES.r) + '&' : '') + (c ? 'v=' + c.lat.toFixed(4) + ',' + c.lng.toFixed(4) + ',' + M.getZoom().toFixed(1) : '') + (DR.length ? '&d=' + encDraw() : '') + (DEC && CROWS ? '&a=' + decParam() : '') + (document.body.classList.contains('mw-briefing') ? '&brief=1' : '');
     history.replaceState(null, '', h);
   }
   function msg(t) { $('#mw-msg').textContent = t; }
 
   function wire() {
     $('#mw-chips').innerHTML = CHIPS.map(function (ch, i) { return '<button type="button" class="mw-chip" data-chip="' + i + '">' + ch.t + '</button>'; }).join('');
-    $('#mw-chips').addEventListener('click', function (ev) { var b = ev.target.closest('[data-chip]'); if (!b) return; var ch = CHIPS[+b.dataset.chip]; $('#mw-q').value = ''; var cr = Object.assign({}, ch.r); if ($('#mw-area').value) cr.area = $('#mw-area').value; run(cr, '<span>Recipe:</span> <b>' + b.textContent + '</b>', true, true); });
+    $('#mw-chips').addEventListener('click', function (ev) { var b = ev.target.closest('[data-chip]'); if (!b) return; var ch = CHIPS[+b.dataset.chip]; $('#mw-q').value = ''; resetDec(); var cr = Object.assign({}, ch.r); if ($('#mw-area').value) cr.area = $('#mw-area').value; run(cr, '<span>Recipe:</span> <b>' + b.textContent + '</b>', true, true); });
     $('#mw-ask').addEventListener('submit', function (ev) {
-      ev.preventDefault(); var t = $('#mw-q').value.trim(); if (!t) return;
+      ev.preventDefault(); var t = $('#mw-q').value.trim(); if (!t) return; resetDec();
       var x = read(t);
       if (!x.heard.length) { $('#mw-res').hidden = false; $('#mw-understood').innerHTML = '<span>Threadlands didn’t recognize a layer in that. It can map heat, tree cover, people, schools and listed shade projects so far.</span>'; $('#mw-sum').innerHTML = ''; $('#mw-steps').innerHTML = ''; $('#mw-cant').innerHTML = ''; return; }
       var kept = !x.r.area && $('#mw-area').value; if (kept) x.r.area = kept;
@@ -454,7 +493,7 @@
     $('#mw-base').innerHTML = Object.keys(LAYERS).map(function (k) { return '<button type="button" data-ly="' + k + '" aria-pressed="' + (k === LY) + '">' + LAYERS[k].name + '</button>'; }).join('');
     $('#mw-base').addEventListener('click', function (ev) { var b = ev.target.closest('[data-ly]'); if (b) setLayer(b.dataset.ly); });
     $('#mw-tolayers').addEventListener('click', function () { setTab('layers'); });
-    wireTabs(); wireLayers(); wireDraw(); wireMapCtl();
+    wireTabs(); wireLayers(); wireDraw(); wireMapCtl(); wireCmp();
     $('#mw-3d').addEventListener('click', function () { var on = $('#mw-3d').getAttribute('aria-pressed') !== 'true'; set3D(on); if (on) toMap(); });
     $('#mw-swipe').addEventListener('click', function () { var on = $('#mw-swipe').getAttribute('aria-pressed') !== 'true'; setSwipe(on); if (on) toMap(); });
   }
@@ -572,6 +611,7 @@
     ['ask', 'layers', 'draw', 'compare'].forEach(function (k) { $('#pane-' + k).hidden = k !== t; });
     $('#mw-res').classList.toggle('mw-off', t === 'draw' || t === 'compare');
     if (t !== 'draw') setTool(null);
+    if (t === 'compare') fillCmp(DEC && $('#mw-cv').value === DEC.v);
     if (window.innerWidth < 900) { var tb = $('#mw-tabs').getBoundingClientRect(); if (tb.top < 0) $('#mw-tabs').scrollIntoView({ block: 'start' }); }
   }
   function wireTabs() {
@@ -612,7 +652,9 @@
     if ($('#mw-area').value) r.area = $('#mw-area').value;
     return r;
   }
+  function resetDec() { DEC = null; CROWS = null; var e = document.getElementById('mw-cres'); if (e) e.hidden = true; }
   function applyControls() {
+    resetDec();
     if ($('#mw-swipe').getAttribute('aria-pressed') === 'true') setSwipe(false);
     var r = fromControls();
     if (!Object.keys(r).length) { if (RES) { HIST.push(RES.r); clearResult(); } showArea(''); return; }
@@ -759,6 +801,188 @@
     $('#mw-expand').addEventListener('click', function () { setExpand($('#mw-expand').getAttribute('aria-expanded') !== 'true'); });
   }
 
+
+  // ---------- Decisions: compare versions of one analysis, choose one, save it as a brief ----------
+  var VARY = {
+    school: { label: 'Distance to a school', unit: 'm', vals: [200, 300, 500], q: 'Which school-distance threshold should we use to choose a shade pilot?', opt: function (v) { return 'Within ' + v + ' m of a school'; } },
+    heat: { label: 'Share of hottest cells', unit: '%', vals: [10, 25, 40], q: 'How hot should a place be to make the shortlist?', opt: function (v) { return 'Hottest ' + v + '% of cells'; } },
+    tree: { label: 'Tree cover below', unit: '%', vals: [3, 5, 10], q: 'What tree-cover cutoff should count as few trees?', opt: function (v) { return 'Trees cover under ' + v + '% of the ground'; } },
+    noshade: { label: 'Distance from listed shade projects', unit: 'm', vals: [300, 500, 1000], q: 'How far from existing shade projects should a new pilot be?', opt: function (v) { return 'At least ' + v + ' m from a listed shade project'; } },
+    area: { label: 'Borough', unit: '', vals: [], q: 'Which borough should the pilot start in?', opt: function (v) { var a = areaOf(v); return a ? a.name : v; } }
+  };
+  var DEC = null;   // { n: name, q: question, v: what varies, o: option values, p: chosen index, w: why, ds: data stamp, t: saved }
+  function dataStamp() { return { d: DET && DET.ix.built, s: SCH && SCH.fetched, b: BOR && BOR.fetched }; }
+  function variant(r, k, v) { var x = Object.assign({}, r); if (k === 'heat') x.heat = +(1 - v / 100).toFixed(2); else if (k === 'area') x.area = v; else x[k] = +v; return x; }
+  function baseVal(r, k) { if (k === 'heat') return r.heat != null ? Math.round((1 - r.heat) * 100) : null; return r[k] != null ? r[k] : null; }
+  function schoolsNear(keep, d) {
+    if (!SCH || !SCH.points) return null;
+    var c = DET.c, pts = []; for (var i = 0; i < DET.n; i++) if (keep[i]) pts.push([c.lat[i], c.lng[i]]);
+    if (!pts.length) return 0;
+    var G = grid(pts, 0.01), k = 0, km = d / 1000;
+    SCH.points.forEach(function (p) { if (nearestKm(G, p[0], p[1], km) <= km) k++; });
+    return k;
+  }
+  function defaultVals(k) {
+    if (k !== 'area') return VARY[k].vals.slice();
+    var cur = RES && RES.r.area || 'iztapalapa', o = [cur];
+    ['gustavo-a-madero', 'iztapalapa', 'iztacalco', 'tlahuac'].forEach(function (x) { if (o.length < 3 && o.indexOf(x) < 0 && areaOf(x)) o.push(x); });
+    return o;
+  }
+  function autoName() {
+    var r = RES ? RES.r : {}, a = r.area && areaOf(r.area);
+    return (a ? a.name : PLACE.name) + ' · ' + (DEC && DEC.v ? VARY[DEC.v].label.toLowerCase() : 'analysis');
+  }
+  function fillCmp(keepInputs) {
+    var has = !!RES;
+    $('#mw-cneed').hidden = has; $('#mw-cmp').hidden = !has;
+    if (!has) return;
+    var cur = $('#mw-cv').value || (DEC && DEC.v) || (RES.r.school != null ? 'school' : RES.r.heat != null ? 'heat' : 'area');
+    $('#mw-cv').innerHTML = Object.keys(VARY).filter(function (k) { return k !== 'area' || BOR; }).map(function (k) { return '<option value="' + k + '">' + VARY[k].label + '</option>'; }).join('');
+    $('#mw-cv').value = cur;
+    if (!keepInputs) renderVals(cur, DEC && DEC.v === cur ? DEC.o : defaultVals(cur));
+    var fixed = RES.steps.filter(function (st) { return st.k !== cur; }).map(function (st) { return st.h || '<span>' + esc(st.t) + '</span>'; });
+    $('#mw-cfixed').innerHTML = fixed.length ? '<span>Kept the same in every option:</span> ' + fixed.join(' ') : '';
+  }
+  function renderVals(k, vals) {
+    var V = VARY[k];
+    if (!$('#mw-cq').value || Object.keys(VARY).some(function (x) { return VARY[x].q === $('#mw-cq').value; })) $('#mw-cq').value = V.q;
+    $('#mw-cvals').innerHTML = vals.map(function (v, i) {
+      var lab = '<span class="mw-ol">' + 'ABC'[i] + '</span>';
+      if (k === 'area') return '<label>' + lab + ' <select class="mw-sel" data-cv="' + i + '">' + BOR.areas.map(function (a) { return '<option value="' + a.slug + '"' + (a.slug === v ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join('') + '</select></label>';
+      return '<label>' + lab + ' <input type="number" class="mw-in" inputmode="numeric" data-cv="' + i + '" value="' + v + '" min="1" max="' + (V.unit === '%' ? 60 : 2000) + '"> <span>' + V.unit + '</span></label>';
+    }).join('');
+  }
+  function readVals() { return [].map.call(document.querySelectorAll('[data-cv]'), function (e) { return e.tagName === 'SELECT' ? e.value : +e.value; }).filter(function (v) { return v !== '' && v != null && (typeof v === 'string' || v > 0); }); }
+  function compareRows(r, k, vals) {
+    var rows = vals.map(function (v) { var x = variant(r, k, v), X = compute(x); return { v: v, r: x, X: X }; });
+    var first = rows[0].X.keep, cellKm2 = DET.ix.cell_km2 || 0.015;
+    rows.forEach(function (row, i) {
+      var shared = 0; for (var j = 0; j < DET.n; j++) if (row.X.keep[j] && first[j]) shared++;
+      row.km2 = row.X.cnt * cellKm2; row.shared = shared;
+      row.sd = row.r.school != null ? row.r.school : 300;
+      row.sch = schoolsNear(row.X.keep, row.sd);
+    });
+    return rows;
+  }
+  function optLabel(k, v) { return VARY[k].opt(v); }
+  function tableHTML(k, rows, pick, interactive) {
+    var head = '<thead><tr><th scope="col"><span>Option</span></th><th scope="col"><span>Cells</span></th><th scope="col"><span>People</span></th><th scope="col"><span>Schools nearby</span></th></tr></thead>';
+    var body = rows.map(function (row, i) {
+      var note = i === 0 ? '' : (row.shared === rows[0].X.cnt && row.X.cnt >= rows[0].X.cnt ? '<small><span>Includes all of A</span></small>' : row.shared === row.X.cnt && row.X.cnt <= rows[0].X.cnt ? '<small><span>All inside A</span></small>' : '<small><span>Shares</span> ' + row.shared.toLocaleString('en-US') + ' <span>cells with A</span></small>');
+      return '<tr' + (i === pick ? ' class="pick"' : '') + '><th scope="row"><span class="mw-oh"><span class="mw-ol">' + 'ABC'[i] + '</span> ' + (k === 'area' ? '<b>' + esc(optLabel(k, row.v)) + '</b>' : '<span>' + esc(optLabel(k, row.v)) + '</span>') + '</span>' + (i === pick ? '<em class="mw-chosen"><span>Chosen</span></em>' : '') + note +
+        (interactive ? '<span class="mw-cact"><label class="mw-pick"><input type="radio" name="mw-pick" value="' + i + '"' + (i === pick ? ' checked' : '') + '> <span>Choose</span></label><button type="button" class="mw-show" data-show="' + i + '">Show</button></span>' : '') + '</th>' +
+        '<td>' + row.X.cnt.toLocaleString('en-US') + '<small>' + row.km2.toFixed(1) + ' km²</small></td><td>' + T.fmtN(row.X.ppl) + '</td><td>' + (row.sch == null ? '–' : row.sch.toLocaleString('en-US') + '<small><span>within</span> ' + row.sd + ' m</small>') + '</td></tr>';
+    }).join('');
+    return head + '<tbody>' + body + '</tbody>';
+  }
+  var CROWS = null;
+  function runCompare() {
+    if (!RES) return;
+    var k = $('#mw-cv').value, vals = readVals();
+    if (vals.length < 2) { $('#mw-cmsg').textContent = 'Enter at least two options.'; return; }
+    var base = Object.assign({}, RES.r); if (DEC && DEC.base && DEC.v) base = Object.assign({}, DEC.base);
+    if (!DEC || DEC.v !== k || JSON.stringify(DEC.o) !== JSON.stringify(vals)) DEC = { v: k, o: vals, p: DEC && DEC.v === k ? DEC.p : null, w: $('#mw-cwhy').value, n: $('#mw-cname').value, q: $('#mw-cq').value, base: base };
+    DEC.base = base; DEC.q = $('#mw-cq').value.trim() || VARY[k].q;
+    CROWS = compareRows(base, k, vals);
+    if (DEC.p != null && DEC.p >= CROWS.length) DEC.p = null;
+    $('#mw-ctab').innerHTML = tableHTML(k, CROWS, DEC.p, true);
+    $('#mw-cres').hidden = false; $('#mw-cmsg').textContent = '';
+    if (!$('#mw-cname').value) $('#mw-cname').value = autoName();
+  }
+  function decParam() {
+    var a = { n: $('#mw-cname').value.trim() || autoName(), q: DEC.q, v: DEC.v, o: DEC.o, p: DEC.p, w: $('#mw-cwhy').value.trim(), ds: DEC.ds || dataStamp(), t: DEC.t || new Date().toISOString().slice(0, 10) };
+    return encodeURIComponent(JSON.stringify(a));
+  }
+  function decHash() {
+    if (!DEC || !CROWS) return null;
+    var a = { n: $('#mw-cname').value.trim() || autoName(), q: DEC.q, v: DEC.v, o: DEC.o, p: DEC.p, w: $('#mw-cwhy').value.trim(), ds: DEC.ds || dataStamp(), t: DEC.t || new Date().toISOString().slice(0, 10) };
+    var c = M.getCenter();
+    return '#' + SLUG + '?r=' + enc(DEC.base) + '&v=' + c.lat.toFixed(4) + ',' + c.lng.toFixed(4) + ',' + M.getZoom().toFixed(1) + '&a=' + encodeURIComponent(JSON.stringify(a));
+  }
+  function savedList() { try { var x = JSON.parse(localStorage.getItem('tl-analyses-' + SLUG) || '[]'); return Array.isArray(x) ? x : []; } catch (e) { return []; } }
+  function renderSaved() {
+    var L = savedList();
+    $('#mw-saved').innerHTML = L.length ? L.map(function (x, i) {
+      return '<li><a href="' + esc(x.h) + '" data-open="' + i + '"><b>' + esc(x.n) + '</b></a><small><span>Saved</span> ' + esc(x.t) + (x.pick ? ' · <span>chose</span> ' + esc(x.pick) : '') + '</small><button type="button" class="mw-dx" data-unsave="' + i + '" aria-label="Remove">&times;</button></li>';
+    }).join('') : '<li class="mw-empty"><span>Nothing saved yet.</span></li>';
+  }
+  function saveAnalysis() {
+    var h = decHash(); if (!h) return;
+    var a = JSON.parse(decodeURIComponent(h.split('&a=')[1])), L = savedList();
+    L = L.filter(function (x) { return x.n !== a.n; });
+    L.unshift({ n: a.n, h: location.pathname + h, t: a.t, pick: a.p != null ? optLabel(a.v, a.o[a.p]) : '' });
+    try { localStorage.setItem('tl-analyses-' + SLUG, JSON.stringify(L.slice(0, 30))); $('#mw-cmsg').textContent = 'Saved. It’s in Saved analyses below, and the link opens it anywhere.'; } catch (e) { $('#mw-cmsg').textContent = 'This browser didn’t allow saving. Copy the brief link instead.'; }
+    DEC.t = a.t; DEC.ds = a.ds;
+    history.replaceState(null, '', h); renderSaved();
+  }
+  function openDecision(a, base) {
+    DEC = { n: a.n, q: a.q, v: a.v, o: a.o, p: a.p, w: a.w, ds: a.ds, t: a.t, base: base };
+    $('#mw-cname').value = a.n || ''; $('#mw-cq').value = a.q || ''; $('#mw-cwhy').value = a.w || '';
+    fillCmp(true); $('#mw-cv').value = a.v; renderVals(a.v, a.o); $('#mw-cq').value = a.q || VARY[a.v].q;
+    runCompare();
+  }
+  function wireCmp() {
+    $('#mw-tocmp').addEventListener('click', function () { setTab('compare'); });
+    $('#mw-cv').addEventListener('change', function () { renderVals($('#mw-cv').value, defaultVals($('#mw-cv').value)); fillCmp(true); $('#mw-cres').hidden = true; });
+    $('#mw-crun').addEventListener('click', runCompare);
+    $('#mw-ctab').addEventListener('change', function (ev) { if (ev.target.name === 'mw-pick') { DEC.p = +ev.target.value; $('#mw-ctab').innerHTML = tableHTML(DEC.v, CROWS, DEC.p, true); } });
+    $('#mw-ctab').addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-show]'); if (!b) return; var row = CROWS[+b.dataset.show];
+      var keepDec = DEC; run(row.r, '<span>Showing option</span> <b>' + 'ABC'[+b.dataset.show] + '</b> <span>of your comparison.</span>', true, true); DEC = keepDec;
+      if (row.r.area) showArea(row.r.area, true);
+    });
+    $('#mw-csave').addEventListener('click', saveAnalysis);
+    $('#mw-cbrief').addEventListener('click', function () { if (!decHash()) return; DEC.w = $('#mw-cwhy').value.trim(); openBrief(); writeHash(); });
+    $('#mw-saved').addEventListener('click', function (ev) {
+      var u = ev.target.closest('[data-unsave]'); if (u) { var L = savedList(); L.splice(+u.dataset.unsave, 1); try { localStorage.setItem('tl-analyses-' + SLUG, JSON.stringify(L)); } catch (e) {} renderSaved(); return; }
+      var o = ev.target.closest('[data-open]'); if (o) { ev.preventDefault(); location.href = o.getAttribute('href'); location.reload(); }
+    });
+    renderSaved();
+  }
+
+  // ---------- The brief: a reproducible record someone can print, share and rerun ----------
+  function miniMap(keep, AR) {
+    var c = DET.c, x0 = 180, x1 = -180, y0 = 90, y1 = -90, i, pts = [];
+    for (i = 0; i < DET.n; i++) if (keep[i]) { pts.push(i); x0 = Math.min(x0, c.lng[i]); x1 = Math.max(x1, c.lng[i]); y0 = Math.min(y0, c.lat[i]); y1 = Math.max(y1, c.lat[i]); }
+    if (AR) { var b = areaBounds(AR); x0 = Math.min(x0, b[0][0]); y0 = Math.min(y0, b[0][1]); x1 = Math.max(x1, b[1][0]); y1 = Math.max(y1, b[1][1]); }
+    if (!pts.length && !AR) return '';
+    var kx = Math.cos((y0 + y1) / 2 * Math.PI / 180), W = 640, pad = 12, sx = (W - 2 * pad) / Math.max(1e-6, (x1 - x0) * kx), H = Math.round((y1 - y0) * sx + 2 * pad), X = function (ln) { return (pad + (ln - x0) * kx * sx).toFixed(1); }, Y = function (la) { return (pad + (y1 - la) * sx).toFixed(1); };
+    var rad = Math.max(1.6, 0.07 / 111 * sx);
+    var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Map of the cells in the chosen option"><rect width="' + W + '" height="' + H + '" fill="#F2F0E9"/>';
+    if (AR) out += AR.rings.map(function (r) { return '<path d="M' + r.map(function (p) { return X(p[0]) + ' ' + Y(p[1]); }).join('L') + 'Z" fill="#fff" stroke="#123B38" stroke-width="1.5"/>'; }).join('');
+    out += pts.map(function (i) { return '<circle cx="' + X(c.lng[i]) + '" cy="' + Y(c.lat[i]) + '" r="' + rad.toFixed(1) + '" fill="#C4432F"/>'; }).join('');
+    var km = 2, bar = km / 111 * sx;
+    out += '<g transform="translate(' + (W - pad - bar) + ',' + (H - pad - 4) + ')"><rect width="' + bar.toFixed(1) + '" height="3" fill="#123B38"/><text x="' + (bar / 2).toFixed(1) + '" y="-5" text-anchor="middle" font-size="11" fill="#123B38">2 km</text></g></svg>';
+    return out;
+  }
+  function openBrief() {
+    if (!DEC || !CROWS) return;
+    var k = DEC.v, pick = DEC.p, chosen = pick != null ? CROWS[pick] : null, show = chosen || CROWS[0], AR = show.X.AR, now = dataStamp(), was = DEC.ds || now, changed = [];
+    if (was.d && now.d && was.d !== now.d) changed.push('<span>heat, tree and population cells</span> (' + was.d + ' → ' + now.d + ')');
+    if (was.s && now.s && was.s !== now.s) changed.push('<span>schools</span> (' + was.s + ' → ' + now.s + ')');
+    if (was.b && now.b && was.b !== now.b) changed.push('<span>borough boundaries</span> (' + was.b + ' → ' + now.b + ')');
+    var link = location.origin + location.pathname + (decHash() || '') + '&brief=1';
+    var where = AR ? AR.name : (k === 'area' ? '' : PLACE.name);
+    $('#mw-brief').innerHTML =
+      '<div class="br-bar"><button type="button" class="btn mw-sm" id="br-back">‹ <span>Back to the map</span></button><button type="button" class="btn mw-sm" id="br-print">Print or save as PDF</button><button type="button" class="btn btn-primary mw-sm" id="br-copy">Copy rerun link</button><span class="mw-msg" id="br-msg" role="status"></span></div>' +
+      '<header><p class="br-kick"><span>Threadlands analysis brief</span> · <span class="mw-proto">Prototype</span></p><h1 id="br-h">' + esc($('#mw-cname').value.trim() || autoName()) + '</h1>' +
+      '<p class="br-meta"><b>' + esc(PLACE.name) + '</b>' + (where && where !== PLACE.name ? ' · <b>' + esc(where) + '</b>' : '') + ' · <span>Saved</span> ' + esc(DEC.t || new Date().toISOString().slice(0, 10)) + ' · <span>Recomputed</span> ' + new Date().toISOString().slice(0, 10) + '</p></header>' +
+      (changed.length ? '<p class="mw-scope warn"><b><span>Data updated since this brief was saved:</span></b> ' + changed.join(', ') + '. <span>The numbers below use the current data.</span></p>' : '<p class="mw-scope"><span>Same data as when saved, so the numbers match the original.</span></p>') +
+      '<section><h2><span>Decision question</span></h2><p class="br-q">' + esc(DEC.q) + '</p></section>' +
+      '<section><h2><span>Chosen option</span></h2>' + (chosen ? '<p class="br-pick"><span class="mw-ol">' + 'ABC'[pick] + '</span> <b>' + esc(optLabel(k, chosen.v)) + '</b>: ' + chosen.X.cnt.toLocaleString('en-US') + ' <span>cells</span>, ' + chosen.km2.toFixed(1) + ' km², <span>about</span> ' + T.fmtN(chosen.X.ppl) + ' <span>people</span>' + (chosen.sch != null ? ', ' + chosen.sch + ' <span>schools within</span> ' + chosen.sd + ' m' : '') + '.</p>' + (DEC.w ? '<p><span>Why:</span> ' + esc(DEC.w) + '</p>' : '<p class="mw-note">No reason written yet.</p>') : '<p class="mw-note">No option chosen yet.</p>') + '</section>' +
+      '<section><h2><span>Options compared</span></h2><div class="mw-ctab-wrap"><table class="mw-ctab">' + tableHTML(k, CROWS, pick, false) + '</table></div><p class="mw-note"><span>People: WorldPop 2020 residents in the matching cells. Schools nearby: OpenStreetMap schools within the stated distance of any matching cell.</span></p></section>' +
+      '<section><h2><span>Map of</span> ' + (chosen ? '<span>the chosen option</span>' : '<span>option A</span>') + '</h2><figure class="br-map">' + miniMap(show.X.keep, AR) + '<figcaption><span>Each dot is a cell about 140 m across. Red cells match; the outline is the borough.</span></figcaption></figure></section>' +
+      '<section><h2><span>How it was made</span></h2><ol class="mw-steps br-steps">' + show.X.steps.map(function (st) { return '<li>' + (st.h || '<span>' + esc(st.t) + '</span>') + (st.s ? '<small>' + esc(st.s) + '</small>' : '') + '</li>'; }).join('') + '</ol>' + (k !== 'area' ? '<p class="mw-note"><span>Between options only this changed:</span> <b>' + VARY[k].label + '</b>.</p>' : '') + '</section>' +
+      '<section><h2><span>What it couldn’t determine</span></h2><ul class="mw-cant">' + cantList(show.r, AR).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '<li><span>These are mapped and modeled data, not an official assessment or a site survey.</span></li></ul></section>' +
+      '<section><h2><span>Rerun this analysis</span></h2><p><span>Open this link to rerun it. Every number is recomputed from Threadlands’ current data; if anything has changed since this brief was saved, the brief says so at the top.</span></p><p><a class="br-link" href="' + esc(link) + '">' + esc(link) + '</a></p></section>' +
+      '<footer><p><span>Made with Threadlands, a civic climate map</span> (threadlands.org). <span>Data: Landsat 8–9 (USGS/NASA), ESA WorldCover 2021, WorldPop 2020, OpenStreetMap contributors.</span></p></footer>';
+    $('#mw-brief').hidden = false; document.body.classList.add('mw-briefing'); scrollTo(0, 0); writeHash();
+    $('#br-back').addEventListener('click', closeBrief);
+    $('#br-print').addEventListener('click', function () { window.print(); });
+    $('#br-copy').addEventListener('click', function () { var done = function () { $('#br-msg').textContent = 'Link copied.'; }; if (navigator.clipboard) navigator.clipboard.writeText(link).then(done, function () { $('#br-msg').textContent = link; }); else $('#br-msg').textContent = link; });
+  }
+  function closeBrief() { $('#mw-brief').hidden = true; document.body.classList.remove('mw-briefing'); writeHash(); setTimeout(function () { M.resize(); }, 30); }
+
   // ---------- Start ----------
   var GL = {
     es: { 'CooperativeGesturesHandler.MobileHelpText': 'Usa dos dedos o «Mover mapa» para mover el mapa', 'CooperativeGesturesHandler.WindowsHelpText': 'Usa Ctrl + rueda para hacer zoom', 'CooperativeGesturesHandler.MacHelpText': 'Usa ⌘ + rueda para hacer zoom' },
@@ -786,6 +1010,8 @@
       if (!Array.isArray(DR)) DR = [];
       refreshDesign(true); drawKey();
       var r = dec(P.get('r')); if (Object.keys(r).length) run(r, '<span>Opened from a shared link.</span>', false);
+      var A = null; try { A = P.get('a') ? JSON.parse(P.get('a')) : null; } catch (e) { A = null; }
+      if (A && RES && VARY[A.v] && Array.isArray(A.o)) { openDecision(A, Object.assign({}, r)); setTab('compare'); if (P.get('brief') === '1') openBrief(); }
     }).catch(function (e) { $('#mw-loading').textContent = 'The map could not be loaded. Check your connection and refresh.'; console.log(e); });
   }
   if (window.maplibregl) start(); else $('#mw-loading').textContent = 'The map could not be loaded in this browser.';

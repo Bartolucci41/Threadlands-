@@ -82,6 +82,31 @@ css += """
   @media (max-width: 899px) { .mw-drawing .mw-key, .mw-drawing .mw-count { display: none; } .mw-cx { display: none; } .mw-count { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.78rem; } .mw-top .mw-h { font-size: 1.35rem; margin: 0; } .mw-top .mw-lede { display: none; } .mw-top .mw-kick { margin-bottom: 2px; font-size: 0.7rem; } }
   .mw-sel { width: 100%; min-height: 44px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: 600 0.95rem var(--font-body); }
   .mw-kbo { display: inline-block; width: 14px; height: 10px; border: 1.5px solid #123B38; border-radius: 2px; opacity: 0.7; }
+  .mw-in { width: 100%; min-height: 44px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: 500 0.95rem var(--font-body); }
+  .mw-cmp { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; } .mw-cmp > * { min-width: 0; } .mw-cmp .mw-lab { margin-top: 6px; }
+  .mw-cvals { display: grid; gap: 6px; } .mw-cvals label { display: flex; align-items: center; gap: 8px; } .mw-cvals .mw-in { width: 110px; } .mw-cvals .mw-sel { flex: 1; }
+  .mw-ol { display: inline-grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 6px; background: #123B38; color: #fff; font: 700 0.75rem var(--font-body); }
+  .mw-ctab-wrap { overflow-x: auto; margin: 8px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  .mw-ctab { width: 100%; border-collapse: collapse; font-size: 0.88rem; } .mw-ctab th, .mw-ctab td { font-family: var(--font-body); text-transform: none; letter-spacing: normal; padding: 8px; text-align: right; vertical-align: top; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  .mw-ctab thead th { font-size: 0.72rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink2); font-weight: 700; line-height: 1.2; } .mw-ctab tbody th { text-align: left; font-weight: 500; font-size: 0.9rem; min-width: 120px; } .mw-oh { display: flex; gap: 6px; align-items: flex-start; } .mw-ctab tbody th small, .mw-chosen { margin-left: 28px; display: block; }
+  .mw-ctab tr:last-child > * { border-bottom: 0; } .mw-ctab small { display: block; color: var(--ink2); font-size: 0.75rem; font-weight: 400; } .mw-ctab tr.pick > * { background: #EAF2EE; }
+  .mw-chosen { font-style: normal; font-size: 0.72rem; font-weight: 700; color: #0E5A52; text-transform: uppercase; letter-spacing: 0.04em; }
+  .mw-cact { display: flex; gap: 6px; align-items: center; margin: 6px 0 0 28px; white-space: nowrap; } .mw-pick { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; cursor: pointer; } .mw-pick input { width: 18px; height: 18px; accent-color: #123B38; }
+  .mw-show { min-height: 32px; padding: 0 10px; border: 1.5px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink); font: 600 0.8rem var(--font-body); cursor: pointer; }
+  .mw-cmp textarea { width: 100%; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); font: 0.95rem/1.4 var(--font-body); color: var(--ink); }
+  .mw-saved { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; } .mw-saved li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  .mw-saved li a { flex: 1 1 60%; color: var(--ink); } .mw-saved small { order: 3; flex-basis: 100%; color: var(--ink2); font-size: 0.8rem; } .mw-saved .mw-empty { color: var(--ink2); background: transparent; border-style: dashed; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  body.mw-briefing .mw { display: none; }
+  .mw-brief { max-width: 760px; margin: 0 auto; padding: 16px 16px 48px; } .mw-brief[hidden] { display: none; }
+  .mw-brief .br-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0 16px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+  .mw-brief h1 { font-size: clamp(1.5rem, 4vw, 2.1rem); line-height: 1.15; margin: 4px 0 6px; } .mw-brief .br-kick { margin: 0; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink2); }
+  .mw-brief .br-meta { margin: 0 0 14px; color: var(--ink2); font-size: 0.9rem; } .mw-brief section { margin: 22px 0; } .mw-brief h2 { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink2); margin: 0 0 8px; }
+  .mw-brief .br-q { font-size: 1.2rem; font-weight: 600; margin: 0; line-height: 1.35; } .mw-brief .br-pick { font-size: 1.05rem; line-height: 1.45; margin: 0 0 6px; } .mw-brief .br-pick .mw-ol { vertical-align: 2px; margin-right: 4px; }
+  .mw-brief .br-map { margin: 0; } .mw-brief .br-map svg { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; display: block; } .mw-brief figcaption { font-size: 0.8rem; color: var(--ink2); margin-top: 6px; }
+  .mw-brief .br-link { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); font: 0.8rem/1.4 ui-monospace, monospace; padding: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+  .mw-brief footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 0.8rem; color: var(--ink2); }
+  @media print { body.mw-briefing .site-head, body.mw-briefing .site-foot2, body.mw-briefing .tl-mt, .mw-brief .br-bar { display: none !important; } .mw-brief { max-width: none; padding: 0; } .mw-brief section { break-inside: avoid; } }
   .mw-kn { margin: 0 0 4px !important; display: block !important; }
   .mw-kick { margin: 0 0 6px; font: 600 0.78rem var(--font-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink2); }
   .mw-kick a { color: var(--accent); }
@@ -1176,7 +1201,7 @@ def head(base, title, desc):
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             f'<title>{title}</title>\n<meta name="description" content="{desc}">\n'
             f'<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n'
-            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=92">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' + ANALYTICS + '</head>\n<body>\n')
+            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=93">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' + ANALYTICS + '</head>\n<body>\n')
 
 
 def nav(base, here):
