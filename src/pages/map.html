@@ -42,6 +42,9 @@
     </section>
 
     <section class="mw-pane" id="pane-layers" role="tabpanel" aria-labelledby="tab-layers" hidden>
+      <h2 class="mw-sh"><label for="mw-area">Area</label></h2>
+      <select id="mw-area" class="mw-sel"><option value="">All of Mexico City</option></select>
+      <p class="mw-note" id="mw-areanote"></p>
       <h2 class="mw-sh">Color the map by</h2>
       <div class="mw-seg" id="mw-base" role="group" aria-label="Color the map by"></div>
       <p class="mw-note" id="mw-basenote"></p>
@@ -56,6 +59,7 @@
       <button type="button" class="btn mw-sm" id="mw-fclear">Clear filters</button>
       <h2 class="mw-sh">Show on the map</h2>
       <div class="mw-ov" id="mw-ov">
+        <label><input type="checkbox" data-ov="boroughs" checked> <span class="mw-kbo"></span> <span>Borough boundaries</span></label>
         <label><input type="checkbox" data-ov="schools" checked> <span class="mw-ksch"></span> <span>Schools</span></label>
         <label><input type="checkbox" data-ov="projects" checked> <span class="mw-kpj"></span> <span>Listed projects</span></label>
         <label><input type="checkbox" data-ov="efforts" checked> <span class="mw-kef"></span> <span>Efforts</span></label>
@@ -159,7 +163,7 @@
 
   // ---------- Data ----------
   var M, M2, PLACE, DET = null, REG = null, SCH = [], PJ = [], EF = [], TIME = null, LY = 'heat';
-  var RES = null, HIST = [];
+  var RES = null, HIST = [], BOR = null, BI = null;
   function q(arr, p) { var a = arr.filter(function (v) { return v != null && isFinite(v); }).sort(function (x, y) { return x - y; }); return a.length ? a[Math.min(a.length - 1, Math.floor(p * a.length))] : null; }
   var KX = function (lat) { return 111.32 * Math.cos(lat * Math.PI / 180); };
   function dist(la1, ln1, la2, ln2) { var dx = (ln2 - ln1) * KX(la1), dy = (la2 - la1) * 110.57; return Math.sqrt(dx * dx + dy * dy); }   // km
@@ -190,11 +194,12 @@
     return Promise.all([T.all(), place, detail,
       get('{B}data/layers/' + SLUG + '/schools.json').catch(function () { return null; }),
       get('{B}data/efforts.json').catch(function () { return { efforts: [] }; }),
-      get('{B}data/time/' + SLUG + '.json').catch(function () { return null; })
+      get('{B}data/time/' + SLUG + '.json').catch(function () { return null; }),
+      get('{B}data/layers/' + SLUG + '/boroughs.json').catch(function () { return null; })
     ]).then(function (x) {
       var D = x[0]; PLACE = D.lib[SLUG] || { name: SLUG, slug: SLUG };
       PJ = (D.projects || []).filter(function (p) { return p.place === SLUG && isFinite(p.lat); });
-      REG = x[1]; SCH = x[3]; EF = (x[4].efforts || []).filter(function (e) { return e.place === SLUG; }); TIME = x[5];
+      REG = x[1]; SCH = x[3]; EF = (x[4].efforts || []).filter(function (e) { return e.place === SLUG; }); TIME = x[5]; BOR = x[6] && x[6].areas && x[6].areas.length ? x[6] : null;
       if (x[2]) {
         var L = { lat: [], lng: [], heat: [], tree: [], green: [], built: [], pop: [] };
         L.rot = []; L.rad = [];
@@ -269,10 +274,39 @@
     if (/(no|without|sin|senza|not)\b.*(shade|project|effort|proyecto|progett|esfuerzo|impegn)/.test(s) || /no shade|sin sombra|senza ombra/.test(s)) { r.noshade = 500; heard.push('no shade project or effort'); }
     if (/people|live|residents|gente|personas|vive|abitant|persone/.test(s)) { r.people = 1; heard.push('where people live'); }
     if (/flood|inunda|alluvion|allag/.test(s)) missed.push('flooding (only at 1 km in this map so far)');
-    if (/iztapalapa/.test(s)) r.fly = 'iztapalapa';
+    var plain = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    (BOR ? BOR.areas : [{ slug: 'iztapalapa', name: 'Iztapalapa' }]).forEach(function (a) { var nm = a.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); if (plain.indexOf(nm) >= 0) { r.area = a.slug; heard.push('<span>in</span> ' + a.name); } });
     return { r: r, heard: heard, missed: missed };
   }
-  var AREAS = { iztapalapa: [[-99.12, 19.30], [-98.94, 19.40]] };
+  // ---------- Boroughs: limit results to one alcaldía ----------
+  function areaOf(slug) { return BOR && BOR.areas.filter(function (a) { return a.slug === slug; })[0]; }
+  function areaBounds(a) { var x0 = 180, x1 = -180, y0 = 90, y1 = -90; a.rings.forEach(function (r) { r.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }); }); return [[x0, y0], [x1, y1]]; }
+  function inArea(a, x, y) { var ins = false; a.rings.forEach(function (r) { if (inRing(x, y, r)) ins = !ins; }); return ins; }
+  // Which borough each cell's center falls in (computed once; -1 = none)
+  function boroughIndex() {
+    if (BI || !BOR || !DET) return BI;
+    var c = DET.c; BI = new Int8Array(DET.n).fill(-1);
+    var bb = BOR.areas.map(areaBounds);
+    for (var i = 0; i < DET.n; i++) for (var k = 0; k < BOR.areas.length; k++) {
+      var b = bb[k]; if (c.lng[i] < b[0][0] || c.lng[i] > b[1][0] || c.lat[i] < b[0][1] || c.lat[i] > b[1][1]) continue;
+      if (inArea(BOR.areas[k], c.lng[i], c.lat[i])) { BI[i] = k; break; }
+    }
+    return BI;
+  }
+  function boroughGeo() {
+    return { type: 'FeatureCollection', features: (BOR ? BOR.areas : []).map(function (a) { return { type: 'Feature', properties: { slug: a.slug, name: a.name }, geometry: a.rings.length === 1 ? { type: 'Polygon', coordinates: [a.rings[0]] } : { type: 'MultiPolygon', coordinates: a.rings.map(function (r) { return [r]; }) } }; }) };
+  }
+  function addBoroughs(m) {
+    if (!BOR) return;
+    m.addSource('boroughs', { type: 'geojson', data: boroughGeo() });
+    m.addLayer({ id: 'boroughs-line', type: 'line', source: 'boroughs', paint: { 'line-color': '#123B38', 'line-opacity': 0.55, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.8, 14, 1.6] } });
+    m.addLayer({ id: 'boroughs-sel', type: 'line', source: 'boroughs', filter: ['==', ['get', 'slug'], ''], paint: { 'line-color': '#123B38', 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 2.5, 14, 4] } });
+    m.addLayer({ id: 'boroughs-label', type: 'symbol', source: 'boroughs', maxzoom: 13.5, layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 9, 10, 13, 13], 'text-transform': 'uppercase', 'text-letter-spacing': 0.06, 'text-max-width': 7 }, paint: { 'text-color': '#123B38', 'text-opacity': 0.75, 'text-halo-color': 'rgba(255,255,255,0.9)', 'text-halo-width': 2 } });
+  }
+  function showArea(slug, fly) {
+    if (M && M.getLayer('boroughs-sel')) M.setFilter('boroughs-sel', ['==', ['get', 'slug'], slug || '']);
+    var a = areaOf(slug); if (a && fly && M) M.fitBounds(areaBounds(a), { padding: 30, duration: 800 });
+  }
   function run(r, understood, push, scroll) {
     if (!DET) return;
     if (push !== false && RES) HIST.push(RES.r);
@@ -282,12 +316,15 @@
     var shadeSites = PJ.filter(function (p) { return /park|corridor|wetland|trees|shade/.test(p.kind || ''); }).map(function (p) { return [p.lat, p.lng, p.name]; })
       .concat(EF.filter(function (e) { return !e.example && /shade/.test(e.type || ''); }).map(function (e) { return [e.lat, e.lng, e.title]; }));
     var PG = shadeSites.length ? grid(shadeSites, 0.02) : null;
-    if (r.heat != null) { hasAny = true; steps.push({ k: 'heat', t: 'Kept the hottest ' + Math.round((1 - r.heat) * 100) + '% of cells: surface heat at least ' + heatCut.toFixed(1) + ' °C above the city’s typical.', s: 'Landsat 8–9 surface temperature, ' + (DET.ix.heat_scenes || '') + ' clear summer scenes, per cell of about 0.015 km². Surface heat, not air temperature.' }); }
+    if (r.heat != null) { hasAny = true; steps.push({ k: 'heat', t: 'Kept the hottest ' + Math.round((1 - r.heat) * 100) + '% of cells' + (r.area ? ', ranked across the whole city' : '') + ': surface heat at least ' + heatCut.toFixed(1) + ' °C above the city’s typical.', s: 'Landsat 8–9 surface temperature, ' + (DET.ix.heat_scenes || '') + ' clear summer scenes, per cell of about 0.015 km². Surface heat, not air temperature.' }); }
     if (r.tree != null) { hasAny = true; steps.push({ k: 'tree', t: 'Kept cells where trees cover under ' + r.tree + '% of the ground.', s: 'ESA WorldCover 2021, 10 m land cover, summarized per cell.' }); }
     if (r.people) { hasAny = true; steps.push({ k: 'people', t: 'Kept cells where people live.', s: 'WorldPop 2020, shared among built-up land in each cell.' }); }
     if (r.school != null) { hasAny = true; steps.push({ k: 'school', t: SG ? 'Kept cells within ' + r.school + ' m of a school.' : 'Couldn’t filter by schools: the school layer isn’t loaded yet.', s: SG ? 'OpenStreetMap schools (' + SCH.count.toLocaleString('en-US') + ' mapped), fetched ' + SCH.fetched + '. Distance measured from cell centers.' : '' }); }
+    var AR = r.area ? areaOf(r.area) : null, BIx = AR ? boroughIndex() : null, AK = AR ? BOR.areas.indexOf(AR) : -1;
+    if (AR) { hasAny = true; steps.unshift({ k: 'area', t: 'Kept cells whose center is inside ' + AR.name + '.', h: '<span>Kept cells whose center is inside the borough:</span> <b>' + esc(AR.name) + '</b>', s: 'Alcaldía boundary from OpenStreetMap, fetched ' + BOR.fetched + ', simplified to about 15 m. Not an official boundary file.' }); }
     if (r.noshade != null) { hasAny = true; steps.push({ k: 'noshade', t: 'Removed cells within ' + r.noshade + ' m of a listed shade or greening project or effort (' + shadeSites.length + ').', s: shadeSites.length ? shadeSites.map(function (p) { return p[2]; }).join(', ') : 'None listed here yet.' }); }
     for (var i = 0; i < n; i++) {
+      if (AR && BIx[i] !== AK) { keep[i] = 0; continue; }
       if (r.heat != null && !(c.heat[i] != null && c.heat[i] >= heatCut)) { keep[i] = 0; continue; }
       if (r.tree != null && !(c.tree[i] < r.tree)) { keep[i] = 0; continue; }
       if (r.people && !(c.pop[i] > 0)) { keep[i] = 0; continue; }
@@ -301,22 +338,22 @@
     paintResult();
     var cellKm2 = DET.ix.cell_km2 || 0.015;
     $('#mw-res').hidden = false;
-    var where = esc(PLACE.name), focus = r.fly ? 'Iztapalapa' : null;
-    $('#mw-count').hidden = false; $('#mw-count').classList.toggle('warn', !!focus);
-    $('#mw-count').innerHTML = focus ? '<span>Map focused on</span> <b>' + focus + '</b> <span aria-hidden="true">·</span> <span>results cover all of</span> <b>' + where + '</b>'
-      : '<b>' + cnt.toLocaleString('en-US') + '</b> <span>cells across</span> <b>' + where + '</b><span class="mw-cx"> <span aria-hidden="true">·</span> <span>How it was made</span></span>';
+    var where = esc(PLACE.name), noBor = r.area && !AR;
+    $('#mw-count').hidden = false; $('#mw-count').classList.toggle('warn', !!noBor);
+    $('#mw-count').innerHTML = noBor ? '<span>Results cover all of</span> <b>' + where + '</b>'
+      : '<b>' + cnt.toLocaleString('en-US') + '</b> ' + (AR ? '<span>cells in</span> <b>' + esc(AR.name) + '</b>' : '<span>cells across</span> <b>' + where + '</b>') + '<span class="mw-cx"> <span aria-hidden="true">·</span> <span>How it was made</span></span>';
     if (scroll && window.innerWidth < 900) toMap();
     $('#mw-understood').innerHTML = understood || '';
-    $('#mw-sum').innerHTML = (focus ? '<p class="mw-scope warn"><b><span>Map focused on</span> ' + focus + ' · <span>results cover all of</span> ' + where + '.</b> <span>Analysis for one borough alone isn’t available yet, because Threadlands doesn’t have borough boundaries.</span></p>' : '<p class="mw-scope"><span>Results cover all of</span> ' + where + '.</p>') + '<p class="mw-big"><b>' + cnt.toLocaleString('en-US') + '</b> <span>cells match</span></p><p><span>Roughly</span> <b>' + (cnt * cellKm2).toFixed(1) + ' km²</b> <span>where about</span> <b>' + T.fmtN(ppl) + '</b> <span>people live.</span></p>';
-    $('#mw-steps').innerHTML = steps.map(function (s) { return '<li><label><input type="checkbox" checked data-step="' + s.k + '"> <span>' + s.t + '</span></label>' + (s.s ? '<small>' + esc(s.s) + '</small>' : '') + '</li>'; }).join('');
+    $('#mw-sum').innerHTML = (noBor ? '<p class="mw-scope warn"><b><span>Results cover all of</span> ' + where + '.</b> <span>Borough boundaries didn’t load, so results can’t be limited to one borough.</span></p>' : AR ? '<p class="mw-scope"><span>Results cover</span> <b>' + esc(AR.name) + '</b> <span>only.</span></p>' : '<p class="mw-scope"><span>Results cover all of</span> ' + where + '.</p>') + '<p class="mw-big"><b>' + cnt.toLocaleString('en-US') + '</b> <span>cells match</span></p><p><span>Roughly</span> <b>' + (cnt * cellKm2).toFixed(1) + ' km²</b> <span>where about</span> <b>' + T.fmtN(ppl) + '</b> <span>people live.</span></p>';
+    $('#mw-steps').innerHTML = steps.map(function (s) { return '<li><label><input type="checkbox" checked data-step="' + s.k + '"> ' + (s.h || '<span>' + s.t + '</span>') + '</label>' + (s.s ? '<small>' + esc(s.s) + '</small>' : '') + '</li>'; }).join('');
     var cant = ['<span>Street-level shade, private trees and building shadows are not in these layers.</span>', '<span>Each result is a cell about 140 m across, not a single street or corner.</span>'];
     if (r.school != null) cant.push('<span>Schools missing from OpenStreetMap are not counted, and access routes to schools aren’t known.</span>');
     if (r.noshade != null) cant.push('<span>Only projects and efforts listed on Threadlands are excluded; the illustrative example is not counted.</span>');
-    if (r.flyNote) cant.push('<span>' + r.flyNote + '</span>');
+    if (AR) cant.push('<span>Cells on the borough edge count where their center falls; boundaries are from OpenStreetMap, not an official file.</span>');
     $('#mw-cant').innerHTML = cant.map(function (x) { return '<li>' + x + '</li>'; }).join('');
     $('#mw-undo').disabled = !HIST.length;
     $('#mw-draftbox').hidden = true;
-    syncControls(r);
+    syncControls(r); showArea(r.area);
     writeHash();
     drawKey();
   }
@@ -331,8 +368,8 @@
   function clearResult() { RES = null; paintResult(); $('#mw-res').hidden = true; $('#mw-count').hidden = true; syncControls({}); writeHash(); drawKey(); }
 
   // ---------- Share, undo, draft ----------
-  function enc(r) { return Object.keys(r).filter(function (k) { return k !== 'fly' && k !== 'flyNote'; }).map(function (k) { return k + ':' + r[k]; }).join(','); }
-  function dec(s) { var r = {}; (s || '').split(',').forEach(function (p) { var kv = p.split(':'); if (kv[0] && kv[1] != null && /^(heat|tree|school|noshade|people)$/.test(kv[0])) r[kv[0]] = +kv[1]; }); return r; }
+  function enc(r) { return Object.keys(r).filter(function (k) { return r[k] != null && r[k] !== ''; }).map(function (k) { return k + ':' + r[k]; }).join(','); }
+  function dec(s) { var r = {}; (s || '').split(',').forEach(function (p) { var kv = p.split(':'); if (kv[0] && kv[1] != null && /^(heat|tree|school|noshade|people)$/.test(kv[0])) r[kv[0]] = +kv[1]; else if (kv[0] === 'area' && /^[a-z0-9-]+$/.test(kv[1] || '')) r.area = kv[1]; }); return r; }
   function writeHash() {
     var c = M ? M.getCenter() : null, h = '#' + SLUG + '?' + (RES ? 'r=' + enc(RES.r) + '&' : '') + (c ? 'v=' + c.lat.toFixed(4) + ',' + c.lng.toFixed(4) + ',' + M.getZoom().toFixed(1) : '') + (DR.length ? '&d=' + encDraw() : '');
     history.replaceState(null, '', h);
@@ -341,18 +378,19 @@
 
   function wire() {
     $('#mw-chips').innerHTML = CHIPS.map(function (ch, i) { return '<button type="button" class="mw-chip" data-chip="' + i + '">' + ch.t + '</button>'; }).join('');
-    $('#mw-chips').addEventListener('click', function (ev) { var b = ev.target.closest('[data-chip]'); if (!b) return; var ch = CHIPS[+b.dataset.chip]; $('#mw-q').value = ''; run(Object.assign({}, ch.r), '<span>Recipe:</span> <b>' + b.textContent + '</b>', true, true); });
+    $('#mw-chips').addEventListener('click', function (ev) { var b = ev.target.closest('[data-chip]'); if (!b) return; var ch = CHIPS[+b.dataset.chip]; $('#mw-q').value = ''; var cr = Object.assign({}, ch.r); if ($('#mw-area').value) cr.area = $('#mw-area').value; run(cr, '<span>Recipe:</span> <b>' + b.textContent + '</b>', true, true); });
     $('#mw-ask').addEventListener('submit', function (ev) {
       ev.preventDefault(); var t = $('#mw-q').value.trim(); if (!t) return;
       var x = read(t);
       if (!x.heard.length) { $('#mw-res').hidden = false; $('#mw-understood').innerHTML = '<span>Threadlands didn’t recognize a layer in that. It can map heat, tree cover, people, schools and listed shade projects so far.</span>'; $('#mw-sum').innerHTML = ''; $('#mw-steps').innerHTML = ''; $('#mw-cant').innerHTML = ''; return; }
-      if (x.r.fly && AREAS[x.r.fly]) { M.fitBounds(AREAS[x.r.fly], { padding: 30 }); x.r.flyNote = 'Borough boundaries aren’t loaded yet, so results can’t be limited to Iztapalapa.'; }
-      run(x.r, '<span>Understood:</span> <b>' + x.heard.map(function (h) { return '<span>' + h + '</span>'; }).join(' · ') + '</b>' + (x.missed.length ? '<br><span class="mw-missed">' + x.missed.map(function (m) { return '<span>Not used: ' + m + '</span>'; }).join(' ') + '</span>' : ''), true, true);
+      var kept = !x.r.area && $('#mw-area').value; if (kept) x.r.area = kept;
+      showArea(x.r.area, !!x.r.area && !kept);
+      run(x.r, '<span>Understood:</span> <b>' + x.heard.map(function (h) { return h[0] === '<' ? h : '<span>' + h + '</span>'; }).join(' · ') + '</b>' + (kept ? ' <span>· still in</span> <b>' + esc(areaOf(kept).name) + '</b>' : '') + (x.missed.length ? '<br><span class="mw-missed">' + x.missed.map(function (m) { return '<span>Not used: ' + m + '</span>'; }).join(' ') + '</span>' : ''), true, true);
     });
     $('#mw-steps').addEventListener('change', function (ev) {
       var cb = ev.target.closest('[data-step]'); if (!cb || !RES) return;
       var r = Object.assign({}, RES.r); if (!cb.checked) delete r[cb.dataset.step];
-      if (!Object.keys(r).filter(function (k) { return k !== 'flyNote' && k !== 'fly'; }).length) { HIST.push(RES.r); clearResult(); $('#mw-undo').disabled = false; return; }
+      if (!Object.keys(r).length) { HIST.push(RES.r); clearResult(); $('#mw-undo').disabled = false; return; }
       run(r, $('#mw-understood').innerHTML);
     });
     $('#mw-undo').addEventListener('click', function () { var p = HIST.pop(); if (p) run(p, '<span>Back to the previous map.</span>', false); else clearResult(); $('#mw-undo').disabled = !HIST.length; });
@@ -363,7 +401,7 @@
     $('#mw-draft').addEventListener('click', function () {
       if (!RES) return; var box = $('#mw-draftbox');
       box.hidden = false;
-      box.innerHTML = '<p class="mw-dk">Draft effort · preview</p><p><b>' + RES.cnt.toLocaleString('en-US') + '</b> <span>cells, about</span> <b>' + T.fmtN(RES.ppl) + '</b> <span>people</span></p>' + (DR.length ? '<p><span>Your sketch:</span> ' + drawSummary() + '</p>' : '') + '<p>' + RES.steps.map(function (s) { return '<span>' + esc(s.t) + '</span>'; }).join(' ') + '</p>' +
+      box.innerHTML = '<p class="mw-dk">Draft effort · preview</p><p><b>' + RES.cnt.toLocaleString('en-US') + '</b> <span>cells, about</span> <b>' + T.fmtN(RES.ppl) + '</b> <span>people</span>' + (RES.r.area && areaOf(RES.r.area) ? ' <span>in</span> <b>' + esc(areaOf(RES.r.area).name) + '</b>' : '') + '</p>' + (DR.length ? '<p><span>Your sketch:</span> ' + drawSummary() + '</p>' : '') + '<p>' + RES.steps.map(function (s) { return s.h || '<span>' + esc(s.t) + '</span>'; }).join(' ') + '</p>' +
         '<p class="mw-note">An effort would carry this map recipe as its evidence, with a search area people narrow down together, and any sketch you drew. Starting real efforts opens once Threadlands can run them safely; until then, see how an effort page works.</p><p><a class="btn" href="{B}effort/#iztapalapa-shade-example">See the example effort</a></p>';
     });
     $('#mw-base').innerHTML = Object.keys(LAYERS).map(function (k) { return '<button type="button" data-ly="' + k + '" aria-pressed="' + (k === LY) + '">' + LAYERS[k].name + '</button>'; }).join('');
@@ -514,6 +552,7 @@
     box('school').checked = r.school != null; if (r.school != null) $('#r-school').value = r.school;
     box('noshade').checked = r.noshade != null; if (r.noshade != null) $('#r-noshade').value = r.noshade;
     box('people').checked = !!r.people;
+    $('#mw-area').value = r.area && areaOf(r.area) ? r.area : '';
     labelFilters();
   }
   function fromControls() {
@@ -523,13 +562,13 @@
     if (on('school')) r.school = +$('#r-school').value;
     if (on('noshade')) r.noshade = +$('#r-noshade').value;
     if (on('people')) r.people = 1;
-    if (RES && RES.r.fly) { r.fly = RES.r.fly; r.flyNote = RES.r.flyNote; }
+    if ($('#mw-area').value) r.area = $('#mw-area').value;
     return r;
   }
   function applyControls() {
     if ($('#mw-swipe').getAttribute('aria-pressed') === 'true') setSwipe(false);
     var r = fromControls();
-    if (!Object.keys(r).filter(function (k) { return k !== 'fly' && k !== 'flyNote'; }).length) { if (RES) { HIST.push(RES.r); clearResult(); } return; }
+    if (!Object.keys(r).length) { if (RES) { HIST.push(RES.r); clearResult(); } showArea(''); return; }
     run(r, '<span>Filters set in Layers.</span>');
   }
   function wireLayers() {
@@ -540,10 +579,14 @@
       document.querySelector('[data-f="' + k + '"]').checked = true;
     });
     $('#mw-fs').addEventListener('change', function () { applyControls(); });
+    $('#mw-area').innerHTML = '<option value="">All of Mexico City</option>' + (BOR ? BOR.areas.map(function (a) { return '<option value="' + a.slug + '">' + esc(a.name) + '</option>'; }).join('') : '');
+    $('#mw-area').disabled = !BOR;
+    $('#mw-areanote').textContent = BOR ? 'Alcaldía boundaries from OpenStreetMap, fetched ' + BOR.fetched + '. Results are limited to the area you choose.' : 'Borough boundaries didn’t load.';
+    $('#mw-area').addEventListener('change', function () { showArea($('#mw-area').value, true); applyControls(); });
     $('#mw-fclear').addEventListener('click', function () { document.querySelectorAll('[data-f]').forEach(function (c) { c.checked = false; }); applyControls(); });
     $('#mw-ov').addEventListener('change', function (ev) {
       var k = ev.target.dataset.ov, vis = ev.target.checked ? 'visible' : 'none';
-      var ids = { schools: ['schools'], projects: ['projects'], efforts: ['efforts-r', 'efforts-o', 'efforts-l'], design: ['design-fill', 'design-line', 'design-tree'] }[k] || [];
+      var ids = { boroughs: ['boroughs-line', 'boroughs-sel', 'boroughs-label'], schools: ['schools'], projects: ['projects'], efforts: ['efforts-r', 'efforts-o', 'efforts-l'], design: ['design-fill', 'design-line', 'design-tree'] }[k] || [];
       ids.forEach(function (id) { if (M.getLayer(id)) M.setLayoutProperty(id, 'visibility', vis); });
     });
   }
@@ -689,7 +732,7 @@
       $('#mw-place').textContent = PLACE.name; $('#mw-place').href = '{B}place/#' + SLUG;
       document.title = PLACE.name + ' map | Threadlands';
       if (DET) addCells(M);
-      addPoints(M); addEfforts(M); addDesign(M);
+      addBoroughs(M); addPoints(M); addEfforts(M); addDesign(M);
       var dd = P.get('d'); if (dd) DR = decDraw(dd); else { try { DR = JSON.parse(localStorage.getItem('tl-draw-' + SLUG) || '[]') || []; } catch (e) { DR = []; } }
       if (!Array.isArray(DR)) DR = [];
       refreshDesign(true); drawKey();

@@ -80,6 +80,8 @@ css += """
   .mw-dlist .mw-dsum { border: 0; background: transparent; padding: 0 2px; }
   .mw-dx { width: 32px; height: 32px; flex: none; border: 0; border-radius: 50%; background: transparent; color: var(--ink2); font-size: 1.2rem; cursor: pointer; } .mw-dx:hover { background: var(--line); }
   @media (max-width: 899px) { .mw-drawing .mw-key, .mw-drawing .mw-count { display: none; } .mw-cx { display: none; } .mw-count { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.78rem; } .mw-top .mw-h { font-size: 1.35rem; margin: 0; } .mw-top .mw-lede { display: none; } .mw-top .mw-kick { margin-bottom: 2px; font-size: 0.7rem; } }
+  .mw-sel { width: 100%; min-height: 44px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: 600 0.95rem var(--font-body); }
+  .mw-kbo { display: inline-block; width: 14px; height: 10px; border: 1.5px solid #123B38; border-radius: 2px; opacity: 0.7; }
   .mw-kn { margin: 0 0 4px !important; display: block !important; }
   .mw-kick { margin: 0 0 6px; font: 600 0.78rem var(--font-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink2); }
   .mw-kick a { color: var(--accent); }
@@ -1174,7 +1176,7 @@ def head(base, title, desc):
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             f'<title>{title}</title>\n<meta name="description" content="{desc}">\n'
             f'<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n'
-            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=91">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' + ANALYTICS + '</head>\n<body>\n')
+            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=92">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' + ANALYTICS + '</head>\n<body>\n')
 
 
 def nav(base, here):
