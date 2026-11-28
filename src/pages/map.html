@@ -199,7 +199,7 @@
     ]).then(function (x) {
       var D = x[0]; PLACE = D.lib[SLUG] || { name: SLUG, slug: SLUG };
       PJ = (D.projects || []).filter(function (p) { return p.place === SLUG && isFinite(p.lat); });
-      REG = x[1]; SCH = x[3]; EF = (x[4].efforts || []).filter(function (e) { return e.place === SLUG; }); TIME = x[5]; BOR = x[6] && x[6].areas && x[6].areas.length ? x[6] : null;
+      REG = x[1]; SCH = x[3]; EF = (x[4].efforts || []).filter(function (e) { return e.place === SLUG; }); TIME = x[5]; BOR = x[6] && x[6].areas && x[6].areas.length ? x[6] : null; if (BOR) BOR.areas.sort(function (a, b) { return a.name.localeCompare(b.name, 'es'); });
       if (x[2]) {
         var L = { lat: [], lng: [], heat: [], tree: [], green: [], built: [], pop: [] };
         L.rot = []; L.rad = [];
@@ -344,7 +344,7 @@
       : '<b>' + cnt.toLocaleString('en-US') + '</b> ' + (AR ? '<span>cells in</span> <b>' + esc(AR.name) + '</b>' : '<span>cells across</span> <b>' + where + '</b>') + '<span class="mw-cx"> <span aria-hidden="true">·</span> <span>How it was made</span></span>';
     if (scroll && window.innerWidth < 900) toMap();
     $('#mw-understood').innerHTML = understood || '';
-    $('#mw-sum').innerHTML = (noBor ? '<p class="mw-scope warn"><b><span>Results cover all of</span> ' + where + '.</b> <span>Borough boundaries didn’t load, so results can’t be limited to one borough.</span></p>' : AR ? '<p class="mw-scope"><span>Results cover</span> <b>' + esc(AR.name) + '</b> <span>only.</span></p>' : '<p class="mw-scope"><span>Results cover all of</span> ' + where + '.</p>') + '<p class="mw-big"><b>' + cnt.toLocaleString('en-US') + '</b> <span>cells match</span></p><p><span>Roughly</span> <b>' + (cnt * cellKm2).toFixed(1) + ' km²</b> <span>where about</span> <b>' + T.fmtN(ppl) + '</b> <span>people live.</span></p>';
+    $('#mw-sum').innerHTML = (noBor ? '<p class="mw-scope warn"><b><span>Results cover all of</span> ' + where + '.</b> <span>Borough boundaries didn’t load, so results can’t be limited to one borough.</span></p>' : AR ? '<p class="mw-scope"><span>Results cover only</span> <b>' + esc(AR.name) + '</b>.</p>' : '<p class="mw-scope"><span>Results cover all of</span> ' + where + '.</p>') + '<p class="mw-big"><b>' + cnt.toLocaleString('en-US') + '</b> <span>cells match</span></p><p><span>Roughly</span> <b>' + (cnt * cellKm2).toFixed(1) + ' km²</b> <span>where about</span> <b>' + T.fmtN(ppl) + '</b> <span>people live.</span></p>';
     $('#mw-steps').innerHTML = steps.map(function (s) { return '<li><label><input type="checkbox" checked data-step="' + s.k + '"> ' + (s.h || '<span>' + s.t + '</span>') + '</label>' + (s.s ? '<small>' + esc(s.s) + '</small>' : '') + '</li>'; }).join('');
     var cant = ['<span>Street-level shade, private trees and building shadows are not in these layers.</span>', '<span>Each result is a cell about 140 m across, not a single street or corner.</span>'];
     if (r.school != null) cant.push('<span>Schools missing from OpenStreetMap are not counted, and access routes to schools aren’t known.</span>');
@@ -385,7 +385,7 @@
       if (!x.heard.length) { $('#mw-res').hidden = false; $('#mw-understood').innerHTML = '<span>Threadlands didn’t recognize a layer in that. It can map heat, tree cover, people, schools and listed shade projects so far.</span>'; $('#mw-sum').innerHTML = ''; $('#mw-steps').innerHTML = ''; $('#mw-cant').innerHTML = ''; return; }
       var kept = !x.r.area && $('#mw-area').value; if (kept) x.r.area = kept;
       showArea(x.r.area, !!x.r.area && !kept);
-      run(x.r, '<span>Understood:</span> <b>' + x.heard.map(function (h) { return h[0] === '<' ? h : '<span>' + h + '</span>'; }).join(' · ') + '</b>' + (kept ? ' <span>· still in</span> <b>' + esc(areaOf(kept).name) + '</b>' : '') + (x.missed.length ? '<br><span class="mw-missed">' + x.missed.map(function (m) { return '<span>Not used: ' + m + '</span>'; }).join(' ') + '</span>' : ''), true, true);
+      run(x.r, '<span>Understood:</span> <b>' + x.heard.map(function (h) { return h[0] === '<' ? h : '<span>' + h + '</span>'; }).join(' · ') + '</b>' + (kept ? ' · <span>still in</span> <b>' + esc(areaOf(kept).name) + '</b>' : '') + (x.missed.length ? '<br><span class="mw-missed">' + x.missed.map(function (m) { return '<span>Not used: ' + m + '</span>'; }).join(' ') + '</span>' : ''), true, true);
     });
     $('#mw-steps').addEventListener('change', function (ev) {
       var cb = ev.target.closest('[data-step]'); if (!cb || !RES) return;
@@ -571,6 +571,11 @@
     if (!Object.keys(r).length) { if (RES) { HIST.push(RES.r); clearResult(); } showArea(''); return; }
     run(r, '<span>Filters set in Layers.</span>');
   }
+  function fillAreas() {
+    $('#mw-area').innerHTML = '<option value="">All of Mexico City</option>' + (BOR ? BOR.areas.map(function (a) { return '<option value="' + a.slug + '">' + esc(a.name) + '</option>'; }).join('') : '');
+    $('#mw-area').disabled = !BOR;
+    $('#mw-areanote').textContent = BOR ? 'Alcaldía boundaries from OpenStreetMap, fetched ' + BOR.fetched + '. Results are limited to the area you choose.' : 'Borough boundaries didn’t load.';
+  }
   function wireLayers() {
     labelFilters();
     $('#mw-fs').addEventListener('input', function (ev) {
@@ -579,9 +584,6 @@
       document.querySelector('[data-f="' + k + '"]').checked = true;
     });
     $('#mw-fs').addEventListener('change', function () { applyControls(); });
-    $('#mw-area').innerHTML = '<option value="">All of Mexico City</option>' + (BOR ? BOR.areas.map(function (a) { return '<option value="' + a.slug + '">' + esc(a.name) + '</option>'; }).join('') : '');
-    $('#mw-area').disabled = !BOR;
-    $('#mw-areanote').textContent = BOR ? 'Alcaldía boundaries from OpenStreetMap, fetched ' + BOR.fetched + '. Results are limited to the area you choose.' : 'Borough boundaries didn’t load.';
     $('#mw-area').addEventListener('change', function () { showArea($('#mw-area').value, true); applyControls(); });
     $('#mw-fclear').addEventListener('click', function () { document.querySelectorAll('[data-f]').forEach(function (c) { c.checked = false; }); applyControls(); });
     $('#mw-ov').addEventListener('change', function (ev) {
@@ -732,7 +734,7 @@
       $('#mw-place').textContent = PLACE.name; $('#mw-place').href = '{B}place/#' + SLUG;
       document.title = PLACE.name + ' map | Threadlands';
       if (DET) addCells(M);
-      addBoroughs(M); addPoints(M); addEfforts(M); addDesign(M);
+      fillAreas(); addBoroughs(M); addPoints(M); addEfforts(M); addDesign(M);
       var dd = P.get('d'); if (dd) DR = decDraw(dd); else { try { DR = JSON.parse(localStorage.getItem('tl-draw-' + SLUG) || '[]') || []; } catch (e) { DR = []; } }
       if (!Array.isArray(DR)) DR = [];
       refreshDesign(true); drawKey();

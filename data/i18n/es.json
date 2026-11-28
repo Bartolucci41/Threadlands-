@@ -2245,6 +2245,17 @@
 "OpenMapTiles",
 "OpenStreet contribuyentes de mapa",
 "Mapa de la ciudad de México",
-"Los límites aburridos no cargaron.",
-"Borough boundaries"
+"Los límites de alcaldías no se cargaron.",
+"Límites de alcaldías",
+"Toda la Ciudad de México",
+"Límites de alcaldías de OpenStreetMap, descargados el {0}{1}{2}. Los resultados se limitan a la zona que elijas.",
+"celdas en",
+"en",
+"sigue en",
+"Los resultados cubren solo",
+"Se conservaron las celdas cuyo centro está dentro de la alcaldía:",
+"Límite de la alcaldía de OpenStreetMap, descargado el {0}{1}{2} simplificado a unos {3} m. No es un archivo oficial de límites.",
+"Se conservó el {0} más caluroso de las celdas, clasificadas en toda la ciudad: calor superficial de al menos {1} °C sobre lo típico de la ciudad.",
+"Las celdas en el borde cuentan donde cae su centro; los límites vienen de OpenStreetMap, no de un archivo oficial.",
+"Los límites de alcaldías no se cargaron, así que los resultados no se pueden limitar a una sola."
 ]

@@ -2245,6 +2245,17 @@
 "Titoli aperti",
 "OpenStreet Contributo della mappa",
 "Mappa di Città del Messico",
-"I confini borough non hanno caricato.",
-"Limiti di prestito"
+"I confini delle alcaldías non si sono caricati.",
+"Confini delle alcaldías",
+"Tutta Città del Messico",
+"Confini delle alcaldías da OpenStreetMap, scaricati il {0}{1}{2}. I risultati si limitano all’area che scegli.",
+"celle in",
+"in",
+"sempre in",
+"I risultati riguardano solo",
+"Tenute le celle con il centro dentro l’alcaldía:",
+"Confine dell’alcaldía da OpenStreetMap, scaricato il {0}{1}{2} semplificato a circa {3} m. Non è un file ufficiale dei confini.",
+"Tenuto il {0} più caldo delle celle, in classifica su tutta la città: calore superficiale di almeno {1} °C sopra il normale per la città.",
+"Le celle sul bordo contano dove cade il loro centro; i confini vengono da OpenStreetMap, non da un file ufficiale.",
+"I confini delle alcaldías non si sono caricati, quindi i risultati non si possono limitare a una sola."
 ]
