@@ -834,7 +834,7 @@
     var k = $('#mw-cv').value, vals = readVals();
     if (vals.length < 2) { $('#mw-cmsg').textContent = 'Enter at least two options.'; return; }
     var base = Object.assign({}, RES.r); if (DEC && DEC.base && DEC.v) base = Object.assign({}, DEC.base);
-    if (!DEC || DEC.v !== k || JSON.stringify(DEC.o) !== JSON.stringify(vals)) DEC = { v: k, o: vals, p: DEC && DEC.v === k ? DEC.p : null, w: $('#mw-cwhy').value, n: $('#mw-cname').value, q: $('#mw-cq').value, base: base };
+    if (!DEC || DEC.v !== k || JSON.stringify(DEC.o) !== JSON.stringify(vals)) DEC = { f: null, t: null, ds: null, v: k, o: vals, p: DEC && DEC.v === k ? DEC.p : null, w: $('#mw-cwhy').value, n: $('#mw-cname').value, q: $('#mw-cq').value, base: base };
     DEC.base = base; DEC.q = $('#mw-cq').value.trim() || VARY[k].q;
     CROWS = compareRows(base, k, vals);
     if (DEC.p != null && DEC.p >= CROWS.length) DEC.p = null;
@@ -842,13 +842,16 @@
     $('#mw-cres').hidden = false; $('#mw-cmsg').textContent = '';
     if (!$('#mw-cname').value) $('#mw-cname').value = autoName();
   }
+  // The figures a decision was made on: kept as the record, never silently replaced
+  function figs(rows) { return rows.map(function (r) { return [r.X.cnt, +r.km2.toFixed(1), r.X.ppl, r.sch, r.sd, r.shared]; }); }
+  function savedRows() { return DEC.f.map(function (f, i) { return { v: DEC.o[i], X: { cnt: f[0], ppl: f[2] }, km2: f[1], sch: f[3], sd: f[4], shared: f[5] }; }); }
   function decParam() {
-    var a = { n: $('#mw-cname').value.trim() || autoName(), q: DEC.q, v: DEC.v, o: DEC.o, p: DEC.p, w: $('#mw-cwhy').value.trim(), ds: DEC.ds || dataStamp(), t: DEC.t || new Date().toISOString().slice(0, 10) };
+    var a = { n: $('#mw-cname').value.trim() || autoName(), q: DEC.q, v: DEC.v, o: DEC.o, p: DEC.p, w: $('#mw-cwhy').value.trim(), ds: DEC.ds || dataStamp(), t: DEC.t || new Date().toLocaleDateString('en-CA'), f: DEC.f || figs(CROWS) };
     return encodeURIComponent(JSON.stringify(a));
   }
   function decHash() {
     if (!DEC || !CROWS) return null;
-    var a = { n: $('#mw-cname').value.trim() || autoName(), q: DEC.q, v: DEC.v, o: DEC.o, p: DEC.p, w: $('#mw-cwhy').value.trim(), ds: DEC.ds || dataStamp(), t: DEC.t || new Date().toISOString().slice(0, 10) };
+    var a = { n: $('#mw-cname').value.trim() || autoName(), q: DEC.q, v: DEC.v, o: DEC.o, p: DEC.p, w: $('#mw-cwhy').value.trim(), ds: DEC.ds || dataStamp(), t: DEC.t || new Date().toLocaleDateString('en-CA'), f: DEC.f || figs(CROWS) };
     var c = M.getCenter();
     return '#' + SLUG + '?r=' + enc(DEC.base) + '&v=' + c.lat.toFixed(4) + ',' + c.lng.toFixed(4) + ',' + M.getZoom().toFixed(1) + '&a=' + encodeURIComponent(JSON.stringify(a));
   }
@@ -860,7 +863,9 @@
     }).join('') : '<li class="mw-empty"><span>Nothing saved yet.</span></li>';
   }
   function saveAnalysis() {
-    var h = decHash(); if (!h) return;
+    if (!DEC || !CROWS) return;
+    DEC.f = figs(CROWS); DEC.t = new Date().toLocaleDateString('en-CA'); DEC.ds = dataStamp();
+    var h = decHash();
     var a = JSON.parse(decodeURIComponent(h.split('&a=')[1])), L = savedList();
     L = L.filter(function (x) { return x.n !== a.n; });
     L.unshift({ n: a.n, h: location.pathname + h, t: a.t, pick: a.p != null ? optLabel(a.v, a.o[a.p]) : '' });
@@ -869,7 +874,7 @@
     history.replaceState(null, '', h); renderSaved();
   }
   function openDecision(a, base) {
-    DEC = { n: a.n, q: a.q, v: a.v, o: a.o, p: a.p, w: a.w, ds: a.ds, t: a.t, base: base };
+    DEC = { n: a.n, q: a.q, v: a.v, o: a.o, p: a.p, w: a.w, ds: a.ds, t: a.t, f: Array.isArray(a.f) && a.f.length === a.o.length ? a.f : null, base: base };
     $('#mw-cname').value = a.n || ''; $('#mw-cq').value = a.q || ''; $('#mw-cwhy').value = a.w || '';
     fillCmp(true); $('#mw-cv').value = a.v; renderVals(a.v, a.o); $('#mw-cq').value = a.q || VARY[a.v].q;
     runCompare();
@@ -908,29 +913,36 @@
     out += '<g transform="translate(' + (W - pad - bar) + ',' + (H - pad - 4) + ')"><rect width="' + bar.toFixed(1) + '" height="3" fill="#123B38"/><text x="' + (bar / 2).toFixed(1) + '" y="-5" text-anchor="middle" font-size="11" fill="#123B38">2 km</text></g></svg>';
     return out;
   }
-  function openBrief() {
+  function openBrief(mode) {
     if (!DEC || !CROWS) return;
-    var k = DEC.v, pick = DEC.p, chosen = pick != null ? CROWS[pick] : null, show = chosen || CROWS[0], AR = show.X.AR, now = dataStamp(), was = DEC.ds || now, changed = [];
+    var k = DEC.v, pick = DEC.p, now = dataStamp(), was = DEC.ds || now, changed = [], today = new Date().toLocaleDateString('en-CA');
     if (was.d && now.d && was.d !== now.d) changed.push('<span>heat, tree and population cells</span> (' + was.d + ' → ' + now.d + ')');
     if (was.s && now.s && was.s !== now.s) changed.push('<span>schools</span> (' + was.s + ' → ' + now.s + ')');
     if (was.b && now.b && was.b !== now.b) changed.push('<span>borough boundaries</span> (' + was.b + ' → ' + now.b + ')');
+    var cur = figs(CROWS), differ = !!DEC.f && JSON.stringify(DEC.f) !== JSON.stringify(cur);
+    var record = DEC.f && mode !== 'current', rows = record ? savedRows() : CROWS;
+    var chosen = pick != null ? rows[pick] : null, live = pick != null ? CROWS[pick] : CROWS[0], show = live, AR = live.X.AR;
     var link = location.origin + location.pathname + (decHash() || '') + '&brief=1';
     var where = AR ? AR.name : (k === 'area' ? '' : PLACE.name);
+    var banner = !DEC.f ? '<p class="mw-scope"><span>Not saved yet. Save the analysis to keep these figures as the decision record.</span></p>'
+      : !differ && !changed.length ? '<p class="mw-scope"><span>Same data as when saved, so the numbers match the original.</span></p>'
+      : record ? '<div class="mw-scope warn"><p><b><span>This is the decision record as saved.</span></b> ' + (changed.length ? '<span>Data updated since:</span> ' + changed.join(', ') + '. ' : '') + (differ ? '<span>Rerunning with current data gives different figures.</span>' : '<span>The figures are unchanged.</span>') + '</p>' + (differ ? '<button type="button" class="btn mw-sm" id="br-mode" data-mode="current">Rerun with current data</button>' : '') + '</div>'
+      : '<div class="mw-scope"><p><b><span>Rerun with current data on</span> ' + today + '.</b> <span>The saved decision record used different figures.</span></p><button type="button" class="btn mw-sm" id="br-mode" data-mode="record">Back to the saved record</button></div>';
     $('#mw-brief').innerHTML =
       '<div class="br-bar"><button type="button" class="btn mw-sm" id="br-back">‹ <span>Back to the map</span></button><button type="button" class="btn mw-sm" id="br-print">Print or save as PDF</button><button type="button" class="btn btn-primary mw-sm" id="br-copy">Copy rerun link</button><span class="mw-msg" id="br-msg" role="status"></span></div>' +
       '<header><p class="br-kick"><span>Threadlands analysis brief</span> · <span class="mw-proto">Prototype</span></p><h1 id="br-h">' + esc($('#mw-cname').value.trim() || autoName()) + '</h1>' +
-      '<p class="br-meta"><b>' + esc(PLACE.name) + '</b>' + (where && where !== PLACE.name ? ' · <b>' + esc(where) + '</b>' : '') + ' · <span>Saved</span> ' + esc(DEC.t || new Date().toISOString().slice(0, 10)) + ' · <span>Recomputed</span> ' + new Date().toISOString().slice(0, 10) + '</p></header>' +
-      (changed.length ? '<p class="mw-scope warn"><b><span>Data updated since this brief was saved:</span></b> ' + changed.join(', ') + '. <span>The numbers below use the current data.</span></p>' : '<p class="mw-scope"><span>Same data as when saved, so the numbers match the original.</span></p>') +
+      '<p class="br-meta"><b>' + esc(PLACE.name) + '</b>' + (where && where !== PLACE.name ? ' · <b>' + esc(where) + '</b>' : '') + ' · <span>Saved</span> ' + esc(DEC.t || new Date().toLocaleDateString('en-CA')) + (record ? '' : ' · <span>Recomputed</span> ' + today) + '</p></header>' + banner +
       '<section><h2><span>Decision question</span></h2><p class="br-q">' + esc(DEC.q) + '</p></section>' +
       '<section><h2><span>Chosen option</span></h2>' + (chosen ? '<p class="br-pick"><span class="mw-ol">' + 'ABC'[pick] + '</span> <b>' + esc(optLabel(k, chosen.v)) + '</b>: ' + chosen.X.cnt.toLocaleString('en-US') + ' <span>cells</span>, ' + chosen.km2.toFixed(1) + ' km², <span>about</span> ' + T.fmtN(chosen.X.ppl) + ' <span>people</span>' + (chosen.sch != null ? ', ' + chosen.sch + ' <span>schools within</span> ' + chosen.sd + ' m' : '') + '.</p>' + (DEC.w ? '<p><span>Why:</span> ' + esc(DEC.w) + '</p>' : '<p class="mw-note">No reason written yet.</p>') : '<p class="mw-note">No option chosen yet.</p>') + '</section>' +
-      '<section><h2><span>Options compared</span></h2><div class="mw-ctab-wrap"><table class="mw-ctab">' + tableHTML(k, CROWS, pick, false) + '</table></div><p class="mw-note"><span>People: WorldPop 2020 residents in the matching cells. Schools nearby: OpenStreetMap schools within the stated distance of any matching cell.</span></p></section>' +
-      '<section><h2><span>Map of</span> ' + (chosen ? '<span>the chosen option</span>' : '<span>option A</span>') + '</h2><figure class="br-map">' + miniMap(show.X.keep, AR) + '<figcaption><span>Each dot is a cell about 140 m across. Red cells match; the outline is the borough.</span></figcaption></figure></section>' +
+      '<section><h2><span>Options compared</span></h2><div class="mw-ctab-wrap"><table class="mw-ctab">' + tableHTML(k, rows, pick, false) + '</table></div><p class="mw-note"><span>People: WorldPop 2020 residents in the matching cells. Schools nearby: OpenStreetMap schools within the stated distance of any matching cell.</span></p></section>' +
+      '<section><h2><span>Map of</span> ' + (chosen ? '<span>the chosen option</span>' : '<span>option A</span>') + '</h2><figure class="br-map">' + miniMap(show.X.keep, AR) + '<figcaption><span>Each dot is a cell about 140 m across. Red cells match; the outline is the borough.</span>' + (record && differ ? ' <span>The map and method are drawn from current data; the figures above are the saved record.</span>' : '') + '</figcaption></figure></section>' +
       '<section><h2><span>How it was made</span></h2><ol class="mw-steps br-steps">' + show.X.steps.map(function (st) { return '<li>' + (st.h || '<span>' + esc(st.t) + '</span>') + (st.s ? '<small>' + esc(st.s) + '</small>' : '') + '</li>'; }).join('') + '</ol>' + (k !== 'area' ? '<p class="mw-note"><span>Between options only this changed:</span> <b>' + VARY[k].label + '</b>.</p>' : '') + '</section>' +
       '<section><h2><span>What it couldn’t determine</span></h2><ul class="mw-cant">' + cantList(show.r, AR).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '<li><span>These are mapped and modeled data, not an official assessment or a site survey.</span></li></ul></section>' +
       '<section><h2><span>Rerun this analysis</span></h2><p><span>Open this link to rerun it. Every number is recomputed from Threadlands’ current data; if anything has changed since this brief was saved, the brief says so at the top.</span></p><p><a class="br-link" href="' + esc(link) + '">' + esc(link) + '</a></p></section>' +
       '<footer><p><span>Made with Threadlands, a civic climate map</span> (threadlands.org). <span>Data: Landsat 8–9 (USGS/NASA), ESA WorldCover 2021, WorldPop 2020, OpenStreetMap contributors.</span></p></footer>';
     $('#mw-brief').hidden = false; document.body.classList.add('mw-briefing'); scrollTo(0, 0); writeHash();
     $('#br-back').addEventListener('click', closeBrief);
+    if ($('#br-mode')) $('#br-mode').addEventListener('click', function () { openBrief($('#br-mode').dataset.mode); });
     $('#br-print').addEventListener('click', function () { window.print(); });
     $('#br-copy').addEventListener('click', function () { var done = function () { $('#br-msg').textContent = 'Link copied.'; }; if (navigator.clipboard) navigator.clipboard.writeText(link).then(done, function () { $('#br-msg').textContent = link; }); else $('#br-msg').textContent = link; });
   }

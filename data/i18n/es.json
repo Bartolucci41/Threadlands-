@@ -2333,5 +2333,15 @@
 "escuelas a menos de",
 "celdas",
 "unas",
-"Compare con el escenario {0}"
+"Compare con el escenario {0}",
+"Aún no se guardó. Guarda el análisis para conservar estas cifras como registro de la decisión.",
+"Este es el registro de la decisión tal como se guardó.",
+"Datos actualizados desde entonces:",
+"Al volver a correrlo con los datos actuales, las cifras cambian.",
+"Las cifras no cambian.",
+"Volver a correr con datos actuales",
+"Vuelto a correr con datos actuales el",
+"El registro guardado de la decisión usaba cifras distintas.",
+"Volver al registro guardado",
+"El mapa y el método usan los datos actuales; las cifras de arriba son el registro guardado."
 ]

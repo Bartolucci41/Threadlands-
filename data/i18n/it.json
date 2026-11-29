@@ -2333,5 +2333,15 @@
 "scuole entro",
 "celle",
 "circa",
-"Confronta con lo scenario {0}"
+"Confronta con lo scenario {0}",
+"Non ancora salvata. Salva l’analisi per tenere questi numeri come registro della decisione.",
+"Questo è il registro della decisione, come salvato.",
+"Dati aggiornati da allora:",
+"Rifacendola con i dati attuali i numeri cambiano.",
+"I numeri non cambiano.",
+"Rifai con i dati attuali",
+"Rifatta con i dati attuali il",
+"Il registro salvato della decisione usava numeri diversi.",
+"Torna al registro salvato",
+"Mappa e metodo usano i dati attuali; i numeri sopra sono il registro salvato."
 ]
