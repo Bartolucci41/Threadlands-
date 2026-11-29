@@ -2032,7 +2032,7 @@
 "{date} · Threadlands (ejemplo)",
 "El área del esfuerzo",
 "Trabajo existente relacionado",
-"Lo que muestra el mapa",
+"Qué muestra el mapa",
 "La zona de unos {0} km² alrededor del lugar del esfuerzo. Para lo que pasa en una sola calle o esquina, el mapa necesita el conocimiento local.",
 "Árboles:",
 "la cobertura de árboles es el {0} del suelo.",
@@ -2553,5 +2553,13 @@
 "Siempre hoy frente a 2050 en la trayectoria media de emisiones, sin plan. Los botones de clima y capa del mapa de arriba no cambian este resumen.",
 "hoy y en {0}",
 "Siempre hoy contra {0} en el camino de las emisiones medias, sin plan. Los botones de mapa sobre el clima y la capa no cambian este resumen.",
-"· agrega otro"
+"· agrega otro",
+"Buscar un lugar",
+"Herramientas de Studio",
+"Agregar al mapa",
+"Tu diseño frente a hoy",
+"Cambiar",
+"Rediseña este lugar.",
+", elige qué construir y toca el mapa. Pulsa",
+"para verlo crecer hasta 2050."
 ]
