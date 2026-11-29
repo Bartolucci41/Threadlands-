@@ -440,7 +440,7 @@
     var t = $('#rk-tray'); $('#rk-side').hidden = !SIDE.length; $('#rk-cmp-hint').hidden = !!SIDE.length;
     if (!SIDE.length) { t.hidden = true; return; }
     t.innerHTML = '<span class="tr-n">' + SIDE.map(function (sl) { var p = bySlug(sl); return p ? '<b>' + esc(p.name) + '</b>' : ''; }).join(' · ') + '</span>' +
-      (SIDE.length < 2 ? '<span class="tr-more">Pick one more to compare</span>' : '<a class="btn" href="#rk-side">Compare ' + SIDE.length + ' <span aria-hidden="true">↓</span></a>') +
+      (SIDE.length < 2 ? '<span class="tr-more"><span class="tm-l">Pick one more to compare</span><span class="tm-s">· add another</span></span>' : '<a class="btn" href="#rk-side">Compare ' + SIDE.length + ' <span aria-hidden="true">↓</span></a>') +
       '<button type="button" class="tr-x" aria-label="Clear the comparison">&times;</button>';
     t.hidden = false;
   }
