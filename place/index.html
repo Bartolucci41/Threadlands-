@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Nunito:wght@700&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="../assets/site.css?v=94">
+<link rel="stylesheet" href="../assets/site.css?v=95">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
 <script src="../assets/i18n.js?v=4" defer></script>
 <script src="../assets/feedback.js?v=1" defer></script>
@@ -43,18 +43,18 @@
   <div class="pf-missing" id="pf-missing" hidden></div>
   <article class="pf" id="pf" hidden>
     <section class="pf-head bleed band-deep" aria-labelledby="pf-name">
+      <img class="pf-port" id="pf-port" alt="" decoding="async" onerror="this.remove()">
       <div class="pf-head-in">
         <div class="pf-id">
           <a class="pf-back" href="../involved/">&larr; Your places</a>
           <p class="pf-kick" id="pf-kick" hidden></p>
           <h1 id="pf-name" class="pf-h"></h1>
           <p class="pf-where" id="pf-where"></p>
-          <a class="pf-time" id="pf-time" href="../time/#mexico-city" hidden>See it through time: from the lakes of 1519 to 2050 &rarr;</a>
+          <a class="pf-time" id="pf-time" href="../time/#mexico-city" hidden>Through time: the lakes of 1519 to 2050 &rarr;</a>
           <div class="pf-actions">
             <button type="button" class="btn" id="pf-save" aria-pressed="false">Follow this place</button>
             <button type="button" class="btn ghost-inv" id="pf-follow" aria-pressed="false" aria-expanded="false" aria-controls="pf-tie">Stand with</button>
             <button type="button" class="btn ghost-inv" id="pf-share">Share</button>
-            <a class="btn ghost-inv" href="#changing">Get involved</a>
           </div>
           <div class="pf-tie" id="pf-tie" role="group" aria-labelledby="pf-tie-q" hidden>
             <p id="pf-tie-q">How are you connected to <span class="pf-tie-name"></span>?</p>
@@ -66,27 +66,13 @@
         </div>
         <div class="pf-now" id="pf-now" aria-live="polite"><p class="pf-wait">Loading the weather&hellip;</p></div>
       </div>
-      <ol class="pf-week" id="pf-week" aria-label="Seven-day forecast"></ol>
     </section>
 
-    <nav class="jump" id="jump" aria-label="Jump to a section">
-      <details class="jump-m"><summary>Jump to section</summary><div class="jump-list"><a href="#here" data-jump="here">Map</a><a href="#pressing" data-jump="pressing">Key findings</a><a href="#tied" data-jump="tied">Depends on</a><a href="#shared" data-jump="shared">Shared land</a><a href="#ready" data-jump="ready">Readiness</a><a href="#changing" data-jump="changing">Get involved</a><a href="#pf-proj" data-jump="pf-proj">Projects</a><a href="#pf-ideas-box" data-jump="pf-ideas-box">Ideas</a><a href="#visit" data-jump="visit">Visit</a><a href="#news-sec" data-jump="news-sec">News</a></div></details>
-      <div class="jump-row"><a href="#here" data-jump="here">Map</a><a href="#pressing" data-jump="pressing">Key findings</a><a href="#tied" data-jump="tied">Depends on</a><a href="#shared" data-jump="shared">Shared land</a><a href="#ready" data-jump="ready">Readiness</a><a href="#changing" data-jump="changing">Get involved</a><a href="#pf-proj" data-jump="pf-proj">Projects</a><a href="#pf-ideas-box" data-jump="pf-ideas-box">Ideas</a><a href="#visit" data-jump="visit">Visit</a><a href="#news-sec" data-jump="news-sec">News</a></div>
-    </nav>
     <div class="pf-alerts" id="pf-alerts" hidden></div>
-    <section class="pf-local" id="pf-local" hidden aria-labelledby="pf-local-h"></section>
 
-    <section class="today" aria-labelledby="today-h">
-      <h2 id="today-h">Today in <span id="today-name"></span></h2>
-      <div class="today-grid">
-        <div class="td-c" id="td-wx"><span class="td-k">Weather and warnings</span><p class="td-none">Loading&hellip;</p></div>
-        <div class="td-c" id="td-news"><span class="td-k">What&rsquo;s happening</span></div>
-        <div class="td-c" id="td-ev"><span class="td-k">Coming up</span><p class="td-none">No public meetings or events listed here yet.</p><button type="button" class="linkbtn td-add" data-add-kind="other">Know of one? Add it on the map</button></div>
-      </div>
-    </section>
 
     <section class="sect pf-sec here" id="here" aria-labelledby="here-h">
-      <div class="sect-top"><div><h2 id="here-h">What&rsquo;s here?</h2><p>Tap any spot on the map to see what the data says about the area around it, the projects nearby, and what you can do.</p></div></div>
+      <div class="sect-top"><div><h2 id="here-h">The map</h2><p>Tap any spot to see what the data says there, the projects nearby and what you can do.</p></div></div>
       <div class="qs" id="qs" role="group" aria-label="Questions to explore on the map">
         <span class="qs-k">Start with a question</span>
         <button type="button" class="q-btn q-lead" data-q="rain">Where does the rain go from here? <span aria-hidden="true">&rarr;</span></button>
@@ -109,26 +95,32 @@
     </section>
 
 
+
+
+
+
+
+
+
+    <section class="pf-lead" id="pf-lead" aria-labelledby="pf-lead-h" hidden></section>
+    <section class="pf-next" id="pf-next" aria-labelledby="pf-next-h" hidden></section>
+
+    <div class="pf-tabs" id="pf-tabs" role="tablist" aria-label="More about this place">
+      <button type="button" role="tab" id="t-findings" data-tab="findings" aria-controls="tp-findings" aria-selected="true">Findings</button>
+      <button type="button" role="tab" id="t-involved" data-tab="involved" aria-controls="tp-involved" aria-selected="false" tabindex="-1">Get involved</button>
+      <button type="button" role="tab" id="t-today" data-tab="today" aria-controls="tp-today" aria-selected="false" tabindex="-1">Today &amp; news</button>
+      <button type="button" role="tab" id="t-depends" data-tab="depends" aria-controls="tp-depends" aria-selected="false" tabindex="-1">Depends on</button>
+      <button type="button" role="tab" id="t-shared" data-tab="shared" aria-controls="tp-shared" aria-selected="false" tabindex="-1">Shared land</button>
+      <button type="button" role="tab" id="t-ready" data-tab="ready" aria-controls="tp-ready" aria-selected="false" tabindex="-1">Readiness</button>
+      <button type="button" role="tab" id="t-visit" data-tab="visit" aria-controls="tp-visit" aria-selected="false" tabindex="-1" hidden>Visit</button>
+    </div>
+    <div class="pf-tp" id="tp-findings" role="tabpanel" aria-labelledby="t-findings">
     <section class="sect pf-sec" id="pressing" aria-labelledby="pressing-h">
       <div class="sect-top"><div><h2 id="pressing-h">Key findings</h2><p>The main things Threadlands&rsquo; data shows for this place, each linked to the map. Heat, flooding, green cover and tree cover depend on each place&rsquo;s grid size, so compare them between places on Places, where the grid is shown. A finding is not necessarily the city&rsquo;s biggest risk.</p></div></div>
       <div class="pf-press" id="pf-press"></div>
     </section>
-
-    <section class="sect pf-sec" id="tied" aria-labelledby="tied-h">
-      <div class="sect-top"><div><h2 id="tied-h">What it depends on</h2><p id="tied-sub">Every city lives off land and water it doesn&rsquo;t see. These are the threads that tie this one to the region around it.</p></div></div>
-      <div class="pf-tied" id="pf-tied"></div>
-    </section>
-
-    <section class="sect pf-sec" id="shared" aria-labelledby="shared-h">
-      <div class="sect-top"><div><h2 id="shared-h">Shared with other places</h2><p>Find a place facing the same problem and see what it tried, understand the land and river basin you share, and find where governments could develop a project together.</p></div></div>
-      <div class="pf-shared" id="pf-shared"></div>
-    </section>
-
-    <section class="sect pf-sec" id="ready" aria-labelledby="ready-h">
-      <div class="sect-top"><div><h2 id="ready-h">How ready is it?</h2><p>The Threadlands resilience index and three stress tests, from 0 to 100. Higher is better prepared.</p></div><a class="more" id="pf-cities" href="../places/">Compare scores across places &rarr;</a></div>
-      <div class="pf-ready" id="pf-ready"></div>
-    </section>
-
+    </div>
+    <div class="pf-tp" id="tp-involved" role="tabpanel" aria-labelledby="t-involved" hidden>
     <section class="sect pf-sec" id="changing" aria-labelledby="changing-h">
       <div class="sect-top"><div><h2 id="changing-h">Get involved</h2><p>Suggest a change, join others asking for the same thing, or back the real projects already under way here.</p></div></div>
       <div class="pp-cta"><div><b>What would make <span class="pp-cn"></span> better?</b><span>Suggest a simple change, like more shade, a safe crossing or fresh food nearby. You&rsquo;ll see who is already asking or working on it before you post.</span></div><button type="button" class="btn" id="pp-open">Suggest a change</button></div>
@@ -144,12 +136,19 @@
       <div class="pf-ideas" id="pf-ideas-box"><h3 class="pfi-h">Ideas from people here</h3><div id="pf-ideas"></div></div>
       <div class="pf-add"><p><b>Know a project that belongs here?</b> A new park, a wetland, a tree-planting drive, a flood barrier. Add it with a link to a public source and it is checked before it appears.</p><a class="btn" id="pf-add" href="../explore/?add=1">Add a project</a></div>
     </section>
-
-    <section class="sect pf-sec visit" id="visit" aria-labelledby="visit-h" hidden>
-      <div class="sect-top"><div><h2 id="visit-h">Visit and explore</h2><p id="visit-intro"></p></div></div>
-      <div class="vx-grid" id="visit-body"></div>
-      <p class="vx-policy" id="visit-policy"></p>
+    </div>
+    <div class="pf-tp" id="tp-today" role="tabpanel" aria-labelledby="t-today" hidden>
+    <section class="today" aria-labelledby="today-h">
+      <h2 id="today-h">Today in <span id="today-name"></span></h2>
+      <div class="today-grid">
+        <div class="td-c" id="td-wx"><span class="td-k">Weather and warnings</span><p class="td-none">Loading&hellip;</p></div>
+        <div class="td-c" id="td-news"><span class="td-k">What&rsquo;s happening</span></div>
+        <div class="td-c" id="td-ev"><span class="td-k">Coming up</span><p class="td-none">No public meetings or events listed here yet.</p><button type="button" class="linkbtn td-add" data-add-kind="other">Know of one? Add it on the map</button></div>
+      </div>
     </section>
+      <div class="pf-weekw"><h3 class="pf-weekh">The next seven days</h3>
+        <ol class="pf-week" id="pf-week" aria-label="Seven-day forecast"></ol>
+      </div>
     <section class="sect pf-sec gazette" id="news-sec" aria-labelledby="pf-news-h">
       <header class="gz-head">
         <h2 id="pf-news-h" class="gz-mast">In the news</h2>
@@ -158,6 +157,33 @@
       <div class="filters" id="pf-scope" role="group" aria-label="Area" hidden></div>
       <ol class="nw2-list" id="pf-news"></ol>
     </section>
+    </div>
+    <div class="pf-tp" id="tp-depends" role="tabpanel" aria-labelledby="t-depends" hidden>
+    <section class="pf-local" id="pf-local" hidden aria-labelledby="pf-local-h"></section>
+    <section class="sect pf-sec" id="tied" aria-labelledby="tied-h">
+      <div class="sect-top"><div><h2 id="tied-h">What it depends on</h2><p id="tied-sub">Every city lives off land and water it doesn&rsquo;t see. These are the threads that tie this one to the region around it.</p></div></div>
+      <div class="pf-tied" id="pf-tied"></div>
+    </section>
+    </div>
+    <div class="pf-tp" id="tp-shared" role="tabpanel" aria-labelledby="t-shared" hidden>
+    <section class="sect pf-sec" id="shared" aria-labelledby="shared-h">
+      <div class="sect-top"><div><h2 id="shared-h">Shared with other places</h2><p>Find a place facing the same problem and see what it tried, understand the land and river basin you share, and find where governments could develop a project together.</p></div></div>
+      <div class="pf-shared" id="pf-shared"></div>
+    </section>
+    </div>
+    <div class="pf-tp" id="tp-ready" role="tabpanel" aria-labelledby="t-ready" hidden>
+    <section class="sect pf-sec" id="ready" aria-labelledby="ready-h">
+      <div class="sect-top"><div><h2 id="ready-h">How ready is it?</h2><p>The Threadlands resilience index and three stress tests, from 0 to 100. Higher is better prepared.</p></div><a class="more" id="pf-cities" href="../places/">Compare scores across places &rarr;</a></div>
+      <div class="pf-ready" id="pf-ready"></div>
+    </section>
+    </div>
+    <div class="pf-tp" id="tp-visit" role="tabpanel" aria-labelledby="t-visit" hidden>
+    <section class="sect pf-sec visit" id="visit" aria-labelledby="visit-h" hidden>
+      <div class="sect-top"><div><h2 id="visit-h">Visit and explore</h2><p id="visit-intro"></p></div></div>
+      <div class="vx-grid" id="visit-body"></div>
+      <p class="vx-policy" id="visit-policy"></p>
+    </section>
+    </div>
 
     <section class="sect bleed band-deep pro-band" aria-labelledby="deep-h">
       <div class="pro-band-in">
@@ -416,6 +442,78 @@
     }, { rootMargin: '-45% 0px -50% 0px' });
     setTimeout(function () { links.forEach(function (l, i) { var t = document.getElementById(l.dataset.jump); if (t && links.findIndex(function (x) { return x.dataset.jump === l.dataset.jump; }) === i) io.observe(t); }); }, 1500);
   })();
+
+  // ---------- Depth in tabs: one section at a time, and any link into a section opens its tab ----------
+  var PTAB = 'findings';
+  function setPTab(t, focus) {
+    var b = document.getElementById('t-' + t); if (!b || b.hidden) return;
+    PTAB = t;
+    [].forEach.call(document.querySelectorAll('#pf-tabs [role=tab]'), function (x) { var on = x.dataset.tab === t; x.setAttribute('aria-selected', on ? 'true' : 'false'); x.tabIndex = on ? 0 : -1; });
+    [].forEach.call(document.querySelectorAll('.pf-tp'), function (x) { x.hidden = x.id !== 'tp-' + t; });
+    if (focus) b.focus();
+  }
+  function revealTarget(id) {
+    var el = id && document.getElementById(id); if (!el) return false;
+    var tp = el.closest('.pf-tp'); if (tp && tp.hidden) setPTab(tp.id.slice(3));
+    return true;
+  }
+  (function () {
+    var tabs = document.getElementById('pf-tabs');
+    tabs.addEventListener('click', function (ev) { var b = ev.target.closest('[data-tab]'); if (b) setPTab(b.dataset.tab); });
+    tabs.addEventListener('keydown', function (ev) {
+      var all = [].filter.call(tabs.querySelectorAll('[role=tab]'), function (x) { return !x.hidden; }).map(function (x) { return x.dataset.tab; }), i = all.indexOf(PTAB);
+      if (ev.key === 'ArrowRight') i = (i + 1) % all.length; else if (ev.key === 'ArrowLeft') i = (i + all.length - 1) % all.length; else return;
+      setPTab(all[i], true); ev.preventDefault();
+    });
+    document.addEventListener('click', function (ev) {
+      var a = ev.target.closest('a[href^="#"]'); if (!a) return;
+      var id = a.getAttribute('href').slice(1); if (!id || id === SLUG) return;
+      var el = document.getElementById(id); if (!el || !el.closest('.pf-tp')) return;
+      revealTarget(id); ev.preventDefault();
+      setTimeout(function () { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30);
+    }, true);
+    setInterval(function () { var v = document.getElementById('visit'), t = document.getElementById('t-visit'); if (v && t) t.hidden = !!v.hidden; }, 1500);
+  })();
+
+  // ---------- The lead finding: the one to start with ----------
+  var NEWS_KEY = { flood: ['flood'], water: ['flood'], heat: ['heat'], greening: ['grey', 'trees'], drought: ['food'] };
+  function renderLead(e, sm) {
+    var ps = sm.pressures || [], box = $('#pf-lead');
+    if (!ps.length) { box.hidden = true; return; }
+    var story = (((D.news || {}).places || {})[SLUG] || []).filter(function (x) { return x.named !== false; })[0];
+    var want = story && NEWS_KEY[story.topic] || [];
+    var linked = ps.filter(function (p) { return want.indexOf(p.key) >= 0; })[0];
+    var lead = linked || ps.filter(function (p) { return p.layer; })[0] || ps[0];
+    var sib = ps.filter(function (p) { return p !== lead && p.t === lead.t; });
+    box.innerHTML = '<p class="pfl-k"><span>' + (linked ? 'Start here · connects to today’s news' : 'Start here') + '</span> · <span>' + esc(lead.t) + '</span></p>' +
+      '<h2 id="pf-lead-h">' + esc(lead.f || lead.t) + '</h2>' +
+      (function () { var w = String(lead.what || ''), m = w.match(/^.*?[.!?](\s|$)/), first = (m ? m[0] : w).trim(), rest = w.slice(first.length).trim();
+        return '<p class="pfl-who">' + esc(first) + '</p>' + (rest || lead.who ? '<p class="pfl-what">' + esc([lead.who, rest].filter(Boolean).join(' ')) + '</p>' : ''); })() +
+      (linked && story ? '<p class="pfl-news"><span>In the news:</span> <a href="' + esc(story.url) + '" target="_blank" rel="noopener" translate="no">' + esc(story.title) + '</a></p>' : '') +
+      '<div class="pfl-acts">' + (lead.layer ? '<a class="btn" href="#here" data-goto-ly="' + esc(lead.layer) + '" data-why="' + esc([lead.key].concat(sib.map(function (x) { return x.key; })).join(',')) + '">See it on the map</a>' : '') +
+      '<a class="btn ghost" href="#pressing">' + (ps.length > 1 ? 'All ' + ps.length + ' findings' : 'More on this finding') + '</a></div>';
+    box.hidden = false;
+  }
+
+  // ---------- What you can do here: the next action, made obvious ----------
+  function renderNext(e) {
+    var box = $('#pf-next'), WS = ['mexico-city'], items = [];
+    effortsP().then(function (L) {
+      var ef = (L || []).filter(function (x) { return x.place === SLUG; })[0];
+      if (ef) items.push('<a class="pfn-c pfn-lead" href="../effort/#' + esc(ef.id) + '"><span class="pfn-k">' + (ef.example ? '<span>Shared effort</span> · <em>Illustrative example</em>' : '<span>Shared effort</span>') + '</span><b>' + esc(ef.title) + '</b><span class="pfn-d">' + esc(ef.next && ef.next.text || ef.ask || '') + '</span><span class="pfn-go">See the effort <span aria-hidden="true">→</span></span></a>');
+      if (WS.indexOf(SLUG) >= 0) items.push('<a class="pfn-c" href="../map/#' + esc(SLUG) + '"><span class="pfn-k"><span>Map workspace</span> · <em>Prototype</em></span><b>Work on the map</b><span class="pfn-d">Combine heat, trees, schools and projects; compare options and save a brief.</span><span class="pfn-go">Open the workspace <span aria-hidden="true">→</span></span></a>');
+      var pj = (D.projects || []).filter(function (p) { return p.place === SLUG && p.next && p.next.open !== false; })[0];
+      if (pj && items.length < 3) items.push('<a class="pfn-c" href="#pj-' + esc(pj.id) + '"><span class="pfn-k">Project taking part now</span><b>' + esc(pj.name) + '</b><span class="pfn-d">' + esc(pj.next.text) + '</span><span class="pfn-go">See how to take part <span aria-hidden="true">→</span></span></a>');
+      if (items.length < 3) items.push('<button type="button" class="pfn-c" data-pp-open><span class="pfn-k">Your idea</span><b>Suggest a change</b><span class="pfn-d">More shade, a safe crossing, fresh food nearby. See who is already asking first.</span><span class="pfn-go">Suggest a change <span aria-hidden="true">→</span></span></button>');
+      if (items.length < 3) items.push('<a class="pfn-c" href="?add=other#' + esc(SLUG) + '"><span class="pfn-k">What you notice</span><b>Add it to the map</b><span class="pfn-d">Water that collects, a street without shade: pin it so others can see it.</span><span class="pfn-go">Add what you notice <span aria-hidden="true">→</span></span></a>');
+      if (items.length < 3) items.push('<button type="button" class="pfn-c" data-follow-go><span class="pfn-k">Updates</span><b>Follow ' + esc(e.name) + '</b><span class="pfn-d">New projects, findings and news here, on your places page.</span><span class="pfn-go">Follow this place <span aria-hidden="true">→</span></span></button>');
+      box.innerHTML = '<h2 id="pf-next-h">What you can do here</h2><div class="pfn-grid">' + items.join('') + '</div>' +
+        '<p class="pfn-more"><a href="#changing">All the ways to get involved</a> · <a href="#pf-proj">Projects here</a></p>';
+      box.hidden = false;
+    }).catch(function () {});
+  }
+  document.addEventListener('click', function (ev) { if (ev.target.closest('[data-follow-go]')) { var f = document.getElementById('pf-save'); if (f && f.getAttribute('aria-pressed') !== 'true') f.click(); f && f.scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
+  document.addEventListener('click', function (ev) { if (ev.target.closest('[data-pp-open]')) { var b = document.getElementById('pp-open'); if (b) b.click(); } });
   var IDN = null, PROPS = [], GROUPS = [];
   // Built isn't the same as available: ideas and notes open only when the relay reports its private review queues are on
   var OPEN = false;
@@ -946,14 +1044,14 @@
     followUI(); $('#pf-tie').hidden = true; $('#pf-standers').hidden = true;
     T.standers(SLUG).then(showStanders).catch(function () {});
     var r = D.rank[SLUG] || {}, sm = D.summary[SLUG] || {};
-    renderWeather(e); renderToday(e); renderPressures(sm); renderTied(e, sm); renderShared(e, sm); setTimeout(function () {
+    renderWeather(e); renderToday(e); renderPressures(sm); renderLead(e, sm); renderNext(e); var port = $('#pf-port'); if (port) port.src = '../assets/portraits/' + SLUG + '.webp'; renderTied(e, sm); renderShared(e, sm); setTimeout(function () {
       // Links from Get involved: ?pj=<id> opens that project, ?add=<kind> opens the map ready to pin what you know
       var qp = new URLSearchParams(location.search), pjId = qp.get('pj'), addK = qp.get('add');
       if (pjId) { var pc = document.getElementById('pj-' + pjId); if (pc) { pc.scrollIntoView({ block: 'center' }); pc.classList.add('pjc-hl'); var bb = pc.querySelector('.back-btn'); if (bb) setTimeout(function () { bb.focus({ preventScroll: true }); }, 300); } return; }
       if (addK) { PRESET = /^(heat|water|shade|green|change|idea|other)$/.test(addK) ? addK : 'other'; var hint = document.querySelector('.here-hint'); if (hint) hint.innerHTML = '<b>Tap the map where it is</b>, then choose \u201cAdd what you know here\u201d.'; var g = document.querySelector('.here-grid'); g.insertAdjacentHTML('beforebegin', '<p class="here-addnote" id="here-addnote"><b>Add what you know:</b> tap the map where it is. You can drag and zoom to find the spot first.</p>'); document.getElementById('here-addnote').scrollIntoView({ block: 'start' }); return; }
     }, 0);
-    setTimeout(function () { var sh = new URLSearchParams(location.search).get('show'), p = sh && PRESS_NOW.filter(function (x) { return x.key === sh; })[0]; if (!p) return; if (p.layer) { setLayer(p.layer); showWhy(p.key); document.getElementById('here').scrollIntoView({ block: 'start' }); } else { var t = document.getElementById(p.key === 'food' ? 'tied' : 'pressing'); if (t) t.scrollIntoView({ block: 'start' }); } }, 0); renderReady(e, r, sm); renderProjects(e); allProjectsLink(e); renderEfforts(e); renderIdeas(e); loadVisit(e); renderNews(e);
-    var WS = ['mexico-city']; $('#here-ws').hidden = WS.indexOf(SLUG) < 0; $('#here-ws-a').href = '../map/#' + SLUG;
+    setTimeout(function () { var sh = new URLSearchParams(location.search).get('show'), p = sh && PRESS_NOW.filter(function (x) { return x.key === sh; })[0]; if (!p) return; if (p.layer) { setLayer(p.layer); showWhy(p.key); document.getElementById('here').scrollIntoView({ block: 'start' }); } else { var t = document.getElementById(p.key === 'food' ? 'tied' : 'pressing'); if (t) { revealTarget(t.id); t.scrollIntoView({ block: 'start' }); } } }, 0); renderReady(e, r, sm); renderProjects(e); allProjectsLink(e); renderEfforts(e); renderIdeas(e); loadVisit(e); renderNews(e);
+    var WS = ['mexico-city']; $('#here-ws').hidden = true; $('#here-ws-a').href = '../map/#' + SLUG;
     try { loadMap(e); } catch (err) { /* the map is extra */ }
     window.scrollTo(0, 0);
   }
