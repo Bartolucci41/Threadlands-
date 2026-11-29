@@ -1273,6 +1273,30 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
   .pf + .site-foot2, .pf .pro-band { margin-top: 56px; }
 
   /* ---- The Lab overview */
+  /* ThreadLab: the map first, then the three doors */
+  .ld { margin: 20px 0 0; border-radius: 20px; overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
+  .ld-map { position: relative; aspect-ratio: 20 / 9; background: #DCD6C8; }
+  .ld-img { position: absolute; inset: 0; display: block; }
+  .ld-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+  .ld-heat { transition: opacity .35s ease; } .ld-heat.off { opacity: 0; }
+  .ld-seg { position: absolute; top: 10px; left: 10px; display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,0.94); box-shadow: 0 1px 6px rgba(0,0,0,0.2); }
+  .ld-seg button { min-height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: #123B38; font: 600 0.85rem var(--font-body); cursor: pointer; }
+  .ld-seg button[aria-pressed="true"] { background: #123B38; color: #fff; }
+  .ld-key { position: absolute; left: 10px; bottom: 10px; display: flex; align-items: center; gap: 8px; margin: 0; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,0.94); font-size: 0.75rem; color: #24302D; box-shadow: 0 1px 5px rgba(0,0,0,0.2); }
+  .ld-key[hidden] { display: none; } .ld-ramp { width: 60px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #FFDE80, #F28C28, #C4341E, #801028); }
+  .ld-foot { padding: 16px 18px 18px; } .ld-foot h2 { margin: 0 0 6px; font-size: 1.15rem; } .ld-foot p { margin: 0 0 12px; color: var(--ink2); font-size: 0.92rem; line-height: 1.45; max-width: 62ch; }
+  .ld-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; } .ld-alt { color: var(--ink); font-weight: 600; font-size: 0.92rem; }
+  .lab-tool { --lp: 24px; padding: var(--lp) !important; } .lt-vis { position: relative; display: block; aspect-ratio: 20 / 9; margin: calc(-1 * var(--lp)) calc(-1 * var(--lp)) 6px; border-radius: 20px 20px 0 0; overflow: hidden; background: #E9E3D3; }
+  .lt-vis img, .lt-vis svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .lt-ex img { transform: scale(2.6); transform-origin: 60% 52%; } .lt-st img { transform: scale(1.5); transform-origin: 55% 60%; }
+  .lt-me { background: linear-gradient(180deg, #F2F0E9, #E6E2D6); }
+  .lab-tool b { margin-top: 2px !important; }
+  @media (max-width: 760px) {
+    .lab-head .page-lead { margin-bottom: 0; } .lab-head h1 { font-size: clamp(1.9rem, 8.5vw, 2.4rem); }
+    .ld { margin-inline: calc(-1 * var(--gut, 16px)); border-radius: 0; border-inline: 0; } .ld-map { aspect-ratio: 4 / 3.4; }
+    .ld-img img { object-position: 52% 50%; }
+    .lab-tools { gap: 12px; margin-top: 22px; } .lab-tool { --lp: 18px; } .lt-vis { aspect-ratio: 5 / 2; } .lab-tool b { font-size: 1.6rem !important; } .lab-d { font-size: 0.92rem; }
+  }
   .lab-head { min-width: 0; } .lab-head h1 { max-width: 18ch; }
   .lab-search { width: 100%; box-sizing: border-box; }
   .lab-search { margin-top: 22px; max-width: 34rem; } .lab-search input { min-width: 0; flex: 1 1 auto; width: 0; }
@@ -1329,7 +1353,7 @@ def head(base, title, desc):
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             f'<title>{title}</title>\n<meta name="description" content="{desc}">\n'
             f'<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n'
-            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=97">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' + ANALYTICS + '</head>\n<body>\n')
+            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=98">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' + ANALYTICS + '</head>\n<body>\n')
 
 
 def nav(base, here):

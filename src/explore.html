@@ -2316,6 +2316,8 @@
     renderPressures(data);
     if (fixSearch) { fixSearch.cancel(); fixSearch = null; }
     FIX = null; $('#fixit').hidden = false; $('#fix-name').textContent = (data.name || 'this place').split(',')[0]; fixShow('ask');
+    // Arriving from "Try a goal" (?goal=heat): run that goal once, as if it had been picked here
+    try { var gq = new URLSearchParams(location.search).get('goal'); if (gq && !window.__goalRun && document.querySelector('.fix-goal[data-goal="' + gq + '"]')) { window.__goalRun = true; setTimeout(function () { var gb = document.querySelector('.fix-goal[data-goal="' + gq + '"]'); if (gb) { gb.click(); try { $('#fixit').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { /* ignore */ } } }, 400); } } catch (e) { /* ignore */ }
     // A link such as explore/?goal=flood#lima opens the Plan step and tests that goal for this place
     var wantGoal = new URLSearchParams(location.search).get('goal');
     if (wantGoal && GOALS[wantGoal] && kind !== 'demo' && !GOAL_DONE) {

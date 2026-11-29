@@ -1,53 +1,67 @@
 <!-- title: ThreadLab | Threadlands -->
-<!-- description: ThreadLab: learn, analyze and plan with real geographic data. Model heat, floods, food and nature for a whole city region, find the plan that does the most, and design it on real streets. -->
+<!-- description: ThreadLab: learn, analyze and plan with real geographic data. Model heat, floods, food and nature for a whole city region, compare plans for a goal, and design them on real streets. -->
 
 <main class="wrap">
 <script src="{B}assets/public.js?v=7"></script>
   <header class="page-head lab-head">
     <p class="page-kicker">ThreadLab &middot; Compare climate responses</p>
     <h1>Learn, analyze and plan with real geographic data.</h1>
-    <p class="page-lead">The data behind every place profile, in depth, for planners, practitioners, researchers, students, city officials, and anyone who wants to learn GIS. Pick a place to start, or choose a tool.</p>
-    <form class="search lab-search" id="lab-form" role="search">
-      <label class="sr-only" for="lab-q">Open a city in Explore</label>
-      <input id="lab-q" type="search" placeholder="Open a city in Explore" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="lab-sugg" aria-autocomplete="list">
-      <button class="btn" type="submit">Open</button>
-      <ul class="sugg" id="lab-sugg" role="listbox" hidden></ul>
-    </form>
+    <p class="page-lead">For planners, students and anyone learning GIS. Start with the map.</p>
   </header>
+
+  <section class="ld" aria-labelledby="ld-h">
+    <div class="ld-map" id="ld-map">
+      <a class="ld-img" href="{B}explore/#mexico-city" aria-label="Open Mexico City in Explore">
+        <img src="{B}assets/portraits/mexico-city.webp" alt="Map of Mexico City and the mountains and volcanoes around it" decoding="async">
+        <img class="ld-heat" id="ld-heat" src="{B}assets/portraits/mexico-city-heat.webp" alt="" decoding="async">
+      </a>
+      <div class="ld-seg" role="group" aria-label="Map layer">
+        <button type="button" data-ly="land" aria-pressed="false">Land</button>
+        <button type="button" data-ly="heat" aria-pressed="true">Surface heat</button>
+      </div>
+      <p class="ld-key" id="ld-key"><span class="ld-ramp" aria-hidden="true"></span><span>Hotter than the city&rsquo;s typical, up to +6&nbsp;°C</span></p>
+    </div>
+    <div class="ld-foot">
+      <h2 id="ld-h">Mexico City on a clear summer day</h2>
+      <p id="ld-cap">The hottest blocks are in the east and north, where trees are scarce. Surface heat from 14 Landsat 8&ndash;9 summer scenes, in cells about 140&nbsp;m across.</p>
+      <div class="ld-acts">
+        <a class="btn" href="{B}explore/?goal=heat#mexico-city">Try a goal: cool the hottest streets &rarr;</a>
+        <a class="ld-alt" href="{B}explore/#mexico-city">Open the full map</a>
+      </div>
+    </div>
+  </section>
+
+  <form class="search lab-search" id="lab-form" role="search">
+    <label class="sr-only" for="lab-q">Open another city in Explore</label>
+    <input id="lab-q" type="search" placeholder="Open another city in Explore" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="lab-sugg" aria-autocomplete="list">
+    <button class="btn" type="submit">Open</button>
+    <ul class="sugg" id="lab-sugg" role="listbox" hidden></ul>
+  </form>
 
   <div class="lab-tools">
     <a class="lab-tool" href="{B}explore/">
-      <span class="lab-n">1</span>
+      <span class="lt-vis lt-ex" aria-hidden="true"><img src="{B}assets/portraits/mexico-city.webp" alt="" loading="lazy"><img src="{B}assets/portraits/mexico-city-heat.webp" alt="" loading="lazy"></span>
       <b>Explore</b>
-      <span class="lab-what">Analyze a whole city region.</span>
-      <span class="lab-d">See heat, flooding, farmland and nature together, test the city against a heatwave, a flood, a drought and 2050, and let Threadlands find the plan that does the most for your goal. Take a costed decision brief with you.</span>
+      <span class="lab-what">Analyze a whole region and compare plans.</span>
+      <span class="lab-d">Heat, floods, farmland and nature on one map. Pick a goal: it tests combinations of five measures within a set effort and shows the strongest, with a costed brief.</span>
       <span class="lab-go">Open Explore &rarr;</span>
     </a>
     <a class="lab-tool" href="{B}studio/">
-      <span class="lab-n">2</span>
+      <span class="lt-vis lt-st" aria-hidden="true"><img src="{B}assets/portraits/san-francisco.webp" alt="" loading="lazy">
+        <svg viewBox="0 0 200 90" preserveAspectRatio="xMidYMid slice"><rect x="56" y="20" width="36" height="24" rx="2" fill="rgba(228,214,162,0.85)" stroke="#123B38" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="98" cy="62" r="10" fill="rgba(111,163,187,0.85)" stroke="#123B38" stroke-width="1.5" stroke-dasharray="4 3"/><g fill="#2E6B3F" stroke="#fff" stroke-width="1"><circle cx="40" cy="58" r="3.5"/><circle cx="49" cy="61" r="3.5"/><circle cx="58" cy="63" r="3.5"/><circle cx="67" cy="64" r="3.5"/></g></svg></span>
       <b>Studio</b>
       <span class="lab-what">Design it on real streets.</span>
-      <span class="lab-d">Draw parks, urban farms, ponds, tree lines and sea walls on the real map, with a tilted street-level view, local costs, upkeep and carbon. Run a workshop where teams take turns on one screen.</span>
+      <span class="lab-d">Draw parks, farms, ponds and tree lines with local costs, and watch them grow to 2050.</span>
       <span class="lab-go">Open Studio &rarr;</span>
     </a>
     <a class="lab-tool" href="{B}how-it-works/">
-      <span class="lab-n">3</span>
+      <span class="lt-vis lt-me" aria-hidden="true"><svg viewBox="0 0 200 90" preserveAspectRatio="xMidYMid meet"><g stroke="#123B38" stroke-width="1.2"><path d="M50 62 L100 76 L150 62 L100 48 Z" fill="#E4D6A2"/><path d="M50 50 L100 64 L150 50 L100 36 Z" fill="#94B47E" fill-opacity="0.9"/><path d="M50 38 L100 52 L150 38 L100 24 Z" fill="#6FA3BB" fill-opacity="0.9"/><path d="M50 26 L100 40 L150 26 L100 12 Z" fill="#E8836B" fill-opacity="0.9"/></g></svg></span>
       <b>Method</b>
-      <span class="lab-what">How it works, and how far to trust it.</span>
-      <span class="lab-d">The open data behind every map, how the model scores a place, and its limits, written so you can check it or explain it to a council.</span>
+      <span class="lab-what">Check the work.</span>
+      <span class="lab-d">The open data behind every map, how scores are made, and their limits.</span>
       <span class="lab-go">Read the method &rarr;</span>
     </a>
   </div>
-
-  <section class="lab-path" aria-labelledby="path-h">
-    <h2 id="path-h">A typical path</h2>
-    <ol>
-      <li><b>Start from a city.</b> Its profile shows what presses on it and what it depends on.</li>
-      <li><b>Explore the region.</b> Pick a goal, such as cooler streets or drier homes, and compare plans.</li>
-      <li><b>Design in Studio.</b> Turn the plan into real shapes on real streets, with costs.</li>
-      <li><b>Take it to the people who decide.</b> Download the brief, the map for GIS, or share a link.</li>
-    </ol>
-  </section>
 </main>
 <!--SCRIPT-->
 (function () {
@@ -73,4 +87,12 @@
   form.addEventListener('submit', function (ev) { ev.preventDefault(); if (!input.value.trim()) return; items = T.matches(LIST, input.value, 7); go(active >= 0 && items[active] ? items[active].slug : items[0] ? items[0].slug : ''); });
   list.addEventListener('mousedown', function (ev) { var li = ev.target.closest('[data-slug],[data-world]'); if (!li) return; ev.preventDefault(); go(li.dataset.slug || ''); });
   input.addEventListener('blur', function () { setTimeout(close, 120); });
+  // The map preview: switch between land and surface heat
+  var seg = document.querySelector('.ld-seg');
+  seg.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-ly]'); if (!b) return; var heat = b.dataset.ly === 'heat';
+    [].forEach.call(seg.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    $('#ld-heat').classList.toggle('off', !heat); $('#ld-key').hidden = !heat;
+    $('#ld-cap').textContent = heat ? 'The hottest blocks are in the east and north, where trees are scarce. Surface heat from 14 Landsat 8–9 summer scenes, in cells about 140 m across.' : 'A city of about 9 million in a high valley, ringed by forested mountains and volcanoes, on the bed of the lakes it drained. Map data from OpenStreetMap.';
+  });
 })();
