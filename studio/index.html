@@ -791,6 +791,74 @@
     }
     ctx.closePath();
   }
+
+  // ---- The overview Land map: crisp, generalized shapes of each kind of land, made from the model's own cells.
+  // Each land type becomes a smooth field; every pixel takes the strongest one. Edges come out sharp and rounded,
+  // instead of a blurred honeycomb. Rebuilt when the design changes the land.
+  var LAND = { key: null, img: null, box: null, timer: 0 };
+  function parseCol(c) { c = String(c).trim(); if (c[0] === '#') return rgb(c.length === 4 ? '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3] : c); var m = c.match(/\d+(\.\d+)?/g); return m ? [+m[0], +m[1], +m[2]] : [200, 200, 200]; }
+  function landKey(res) { var h = 0; for (var i = 0; i < res.cover.length; i++) { var v = res.cover[i] || ''; h = (h * 31 + v.length * 7 + v.charCodeAt(0)) | 0; } return S.slug + '|' + h; }
+  function buildLand(res, C) {
+    var t0 = performance.now();
+    var P = S.P, N = P.N, x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, i;
+    for (i = 0; i < N; i++) { x0 = Math.min(x0, HCX[i]); x1 = Math.max(x1, HCX[i]); y0 = Math.min(y0, HCY[i]); y1 = Math.max(y1, HCY[i]); }
+    var pad = SPACING * 1.5; x0 -= pad; y0 -= pad; x1 += pad; y1 += pad;
+    var step = Math.max(SPACING / 2.2, (x1 - x0) / 460, (y1 - y0) / 460), Gw = Math.ceil((x1 - x0) / step) + 1, Gh = Math.ceil((y1 - y0) / step) + 1;
+    // nearest cell for each grid node, through a bucket grid
+    var bs = SPACING * 1.2, bx = Math.ceil((x1 - x0) / bs) + 1, by = Math.ceil((y1 - y0) / bs) + 1, B = {};
+    for (i = 0; i < N; i++) { var kk = Math.floor((HCX[i] - x0) / bs) + Math.floor((HCY[i] - y0) / bs) * bx; (B[kk] || (B[kk] = [])).push(i); }
+    var kinds = [], kix = {}, cell = new Int32Array(Gw * Gh).fill(-1), lim = (SPACING * 0.8) * (SPACING * 0.8);
+    for (var gy = 0; gy < Gh; gy++) for (var gx = 0; gx < Gw; gx++) {
+      var X = x0 + gx * step, Y = y0 + gy * step, cx = Math.floor((X - x0) / bs), cy = Math.floor((Y - y0) / bs), best = -1, bd = lim;
+      for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) { var L = B[(cx + dx) + (cy + dy) * bx]; if (!L) continue; for (var q = 0; q < L.length; q++) { var j = L[q], d = (HCX[j] - X) * (HCX[j] - X) + (HCY[j] - Y) * (HCY[j] - Y); if (d < bd) { bd = d; best = j; } } }
+      cell[gx + gy * Gw] = best;
+    }
+    for (i = 0; i < N; i++) { var cv0 = res.cover[i] || 'open'; if (kix[cv0] == null) { kix[cv0] = kinds.length; kinds.push(cv0); } }
+    var K = kinds.length + 1, NONE = kinds.length, G = Gw * Gh;   // one extra field: no data
+    var F = new Float32Array(G * K), IN = new Float32Array(G);
+    for (i = 0; i < G; i++) { var c = cell[i]; if (c < 0) F[i * K + NONE] = 1; else { F[i * K + kix[res.cover[c] || 'open']] = 1; IN[i] = P.inside[c] ? 1 : 0; } }
+    // soften each field (two box passes per axis, about one cell): rounded, generalized edges; patches smaller than a cell merge into their surroundings
+    function blur(A, stride, comps) {
+      var T = new Float32Array(A.length), r = 2;
+      for (var pass = 0; pass < 2; pass++) {
+        for (var yy = 0; yy < Gh; yy++) for (var xx = 0; xx < Gw; xx++) for (var k2 = 0; k2 < comps; k2++) { var s2 = 0, n2 = 0; for (var o = -r; o <= r; o++) { var u = xx + o; if (u < 0 || u >= Gw) continue; s2 += A[(u + yy * Gw) * stride + k2]; n2++; } T[(xx + yy * Gw) * stride + k2] = s2 / n2; }
+        for (yy = 0; yy < Gh; yy++) for (xx = 0; xx < Gw; xx++) for (k2 = 0; k2 < comps; k2++) { s2 = 0; n2 = 0; for (o = -r; o <= r; o++) { var v2 = yy + o; if (v2 < 0 || v2 >= Gh) continue; s2 += T[(xx + v2 * Gw) * stride + k2]; n2++; } A[(xx + yy * Gw) * stride + k2] = s2 / n2; }
+      }
+    }
+    blur(F, K, K); blur(IN, 1, 1);
+    var arg = new Int8Array(G);
+    for (i = 0; i < G; i++) { var bk = 0, bv = -1; for (var k3 = 0; k3 < K; k3++) { var fv = F[i * K + k3]; if (fv > bv) { bv = fv; bk = k3; } } arg[i] = bk; }
+    // colours: built-up land lets a little of the background map show through
+    var URBK = {}; ['core', 'mid', 'suburb'].forEach(function (u) { URBK[u] = 1; });
+    var COL = kinds.map(function (kd) { return parseCol(C[kd] || C.open); }), SUR = parseCol(C.surface);
+    var OW = Math.min(1600, Math.max(1000, Gw * 3)), OH = Math.round(OW * Gh / Gw), cvs = document.createElement('canvas'); cvs.width = OW; cvs.height = OH;
+    var cx2 = cvs.getContext('2d'), im = cx2.createImageData(OW, OH), D = im.data, sxr = (Gw - 1) / (OW - 1), syr = (Gh - 1) / (OH - 1);
+    for (var py = 0; py < OH; py++) {
+      var fy = py * syr, iy = Math.min(Gh - 2, Math.floor(fy)), ty = fy - iy;
+      for (var px = 0; px < OW; px++) {
+        var fx = px * sxr, ix = Math.min(Gw - 2, Math.floor(fx)), tx = fx - ix, a00 = ix + iy * Gw, a10 = a00 + 1, a01 = a00 + Gw, a11 = a01 + 1, win;
+        if (arg[a00] === arg[a10] && arg[a00] === arg[a01] && arg[a00] === arg[a11]) win = arg[a00];
+        else { var wb = -1; win = 0; for (var k4 = 0; k4 < K; k4++) { var vv = (F[a00 * K + k4] * (1 - tx) + F[a10 * K + k4] * tx) * (1 - ty) + (F[a01 * K + k4] * (1 - tx) + F[a11 * K + k4] * tx) * ty; if (vv > wb) { wb = vv; win = k4; } } }
+        var o2 = (px + py * OW) * 4;
+        if (win === NONE) { D[o2 + 3] = 0; continue; }
+        var col = COL[win], ins = (IN[a00] * (1 - tx) + IN[a10] * tx) * (1 - ty) + (IN[a01] * (1 - tx) + IN[a11] * tx) * ty, out = ins < 0.5 ? 0.35 : 0;
+        D[o2] = col[0] + (SUR[0] - col[0]) * out; D[o2 + 1] = col[1] + (SUR[1] - col[1]) * out; D[o2 + 2] = col[2] + (SUR[2] - col[2]) * out;
+        D[o2 + 3] = URBK[kinds[win]] ? 200 : 255;
+      }
+    }
+    cx2.putImageData(im, 0, 0);
+    LAND.img = cvs; LAND.box = [x0, y0, x0 + (Gw - 1) * step, y0 + (Gh - 1) * step]; LAND.ms = Math.round(performance.now() - t0); LAND.size = [Gw, Gh, OW, OH];
+  }
+  function drawLand(res, C, fade) {
+    var key = landKey(res);
+    if (key !== LAND.key) {
+      if (!LAND.img || LAND.key.split('|')[0] !== S.slug) { LAND.key = key; buildLand(res, C); }
+      else { clearTimeout(LAND.timer); LAND.timer = setTimeout(function () { LAND.key = key; buildLand(S.res, C); draw(); }, 350); }
+    }
+    if (!LAND.img) return;
+    var b = LAND.box; ctx.save(); ctx.globalAlpha = fade; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(LAND.img, sx(b[0]), sy(b[1]), sx(b[2]) - sx(b[0]), sy(b[3]) - sy(b[1])); ctx.restore();
+  }
   function draw() {
     var P = S.P, res = S.res;
     if (!P || !res || !view) return;
@@ -810,14 +878,15 @@
     // The scores are worked out on a hex grid, but the map shows them as a smooth wash: the hexes are drawn
     // into a smaller canvas and blurred, so you see where it is hot or wet rather than a honeycomb.
     // The Grid button shows the hexes themselves.
-    var mainCtx = ctx, wash = !S.grid && !hideHex;
+    var mainCtx = ctx, wash = !S.grid && !hideHex, crispLand = wash && S.show === 'land';
+    if (crispLand) { drawLand(res, C, fade); wash = false; }
     if (wash) {
       if (!WASH) WASH = document.createElement('canvas');
       var q = 0.5, ww = Math.max(1, Math.round(W * q)), wh = Math.max(1, Math.round(H * q));
       if (WASH.width !== ww || WASH.height !== wh) { WASH.width = ww; WASH.height = wh; }
       ctx = WASH.getContext('2d'); ctx.setTransform(q, 0, 0, q, 0, 0); ctx.clearRect(0, 0, W, H);
     }
-    for (var i = 0; i < P.N && !hideHex; i++) {
+    for (var i = 0; i < P.N && !hideHex && !crispLand; i++) {
       var a = HX[i];
       if (!a || a.length < 6) continue;
       var x = sx(HCX[i]), y = sy(HCY[i]);
@@ -2391,7 +2460,7 @@
     // Open on the work surface: the place bar at the top of the screen, the map filling the rest (site menus are one swipe up)
     var moved = false; window.addEventListener('scroll', function () { moved = true; }, { once: true, passive: true });
     setTimeout(function () { if (!moved && window.scrollY < 10) window.scrollTo(0, top.getBoundingClientRect().top + window.scrollY - 4); }, 350);
-    window.TL_STM = { setOpen: setOpen, size: size };
+    window.TL_STM = { setOpen: setOpen, size: size, land: function () { return { ms: LAND.ms, size: LAND.size }; } };
   })();
 })();
 
