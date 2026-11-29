@@ -438,11 +438,14 @@
     var linked = ps.filter(function (p) { return want.indexOf(p.key) >= 0; })[0];
     var lead = linked || ps.filter(function (p) { return p.layer; })[0] || ps[0];
     var sib = ps.filter(function (p) { return p !== lead && p.t === lead.t; });
-    box.innerHTML = '<p class="pfl-k"><span>' + (linked ? 'Start here · connects to today’s news' : 'Start here') + '</span> · <span>' + esc(lead.t) + '</span></p>' +
+    var TOPIC_WORD = { flood: 'flooding', water: 'flooding', heat: 'heat', greening: 'trees and green space', drought: 'drought' };
+    var other = !linked && story && TOPIC_WORD[story.topic];
+    box.innerHTML = '<p class="pfl-k"><span>' + (linked ? 'Start here · connects to today’s news' : 'Start here · a place-wide finding') + '</span> · <span>' + esc(lead.t) + '</span></p>' +
       '<h2 id="pf-lead-h">' + esc(lead.f || lead.t) + '</h2>' +
       (function () { var w = String(lead.what || ''), m = w.match(/^.*?[.!?](\s|$)/), first = (m ? m[0] : w).trim(), rest = w.slice(first.length).trim();
         return '<p class="pfl-who">' + esc(first) + '</p>' + (rest || lead.who ? '<p class="pfl-what">' + esc([lead.who, rest].filter(Boolean).join(' ')) + '</p>' : ''); })() +
       (linked && story ? '<p class="pfl-news"><span>In the news:</span> <a href="' + esc(story.url) + '" target="_blank" rel="noopener" translate="no">' + esc(story.title) + '</a></p>' : '') +
+      (other ? '<p class="pfl-gap"><span>Today’s news here is about ' + other + '. Threadlands doesn’t have a local ' + other + ' finding for this place yet, so this finding isn’t about that story.</span> <a href="#news-sec">See the news</a></p>' : '') +
       '<div class="pfl-acts">' + (lead.layer ? '<a class="btn" href="#here" data-goto-ly="' + esc(lead.layer) + '" data-why="' + esc([lead.key].concat(sib.map(function (x) { return x.key; })).join(',')) + '">See it on the map</a>' : '') +
       '<a class="btn ghost" href="#pressing">' + (ps.length > 1 ? 'All ' + ps.length + ' findings' : 'More on this finding') + '</a></div>';
     box.hidden = false;

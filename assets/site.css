@@ -1412,6 +1412,7 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
   .pfl-who { margin: 0 0 8px; font: 600 clamp(1.05rem, 2.6vw, 1.2rem)/1.4 var(--font-body); color: var(--ink); }
   .pfl-what { margin: 0 0 12px; color: var(--ink2); line-height: 1.5; font-size: 0.95rem; max-width: 70ch; }
   .pfl-news { margin: 0 0 14px; font-size: 0.9rem; } .pfl-news a { color: var(--ink); }
+  .pfl-gap { margin: 0 0 14px; padding: 8px 12px; border-radius: 10px; background: var(--surface2); color: var(--ink2); font-size: 0.85rem; line-height: 1.45; } .pfl-gap a { color: var(--ink); }
   .pfl-acts { display: flex; flex-wrap: wrap; gap: 10px; }
   .pf-next { margin: 28px 0 0; } .pf-next h2 { font-size: clamp(1.3rem, 3.4vw, 1.7rem); margin: 0 0 12px; }
   .pfn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 12px; }
@@ -1431,8 +1432,8 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
     #here .qs-or { display: none; } #here .qs { margin-bottom: 8px; } #here .here-layers { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-bottom: 10px; } #here .here-layers .chip { flex: none; }
     #here .sect-top p { font-size: 0.92rem; } .here-card { padding: 12px 14px !important; } .here-hint { font-size: 0.88rem; margin: 0; }
     .pf-head { padding-block: 18px 16px; } .pf-head-in { gap: 14px; } .pf-h { margin: 4px 0 4px; font-size: 2.3rem; } .pf-where { margin: 0 0 10px; font-size: 0.9rem; }
-    .pf-port { opacity: 0.85; -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.3), #000 55%); mask-image: linear-gradient(180deg, rgba(0,0,0,0.3), #000 55%); }
-    .pf-head::after { background: linear-gradient(180deg, rgba(18,59,56,0.92) 0%, rgba(18,59,56,0.66) 50%, rgba(18,59,56,0.35) 100%); }
+    .pf-head:has(> .pf-port) { padding-top: 0; } .pf-port { position: relative; z-index: 0; display: block; inset: auto; width: 100vw; max-width: none; height: auto; aspect-ratio: 2 / 1; margin: 0 0 14px 50%; transform: translateX(-50%); opacity: 1; -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent); mask-image: linear-gradient(180deg, #000 72%, transparent); }
+    .pf-head::after { display: none; }
     .pf-head .pf-now { width: 100%; } .pf-head .pf-temp { font-size: 2rem; }
     .pf-actions { gap: 8px; } .pf-actions .btn { min-height: 38px; padding: 0 14px; font-size: 0.9rem; }
     .pf-lead { padding: 18px 16px 16px 20px; margin-top: 20px; }
