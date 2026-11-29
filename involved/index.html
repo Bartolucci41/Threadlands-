@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Nunito:wght@700&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="../assets/site.css?v=93">
+<link rel="stylesheet" href="../assets/site.css?v=94">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
 <script src="../assets/i18n.js?v=4" defer></script>
 <script src="../assets/feedback.js?v=1" defer></script>
@@ -57,7 +57,7 @@
 
   <section class="sect mp inv-first" aria-labelledby="mine-h">
     <div class="sect-top">
-      <div><h2 id="mine-h" tabindex="-1">Your places</h2><p id="mine-sub">Saved on this device. Tap a place to see its full profile.</p><p class="inv-tie-note"><b>Follow</b> a place to keep up with it. Choose <b>Stand with</b> on its card when you want to be counted as one of its supporters.</p></div>
+      <div><h2 id="mine-h" tabindex="-1">Your places</h2><p id="mine-sub">Saved on this device. Tap a place to see its full profile.</p><p class="inv-tie-note"><b>Follow</b> a place to keep up with it. To be counted as one of its supporters, open the <b>Following</b> menu on its card and choose how you&rsquo;re connected.</p></div>
       <div class="mp-units" role="group" aria-label="Temperature units"><button type="button" class="chip" data-u="c">&deg;C</button><button type="button" class="chip" data-u="f">&deg;F</button></div>
     </div>
     <section class="chg" id="chg" aria-labelledby="chg-h" hidden>
@@ -117,21 +117,40 @@
   document.querySelector('.mp-units').addEventListener('click', function (e) { var b = e.target.closest('[data-u]'); if (!b) return; T.setUnits(b.dataset.u); unitsUI(); cards(); });
   unitsUI();
 
-  function card(slug) {
+  // A city dispatch: the place's own map portrait, one story from today, the Threadlands finding it connects to, the weather in a line
+  var TIE_SHORT = { live: '✓ Lives here', work: '✓ Works or studies here', from: '✓ Grew up here', care: '✓ Cares about it' };
+  var TOPIC_KEY = { flood: 'flood', water: 'flood', heat: 'heat', greening: 'trees', drought: 'food' };
+  var KEY_NAME = { flood: 'Flooding', heat: 'Heat', food: 'Food', trees: 'Trees & green space', grey: 'Trees & green space' };
+  function newsDay(d) {
+    if (!d || d.length !== 8) return '';
+    var dt = new Date(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8)), now = new Date(), days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - dt) / 864e5);
+    return days <= 0 ? 'Today' : days === 1 ? 'Yesterday' : dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+  function firstSentence(t) { t = String(t || ''); var m = t.match(/^.*?[.!?](\s|$)/); return (m ? m[0] : t).trim(); }
+  function card(slug, i) {
     var e = D.lib[slug]; if (!e) return '';
-    var r = D.rank[slug] || {}, sm = D.summary[slug] || {}, nw = (D.news.places || {})[slug] || [];
-    var top = (sm.pressures || [])[0], lead = nw.filter(function (x) { return x.named !== false; })[0];
-    return '<article class="mpc" data-slug="' + esc(slug) + '">' +
-      '<a class="mpc-main" href="../place/#' + esc(slug) + '">' +
-        '<span class="mpc-top"><span><b class="mpc-name">' + esc(e.name) + '</b><span class="mpc-where">' + T.flag(e.cc) + esc(T.where(e)) + '</span></span>' +
-        '<span class="mpc-wx" id="wx-' + esc(slug) + '"><span class="mpc-t">&ndash;</span></span></span>' +
-        '<span class="mpc-alert" id="al-' + esc(slug) + '" hidden></span>' +
-        '<span class="mpc-stats">' +
-          (top ? '<span><i>Key finding</i><b class="mpc-press">' + esc(top.t) + (top.f ? ' \u00b7 ' + esc(top.f) : '') + '</b></span>' : '') + '</span>' +
-        (lead ? '<span class="mpc-news"><i>' + esc(T.TONE[lead.tone] || 'News') + '</i><span translate="no">' + esc(lead.title) + '</span></span>' : '') +
+    var sm = D.summary[slug] || {}, nw = ((D.news.places || {})[slug] || []).filter(function (x) { return x.named !== false; });
+    var story = nw[0], ps = sm.pressures || [];
+    var want = story && TOPIC_KEY[story.topic], linked = want && ps.filter(function (p) { return p.key === want || (want === 'trees' && p.key === 'grey'); })[0];
+    var find = linked || ps[0];
+    var tie = T.tieOf(slug);
+    return '<article class="dsp' + (linked ? ' dsp-linked' : '') + '" data-slug="' + esc(slug) + '">' +
+      '<a class="dsp-hero" href="../place/#' + esc(slug) + '">' +
+        '<img src="../assets/portraits/' + esc(slug) + '.webp" alt="" ' + (i < 2 ? '' : 'loading="lazy" ') + 'decoding="async" onerror="this.remove()">' +
+        '<span class="dsp-wx" id="wx-' + esc(slug) + '"></span>' +
+        '<span class="dsp-id"><b class="dsp-name">' + esc(e.name) + '</b><span class="dsp-where">' + T.flag(e.cc) + esc(T.where(e)) + '</span></span>' +
       '</a>' +
-      '<label class="mpc-tie"><span class="sr-only">How you are connected to ' + esc(e.name) + '</span><select data-tie="' + esc(slug) + '">' + '<option value=""' + (!T.tieOf(slug) ? ' selected' : '') + '>Following</option>' + Object.keys(T.TIES).map(function (k) { return '<option value="' + k + '"' + (k === T.tieOf(slug) ? ' selected' : '') + '>Standing with: ' + T.TIES[k].charAt(0).toLowerCase() + T.TIES[k].slice(1) + '</option>'; }).join('') + '</select></label>' +
-      '<button type="button" class="mpc-x" data-rm="' + esc(slug) + '" aria-label="Stop following ' + esc(e.name) + '" title="Stop following">&times;</button>' +
+      '<div class="dsp-body">' +
+        '<span class="dsp-alert" id="al-' + esc(slug) + '" hidden></span>' +
+        (story ? '<div class="dsp-story"><p class="dsp-k"><span>' + newsDay(story.date) + '</span> · <span translate="no">' + esc(story.source || '') + '</span></p><a class="dsp-head" href="' + esc(story.url) + '" target="_blank" rel="noopener" translate="no">' + esc(story.title) + '</a></div>'
+          : '<div class="dsp-story dsp-quiet"><p class="dsp-k">This week</p><p class="dsp-head">No local climate news picked up this week.</p></div>') +
+        (find ? '<a class="dsp-find" href="../place/#' + esc(slug) + '"><p class="dsp-k">' + (linked ? '<span>Same topic in Threadlands’ data</span>' : '<span>Threadlands finding</span>') + ' · <span>' + esc(KEY_NAME[find.key] || find.t) + '</span></p><p class="dsp-what">' + esc(firstSentence(find.what) || find.f) + '</p></a>' : '') +
+      '</div>' +
+      '<div class="dsp-acts">' +
+        '<a class="dsp-open" href="../place/#' + esc(slug) + '" aria-label="Open the full profile of ' + esc(e.name) + '"><span>Full profile</span> <span aria-hidden="true">→</span></a>' +
+        '<label class="dsp-tie' + (tie ? ' on' : '') + '"><span class="sr-only">How you are connected to ' + esc(e.name) + '</span><select data-tie="' + esc(slug) + '">' + '<option value=""' + (!tie ? ' selected' : '') + '>Following</option><optgroup label="Stand with it, counted as someone who…">' + Object.keys(T.TIES).map(function (k) { return '<option value="' + k + '"' + (k === tie ? ' selected' : '') + '>' + TIE_SHORT[k] + '</option>'; }).join('') + '</optgroup></select></label>' +
+        '<button type="button" class="dsp-x" data-rm="' + esc(slug) + '" aria-label="Stop following ' + esc(e.name) + '" title="Stop following"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>' +
+      '</div>' +
     '</article>';
   }
   function cards() {
@@ -144,15 +163,15 @@
       var e = D.lib[slug];
       T.weather(e.lat, e.lng).then(function (w) {
         var c = w.current || {}, d = w.daily || {}, el = document.getElementById('wx-' + slug); if (!el) return;
-        el.innerHTML = T.icon(c.weather_code, 26) + '<span class="mpc-t">' + T.temp(c.temperature_2m) + '</span><span class="mpc-hl">' + T.sky(c.weather_code)[0] + (d.temperature_2m_max ? '<br>' + T.temp(d.temperature_2m_max[0]) + ' / ' + T.temp(d.temperature_2m_min[0]) : '') + '</span>';
+        el.innerHTML = T.icon(c.weather_code, 18) + '<b>' + T.temp(c.temperature_2m) + '</b><span>' + T.sky(c.weather_code)[0] + '</span>' + (d.temperature_2m_max ? '<small>' + T.temp(d.temperature_2m_max[0]) + ' / ' + T.temp(d.temperature_2m_min[0]) + '</small>' : ''); el.classList.add('on');
         var al = T.alerts(w)[0], ae = document.getElementById('al-' + slug);
-        if (al && ae) { ae.hidden = false; ae.className = 'mpc-alert al-' + al.kind; ae.textContent = al.text.split(':')[0].split('.')[0]; }
+        if (al && ae) { ae.hidden = false; ae.className = 'dsp-alert al-' + al.kind; ae.textContent = al.text.split(':')[0].split('.')[0]; }
       }).catch(function () { /* weather is optional */ });
     });
   }
-  function add(slug) { T.follow(slug); cards(); var c = document.querySelector('.mpc[data-slug="' + slug + '"]'); if (c) { c.classList.add('mpc-new'); c.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } }
+  function add(slug) { T.follow(slug); cards(); var c = document.querySelector('.dsp[data-slug="' + slug + '"]'); if (c) { c.classList.add('dsp-new'); c.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } }
   $('#mp-grid').addEventListener('click', function (e) { var b = e.target.closest('[data-rm]'); if (!b) return; if (T.tieOf(b.dataset.rm)) T.stepBack(b.dataset.rm); T.unfollow(b.dataset.rm); cards(); });
-  $('#mp-grid').addEventListener('change', function (e) { var sel = e.target.closest('[data-tie]'); if (!sel) return; if (sel.value) T.standWith(sel.dataset.tie, sel.value); else T.stepBack(sel.dataset.tie); });
+  $('#mp-grid').addEventListener('change', function (e) { var sel = e.target.closest('[data-tie]'); if (!sel) return; if (sel.value) T.standWith(sel.dataset.tie, sel.value); else T.stepBack(sel.dataset.tie); sel.parentNode.classList.toggle('on', !!sel.value); });
   $('#mp-pop').addEventListener('click', function (e) { var b = e.target.closest('[data-add]'); if (b) add(b.dataset.add); });
 
   // ---- Where? Find a place, then see what you can do there (searching does not follow it)
