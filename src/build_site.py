@@ -850,7 +850,7 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
     .lib-map canvas { flex: 0 0 100%; } .lib-map .lib-key { order: 5; flex: 0 0 100%; }
     .lib-map .lib-bg, .lib-map .lib-zoom { position: static; margin: 8px 10px; box-shadow: none; }
     .lib-map .lib-bg { background: none; padding: 0; gap: 8px; } .lib-map .lib-sw { width: 22px; height: 22px; }
-    .lib-map .lib-zoom { position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; gap: 6px; margin: 0; } .lib-map .lib-zoom .chip { width: 36px; min-height: 36px; font-size: 1rem; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+    .lib-map .lib-zoom { position: absolute; top: 8px; right: 8px; display: flex; flex-direction: row; gap: 6px; margin: 0; } .lib-map .lib-zoom .chip { width: 36px; min-height: 36px; font-size: 1rem; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
   }
   .lib-find { margin: 4px 0 12px; } .lib-find label { flex: 1 1 280px; max-width: 34rem; } .lib-find input { width: 100%; min-height: 48px; font-size: 1rem; }
   .lib-bg { align-items: center; } .lib-bg-h { font: 700 0.72rem var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); margin-right: 4px; white-space: nowrap; }
@@ -947,7 +947,7 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
     .lib-map { margin-bottom: 14px; }
     .filters[role="group"] { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gut, 16px)); padding-inline: var(--gut, 16px); } .filters[role="group"]::-webkit-scrollbar { display: none; } .filters[role="group"] .chip, .filters[role="group"] .eyebrow { flex: none; }
     .rk-add span { display: none; } .rk-add { min-width: 36px; padding: 0 10px; font-size: 0.95rem; }
-    .rk-side-cards { display: flex !important; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(-1 * var(--gut, 16px)); padding: 4px var(--gut, 16px) 10px; scrollbar-width: none; }
+    .rk-side-cards { display: flex !important; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gut, 16px); margin-inline: calc(-1 * var(--gut, 16px)); padding: 4px var(--gut, 16px) 10px; scrollbar-width: none; }
     .rk-side-cards::-webkit-scrollbar { display: none; }
     .sd-card { flex: 0 0 84%; scroll-snap-align: start; } .sd-pos { display: block; }
     .rk-side-top { gap: 8px; } .rk-side-add input { min-width: 0; width: 100%; }
