@@ -354,8 +354,21 @@
     var W = cv.parentNode.clientWidth, H = Math.round(Math.min(W * 0.9, Math.max(400, window.innerHeight * 0.72)));
     var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     HX.forEach(function (a) { for (var j = 0; j < a.length; j += 2) { x0 = Math.min(x0, a[j]); x1 = Math.max(x1, a[j]); y0 = Math.min(y0, a[j + 1]); y1 = Math.max(y1, a[j + 1]); } });
+    var zAll = Math.log2(Math.min((W - 20) / ((x1 - x0) * 256), (H - 20) / ((y1 - y0) * 256)));
+    // Frame the main body of the city, where people design: far-off islands inside the city limits (the Farallones,
+    // say) stay on the map as context but don't pull the default view off-centre. Zooming out still shows them.
+    var P = S.P, cw = P.place.cells.water || [], core = [];
+    for (var i = 0; i < P.N; i++) if (P.inside[i] && !((cw[i] || 0) >= 0.5)) core.push(i);
+    if (core.length < 20) for (i = 0; i < P.N; i++) if (P.inside[i]) core.push(i);
+    if (core.length >= 20) {
+      var xs = core.map(function (j) { return HCX[j]; }).sort(function (a, b) { return a - b; }), ys = core.map(function (j) { return HCY[j]; }).sort(function (a, b) { return a - b; });
+      var mxc = xs[xs.length >> 1], myc = ys[ys.length >> 1], dd = core.map(function (j) { return Math.hypot(HCX[j] - mxc, HCY[j] - myc); }).sort(function (a, b) { return a - b; }), lim = dd[dd.length >> 1] * 2.6 || Infinity;
+      var a0 = Infinity, b0 = Infinity, a1 = -Infinity, b1 = -Infinity;
+      core.forEach(function (j) { if (Math.hypot(HCX[j] - mxc, HCY[j] - myc) > lim) return; a0 = Math.min(a0, HCX[j]); a1 = Math.max(a1, HCX[j]); b0 = Math.min(b0, HCY[j]); b1 = Math.max(b1, HCY[j]); });
+      var px = (a1 - a0) * 0.18 + SPACING, py = (b1 - b0) * 0.18 + SPACING; x0 = a0 - px; x1 = a1 + px; y0 = b0 - py; y1 = b1 + py;
+    }
     var z = Math.log2(Math.min((W - 20) / ((x1 - x0) * 256), (H - 20) / ((y1 - y0) * 256)));
-    view = { W: W, H: H, z: z, zMin: z - 0.3, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+    view = { W: W, H: H, z: z, zMin: Math.min(z, zAll) - 0.3, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
   }
   function resizeView() { if (!view) return; view.W = cv.parentNode.clientWidth; view.H = document.body.classList.contains('stm') ? Math.max(300, cv.parentNode.clientHeight) : Math.round(Math.min(view.W * 0.9, Math.max(400, window.innerHeight * 0.72))); }
   function zoomBy(f, px, py) {
@@ -1347,7 +1360,7 @@
   function canPick() { return view && view.z >= OSM_Z; }
   function modeChanged() {
     var sm = streetMode(), c = BYK[S.tool];
-    $('#st-mode').textContent = !sm ? 'Region view: zoom in to reach street level' : view.z < OSM_Z ? 'Street level: zoom in once more to load buildings' : OSM.loading && !OSM.list.length ? 'Street level: loading buildings\u2026' : !OSM.list.length && OSM.failedAt ? 'Street level: the building data server is busy.' : S.view3d ? 'Tilted view, street level' : 'Street level';
+    $('#st-mode').textContent = !sm ? (S.show === 'land' && !S.grid ? 'Generalized land view · zoom in for streets' : 'Region view: zoom in to reach street level') : view.z < OSM_Z ? 'Street level: zoom in once more to load buildings' : OSM.loading && !OSM.list.length ? 'Street level: loading buildings\u2026' : !OSM.list.length && OSM.failedAt ? 'Street level: the building data server is busy.' : S.view3d ? 'Tilted view, street level' : 'Street level';
     $('#st-retry').hidden = !(sm && view.z >= OSM_Z && !OSM.loading && !OSM.list.length && OSM.failedAt);
     var show = !!c && drawsShapes(S.tool);
     $('#st-shape').hidden = !show;
