@@ -2333,5 +2333,15 @@
 "escolas dentro",
 "células",
 "sobre",
-"Comparar com o cenário {0}"
+"Comparar com o cenário {0}",
+"Ainda não está salvo. Guarde a análise para manter esses números como registro de decisão.",
+"Este é o registro de decisão como salvo.",
+"Dados actualizados desde:",
+"Repetir com dados atuais dá números diferentes.",
+"Os números são inalterados.",
+"Repetir com os dados atuais",
+"Repetir com os dados atuais ligados",
+"O registro de decisão salvo usou números diferentes.",
+"Voltar para o registro salvo",
+"O mapa e o método são desenhados a partir dos dados atuais; as figuras acima são o registro salvo."
 ]

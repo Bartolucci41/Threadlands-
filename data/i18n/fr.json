@@ -2333,5 +2333,15 @@
 "dans les écoles",
 "cellules",
 "à propos",
-"Comparer avec le scénario {0}"
+"Comparer avec le scénario {0}",
+"Pas encore sauvé. Enregistrer l'analyse pour conserver ces chiffres comme le dossier de décision.",
+"C'est le dossier de décision tel qu'il a été enregistré.",
+"Données actualisées depuis:",
+"La reprise avec les données actuelles donne des chiffres différents.",
+"Les chiffres sont inchangés.",
+"Répéter avec les données actuelles",
+"Relancer avec les données actuelles",
+"Le dossier de décision sauvegardé a utilisé différents chiffres.",
+"Retour à l'enregistrement enregistré",
+"La carte et la méthode sont tirées des données actuelles; les chiffres ci-dessus sont l'enregistrement enregistré."
 ]
