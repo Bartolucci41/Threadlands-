@@ -1,0 +1,46 @@
+name: Map portraits
+# Renders the sharp map portraits used on place cards and profile headers.
+# Frames and outlines come from pipeline/portrait_frames.json (made locally by pipeline/portrait_frames.py).
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Space-separated place slugs (blank = all)'
+        required: false
+  push:
+    paths: ['.github/portraits.txt']
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Install renderer
+        run: |
+          mkdir -p /tmp/r && cd /tmp/r && npm init -y >/dev/null && npm i playwright@1.48.2 maplibre-gl@4.7.1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+          pip install pillow >/dev/null
+      - name: Render
+        run: NODE_PATH=/tmp/r/node_modules node pipeline/portraits_render.js /tmp/portraits ${{ github.event.inputs.only }}
+      - name: Convert to WebP
+        run: |
+          python3 - <<'PY'
+          import glob, os
+          from PIL import Image
+          tot = 0
+          for p in sorted(glob.glob('/tmp/portraits/*.png')):
+              s = os.path.basename(p)[:-4]; o = f'assets/portraits/{s}.webp'
+              Image.open(p).convert('RGB').save(o, 'WEBP', quality=80, method=6); tot += os.path.getsize(o)
+          print('total KB', tot // 1024)
+          PY
+      - name: Save
+        run: |
+          git config --global user.name "threadlands-bot"; git config --global user.email "bot@threadlands.org"
+          git add assets/portraits
+          git diff --cached --quiet && exit 0
+          git commit -m "Map portraits: sharp renders from OpenStreetMap geography and relief"
+          for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done
