@@ -2575,5 +2575,9 @@
 "Calor, inundaciones, tierras agrícolas y naturaleza en un mapa. Elige un objetivo: prueba combinaciones de cinco medidas dentro de un esfuerzo fijo y muestra la más eficaz, con una ficha de costos.",
 "Dibuja parques, huertos, estanques e hileras de árboles con costos locales, y míralos crecer hasta 2050.",
 "Revisa el trabajo.",
-"Los datos abiertos detrás de cada mapa, cómo se calculan los puntajes y sus límites."
+"Los datos abiertos detrás de cada mapa, cómo se calculan los puntajes y sus límites.",
+"Más que el típico de la ciudad, hasta {0} °C",
+"Los bloques más calientes están en el este y el norte, donde los árboles son escasos. Calor de superficie {0} Landsat {1}–{2} escenas de verano, en células sobre {3} Estoy cruzando.",
+"Dibujar parques, granjas, estanques y líneas de árboles con costos locales, y verlos crecer a {0}.",
+"Open Mexico City in Explore"
 ]
