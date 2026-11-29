@@ -1412,7 +1412,7 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
   .pfl-who { margin: 0 0 8px; font: 600 clamp(1.05rem, 2.6vw, 1.2rem)/1.4 var(--font-body); color: var(--ink); }
   .pfl-what { margin: 0 0 12px; color: var(--ink2); line-height: 1.5; font-size: 0.95rem; max-width: 70ch; }
   .pfl-news { margin: 0 0 14px; font-size: 0.9rem; } .pfl-news a { color: var(--ink); }
-  .pfl-gap { margin: 0 0 14px; padding: 8px 12px; border-radius: 10px; background: var(--surface2); color: var(--ink2); font-size: 0.85rem; line-height: 1.45; } .pfl-gap a { color: var(--ink); }
+  .pfl-gap { margin: -4px 0 12px; color: var(--ink2); font-size: 0.82rem; line-height: 1.4; } .pfl-gap a { color: var(--ink); }
   .pfl-acts { display: flex; flex-wrap: wrap; gap: 10px; }
   .pf-next { margin: 28px 0 0; } .pf-next h2 { font-size: clamp(1.3rem, 3.4vw, 1.7rem); margin: 0 0 12px; }
   .pfn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 12px; }
