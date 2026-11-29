@@ -543,7 +543,7 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
   .sd-ix { display: flex; align-items: baseline; gap: 10px; margin: 12px 0 6px; padding-top: 10px; border-top: 1px solid var(--line); } .sd-ixv { font: 800 1.8rem var(--font-display); font-variant-numeric: tabular-nums; } .sd-ixl { font-size: 0.8rem; font-weight: 700; } .sd-ixl i { display: block; font-style: normal; font-weight: 500; color: var(--ink2); }
   .sd-parts { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 5px; } .sd-parts li { display: grid; grid-template-columns: 8.2rem 1fr 2rem; gap: 8px; align-items: center; font-size: 0.82rem; } .sd-parts span:first-child { display: flex; align-items: center; gap: 6px; } .sd-parts b { text-align: right; font-variant-numeric: tabular-nums; }
   .sd-pb { display: block; height: 6px; border-radius: 3px; background: var(--surface2); overflow: hidden; } .sd-pb i { display: block; height: 100%; background: var(--c); }
-  .sd-m { margin: 0 0 10px; padding-top: 8px; border-top: 1px solid var(--line); display: grid; gap: 4px; } .sd-m div { display: flex; justify-content: space-between; gap: 10px; font-size: 0.82rem; } .sd-m dt { color: var(--ink2); } .sd-m dd { margin: 0; font-weight: 800; font-variant-numeric: tabular-nums; } .sd-m small { font-weight: 600; color: var(--ink2); margin-left: 1px; }
+  .sd-m { margin: 0 0 10px; padding-top: 8px; border-top: 1px solid var(--line); display: grid; gap: 4px; } .sd-m div { display: flex; justify-content: space-between; gap: 10px; font-size: 0.82rem; } .sd-m dt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .sd-m dt { color: var(--ink2); } .sd-m dd { margin: 0; font-weight: 800; font-variant-numeric: tabular-nums; } .sd-m small { font-weight: 600; color: var(--ink2); margin-left: 1px; }
   .sd-warn { margin: 12px 0 0; padding: 10px 14px; border-radius: 10px; background: #F3E3C455; font-size: 0.85rem; } .sd-warn a { color: var(--accent); font-weight: 600; }
   .pf-time { display: inline-block; margin: 2px 0 10px; color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
   .pf-shared { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } @media (max-width: 900px) { .pf-shared { grid-template-columns: 1fr; } }
@@ -914,6 +914,44 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
   .pjc-area { font-size: 0.82rem; font-weight: 600; color: var(--ink); } .pjc-area::before { content: '●'; color: var(--accent); margin-right: 6px; font-size: 0.6rem; vertical-align: 2px; }
   .pjc-next { display: block; margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #E4F1EC; font-size: 0.85rem; line-height: 1.45; color: var(--ink); } .pf-proj .pjc .pjc-next b, .pjc .pjc-next b { display: inline; font: 700 0.85rem var(--font-body); color: var(--accent); margin-right: 2px; }
   .pjc-next.closed { background: var(--surface2); } .pjc-next.old { opacity: 0.75; } .pjc-asof { display: block; margin-top: 3px; font-size: 0.75rem; color: var(--ink2); } .pjc-asof a { color: var(--accent); }
+  /* Places: compact key and colors on the map, a tap preview, compare from the list, swipeable comparison */
+  .lz-col { display: none; }
+  .lib-pv { position: absolute; left: 10px; right: 60px; bottom: 44px; z-index: 5; max-width: 380px; padding: 12px 14px; border-radius: 14px; background: var(--bg); color: var(--ink); box-shadow: 0 10px 30px -8px rgba(0,0,0,0.45); }
+  .lib-pv[hidden] { display: none; }
+  .pv-x { position: absolute; top: 4px; right: 6px; width: 32px; height: 32px; border: 0; background: none; font-size: 1.3rem; color: var(--ink2); cursor: pointer; }
+  .pv-h { margin: 0 30px 6px 0; display: grid; } .pv-h b { font: 800 1.2rem/1.15 var(--font-display); } .pv-h span { font-size: 0.8rem; color: var(--ink2); }
+  .pv-f { margin: 0 0 4px; font-size: 0.88rem; line-height: 1.35; } .pv-k { display: block; font: 700 0.64rem var(--font-body); letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink2); }
+  .pv-j { margin: 0 0 10px; font-size: 0.78rem; color: var(--ink2); }
+  .pv-acts { display: flex; gap: 8px; flex-wrap: wrap; } .pv-acts .btn { min-height: 38px; padding: 0 14px; font-size: 0.88rem; }
+  .pv-acts [aria-pressed="true"] { background: #123B38; color: #fff; border-color: #123B38; }
+  .rk-cmp-hint { margin: 14px 0 0; font-size: 0.88rem; color: var(--ink2); } .rk-cmp-hint[hidden] { display: none; }
+  .rk-table li { display: flex; align-items: stretch; border-bottom: 1px solid var(--line); } .rk-table li > a { flex: 1; min-width: 0; border-bottom: 0; }
+  .rk-add { flex: none; align-self: center; margin: 0 2px 0 6px; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 0.8rem var(--font-body); white-space: nowrap; cursor: pointer; }
+  .rk-add[aria-pressed="true"] { background: #123B38; border-color: #123B38; color: #fff; }
+  .rk-tray { position: fixed; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; z-index: 950; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 16px; border-radius: 999px; background: #123B38; color: #fff; box-shadow: 0 10px 28px -10px rgba(0,0,0,0.5); }
+  .rk-tray[hidden], .rk-tray.away { display: none; } .tr-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.88rem; } .tr-more { font-size: 0.8rem; color: #cfe0da; white-space: nowrap; }
+  .rk-tray .btn { min-height: 36px; padding: 0 14px; background: #8fd3bf; border-color: #8fd3bf; color: #0b2624; font-size: 0.88rem; white-space: nowrap; }
+  .tr-x { width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(255,255,255,0.12); color: #fff; font-size: 1.1rem; cursor: pointer; flex: none; }
+  .rk-side[hidden] { display: none; } .rk-side-key { margin: 6px 0 0; font-size: 0.8rem; color: var(--ink2); } .rk-side-key[hidden] { display: none; }
+  .sd-pos { display: none; margin: 0 0 2px; font: 700 0.68rem var(--font-body); letter-spacing: 0.08em; color: var(--ink2); }
+  .sd-b { font-style: normal; color: #0E7A55; font-size: 0.72em; }
+  .sd-m div { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px !important; } .sd-m .sd-rb { grid-column: 1 / -1; display: block; height: 4px; border-radius: 2px; background: var(--surface2); overflow: hidden; } .sd-m .sd-rb i { display: block; height: 100%; background: #9FB7AE; }
+  .sd-m div.is-best dd { color: #0E5A52; } .sd-m div.is-best .sd-rb i { background: #0E7A55; } .sd-ix.is-best .sd-ixv { color: #0E5A52; }
+  .sd-m { align-content: start; } .sd-find { height: 3.15em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .sd-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .sd-ix { min-height: 58px; align-items: center !important; } .sd-m div { height: 44px; align-content: center; } .sd-m dd, .sd-m dt { line-height: 1.25; } .sd-b { line-height: 1; vertical-align: 1px; } .sd-card h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sd-open { display: inline-block; margin-top: 8px; font-weight: 700; font-size: 0.88rem; color: #0E5A52; }
+  @media (max-width: 600px) {
+    .lz-col { display: inline-grid; place-items: center; }
+    .lib-map .lib-bg { display: none; } .lib-map.show-bg .lib-bg { display: flex; position: absolute; top: 10px; left: 10px; margin: 0; padding: 6px 10px; border-radius: 999px; background: rgba(255,255,255,0.92); box-shadow: 0 1px 6px rgba(0,0,0,0.2); z-index: 4; }
+    .lib-map .lib-key { position: absolute; left: 8px; bottom: 8px; order: 0; flex: none; width: auto; max-width: calc(100% - 16px); gap: 4px 12px; padding: 5px 10px; border: 0; border-radius: 999px; background: rgba(255,255,255,0.92); font-size: 0.72rem; color: #24302D; box-shadow: 0 1px 5px rgba(0,0,0,0.2); }
+    .lib-map .lib-key .k-dot { width: 9px; height: 9px; } .lib-map .lib-key .k-grp { width: 18px; height: 18px; font-size: 0.62rem; }
+    .lib-map { margin-bottom: 14px; }
+    .filters[role="group"] { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gut, 16px)); padding-inline: var(--gut, 16px); } .filters[role="group"]::-webkit-scrollbar { display: none; } .filters[role="group"] .chip, .filters[role="group"] .eyebrow { flex: none; }
+    .rk-add span { display: none; } .rk-add { min-width: 36px; padding: 0 10px; font-size: 0.95rem; }
+    .rk-side-cards { display: flex !important; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(-1 * var(--gut, 16px)); padding: 4px var(--gut, 16px) 10px; scrollbar-width: none; }
+    .rk-side-cards::-webkit-scrollbar { display: none; }
+    .sd-card { flex: 0 0 84%; scroll-snap-align: start; } .sd-pos { display: block; }
+    .rk-side-top { gap: 8px; } .rk-side-add input { min-width: 0; width: 100%; }
+  }
   /* Place profile: identity and map first, the finding to start with, the next action, depth in tabs */
   .pf-head { position: relative; overflow: hidden; isolation: isolate; }
   .pf-head:has(> .pf-port) { background-image: none !important; background-color: var(--deep, #123B38); }
@@ -1255,7 +1293,7 @@ def head(base, title, desc):
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             f'<title>{title}</title>\n<meta name="description" content="{desc}">\n'
             f'<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n'
-            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=95">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' + ANALYTICS + '</head>\n<body>\n')
+            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=96">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' + ANALYTICS + '</head>\n<body>\n')
 
 
 def nav(base, here):

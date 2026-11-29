@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Nunito:wght@700&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="../assets/site.css?v=95">
+<link rel="stylesheet" href="../assets/site.css?v=96">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
 <script src="../assets/i18n.js?v=4" defer></script>
 <script src="../assets/feedback.js?v=1" defer></script>
@@ -44,8 +44,9 @@
   <div class="filters lib-find"><label><span class="sr-only">Find a city</span><input type="search" id="rk-q" placeholder="Find a city or country"></label><span class="rk-count" id="rk-count"></span></div>
   <div class="lib-map" id="lib-map"><canvas id="lib-canvas" role="img" aria-label="World map of the places in Threadlands"></canvas><span class="lib-tip" id="lib-tip" hidden></span><span class="lib-hint" id="lib-hint" hidden>Hold Ctrl or &#8984; and scroll to zoom</span>
     <div class="lib-bg" role="group" aria-labelledby="lib-bg-h"><span class="lib-bg-h" id="lib-bg-h">Map colors</span><button type="button" class="lib-sw" data-bg="blue" style="--sw:#2B5C88" aria-label="Blue background" title="Blue" aria-pressed="false"></button><button type="button" class="lib-sw" data-bg="green" style="--sw:#2E6150" aria-label="Dark green background" title="Dark green" aria-pressed="false"></button><button type="button" class="lib-sw" data-bg="red" style="--sw:#6B3236" aria-label="Dark red background" title="Dark red" aria-pressed="false"></button><button type="button" class="lib-sw" data-bg="purple" style="--sw:#4F3E7A" aria-label="Dark purple background" title="Dark purple" aria-pressed="false"></button><button type="button" class="lib-sw" data-bg="gray" style="--sw:#2B2E30" aria-label="Dark gray background" title="Dark gray" aria-pressed="false"></button><button type="button" class="lib-sw" data-bg="light" style="--sw:#D9E5EA" aria-label="White background" title="White" aria-pressed="false"></button></div>
-    <p class="lib-key"><span><i class="k-dot"></i>A place in Threadlands</span><span><i class="k-grp">5</i>Places close together: tap to zoom in</span></p>
-    <div class="lib-zoom"><button type="button" class="chip" id="lz-in" aria-label="Zoom in">+</button><button type="button" class="chip" id="lz-out" aria-label="Zoom out">&minus;</button><button type="button" class="chip" id="lz-fit" aria-label="Show the whole world" title="Show the whole world">&#8634;</button></div></div>
+    <p class="lib-key"><span><i class="k-dot"></i>A place</span><span><i class="k-grp">5</i>Several places · tap to zoom in</span></p>
+    <div class="lib-pv" id="lib-pv" hidden></div>
+    <div class="lib-zoom"><button type="button" class="chip" id="lz-in" aria-label="Zoom in">+</button><button type="button" class="chip" id="lz-out" aria-label="Zoom out">&minus;</button><button type="button" class="chip" id="lz-fit" aria-label="Show the whole world" title="Show the whole world">&#8634;</button><button type="button" class="chip lz-col" id="lz-col" aria-label="Map colors" aria-expanded="false" title="Map colors"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button></div></div>
 
   <div class="filters" role="group" aria-label="Sort by">
     <span class="eyebrow" style="margin-right:4px">Sort by</span>
@@ -71,10 +72,13 @@
     <div class="rk-pri-grid" id="rk-pri-grid"></div>
     <p class="rk-pri-fixed"><b>Water</b> and <b>low-carbon travel</b> are also in the index, but every place starts at almost the same score: the model measures them against each place&rsquo;s own today, so they move only when you test a plan in <a href="../explore/">ThreadLab</a>. To compare water between places now, use <a href="?sort=flood">Flood-prone homes</a>. <b>Equity</b> and <b>affordability</b> are not measured yet.</p>
   </div>
-  <section class="rk-side" id="rk-side" aria-labelledby="rk-side-h">
-    <div class="rk-side-top"><h2 id="rk-side-h">Side by side</h2><label class="rk-side-add"><span class="sr-only">Add a place to compare</span><input type="search" id="rk-side-q" list="rk-side-list" placeholder="Add a place to compare (up to 3)"></label><datalist id="rk-side-list"></datalist></div>
+  <p class="rk-cmp-hint" id="rk-cmp-hint">Tap <b>+ Compare</b> on up to three places to see them side by side.</p>
+  <section class="rk-side" id="rk-side" aria-labelledby="rk-side-h" hidden>
+    <div class="rk-side-top"><h2 id="rk-side-h">Side by side</h2><label class="rk-side-add"><span class="sr-only">Add a place to compare</span><input type="search" id="rk-side-q" list="rk-side-list" placeholder="Add another place (up to 3)"></label><datalist id="rk-side-list"></datalist></div>
+    <p class="rk-side-key" id="rk-side-key" hidden><i class="sd-b">▲</i> best of these places on that measure · bars compare the chosen places · swipe for the next place</p>
     <div class="rk-side-cards" id="rk-side-cards"></div>
   </section>
+  <div class="rk-tray" id="rk-tray" hidden></div>
   <div class="rk-head" id="rk-head" aria-hidden="true"></div>
   <ol class="rk-table" id="rk-table"><li class="rk-none">Loading the places&hellip;</li></ol>
 
@@ -149,7 +153,7 @@
     if (!W) return;
     if (W !== LW) {   // a big map: most of a phone screen, most of a laptop screen (fixed per width, so phone toolbars don't make it jump)
       var vh = window.innerHeight || 800;
-      H = Math.round(W < 600 ? Math.max(380, Math.min(640, vh * 0.66)) : Math.max(440, Math.min(vh * 0.78, W * 0.62)));
+      H = Math.round(W < 600 ? Math.max(320, Math.min(460, vh * 0.52)) : Math.max(440, Math.min(vh * 0.78, W * 0.62)));
       var first = !LW; LW = W; if (first || !V) V = home(); clampV();
     }
     var dpr = window.devicePixelRatio || 1;
@@ -190,9 +194,11 @@
         ctx.beginPath(); ctx.arc(g.x, g.y, DR, 0, Math.PI * 2); ctx.fillStyle = P.dot; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = P.halo; ctx.stroke();
         dots.push({ x: g.x, y: g.y, r: DR, e: g.list[0] });
       } else {
-        var r = 10 + Math.min(8, Math.sqrt(n) * 1.8);
-        ctx.beginPath(); ctx.arc(g.x, g.y, r, 0, Math.PI * 2); ctx.fillStyle = P.dot; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = P.halo; ctx.stroke();
-        ctx.font = '700 ' + (n > 99 ? 11 : 12) + 'px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = P.num; ctx.fillText(n, g.x, g.y + 0.5); ctx.textAlign = 'left';
+        var r = 11 + Math.min(8, Math.sqrt(n) * 1.8);
+        // A stack: two offset discs behind the numbered one, so a group reads as several places at a glance
+        [[5, -4, 0.45], [2.5, -2, 0.7]].forEach(function (o) { ctx.beginPath(); ctx.arc(g.x + o[0], g.y + o[1], r, 0, Math.PI * 2); ctx.globalAlpha = o[2]; ctx.fillStyle = P.dot; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = P.halo; ctx.stroke(); ctx.globalAlpha = 1; });
+        ctx.beginPath(); ctx.arc(g.x, g.y, r, 0, Math.PI * 2); ctx.fillStyle = P.dot; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+        ctx.font = '800 ' + (n > 99 ? 12 : 13.5) + 'px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = P.num; ctx.fillText(n, g.x, g.y + 0.5); ctx.textAlign = 'left';
         dots.push({ x: g.x, y: g.y, r: r, group: g.list, e: g.list[0] });
       }
     });
@@ -200,7 +206,7 @@
     var span = W / ppd(), maxN = span > 130 ? Math.max(3, Math.round(W / 140)) : span > 40 ? Math.round(W / 70) : 99;
     ctx.font = '600 ' + (W < 600 ? 13 : 12.5) + 'px ' + FONT; ctx.textBaseline = 'middle';
     var boxes = dots.map(function (d) { return [d.x - d.r - 1, d.y - d.r - 1, 2 * d.r + 2, 2 * d.r + 2]; }), named = 0;
-    var order = dots.filter(function (d) { return FEAT[d.e.slug]; }).concat(dots.filter(function (d) { return !FEAT[d.e.slug] && !d.group; }));
+    var order = dots.filter(function (d) { return FEAT[d.e.slug] && !d.group; }).concat(dots.filter(function (d) { return !FEAT[d.e.slug] && !d.group; }));
     order.forEach(function (d) {
       if (named >= maxN || d.x < 0 || d.x > W || d.y < 0 || d.y > H) return;
       var t = d.e.name, w = ctx.measureText(t).width, cand = [[d.x + d.r + 5, d.y - 8], [d.x - d.r - 5 - w, d.y - 8], [d.x - w / 2, d.y - d.r - 18], [d.x - w / 2, d.y + d.r + 3]];
@@ -279,9 +285,10 @@
   cv.addEventListener('pointerup', function (ev) {
     if (lift(ev)) return;
     var dr = drag; drag = null;
-    if (dr && !dr.moved) { var d = hit(ev); if (d) { if (d.group) zoomGroup(d); else if (ev.pointerType === 'mouse') location.href = '../place/#' + d.e.slug; else showTip(d, true); } else tip.hidden = true; }
+    if (dr && !dr.moved) { var d = hit(ev); if (d) { if (d.group) zoomGroup(d); else showTip(d, true); } else tip.hidden = true; }
   });
   cv.addEventListener('pointercancel', function (ev) { lift(ev); drag = null; });
+  window.TL_DOTS = function () { return dots; };
   function zoomGroup(d) {
     var L = d.group, a = Math.min.apply(null, L.map(function (e) { return e.lng; })), b = Math.max.apply(null, L.map(function (e) { return e.lng; }));
     var c = Math.min.apply(null, L.map(function (e) { return e.lat; })), dd = Math.max.apply(null, L.map(function (e) { return e.lat; }));
@@ -289,6 +296,7 @@
     V.lng = (a + b) / 2; V.lat = (c + dd) / 2; clampV(); tip.hidden = true; drawMap();
   }
   function showTip(d, tap) {
+    if (tap && !d.group) { tip.hidden = true; preview(d.e); return; }
     if (d.group) { tip.hidden = false; tip.style.pointerEvents = 'none'; tip.textContent = d.group.length + ' places here. Click to zoom in'; tip.style.left = d.x + 'px'; tip.style.top = d.y + 'px'; return; }
     tip.hidden = false; tip.innerHTML = '';
     tip.style.pointerEvents = tap ? 'auto' : 'none';
@@ -376,8 +384,10 @@
       var num = CMP && has ? p._rank : '';
       return '<li' + (p.requested ? ' class="vis"' : '') + '><a href="../place/' + (pr ? '?show=' + p.top : '') + '#' + esc(p.slug) + '"><span class="rt-n">' + num + '</span><span class="rt-c"><b>' + esc(p.name) + '</b><span>' + flag(p.cc) + esc(where(p)) + (fmtPop(p) ? ' \u00b7 ' + fmtPop(p) : '') + '</span>' + (p.requested ? '<span class="lib-vis">Added by a visitor</span>' : '') + (CMP && M.cell && p.cell_km2 ? '<span class="rt-cell">' + cellTxt(p.cell_km2) + '</span>' : '') + '</span>' +
         '<span class="rt-p">' + (pr ? '<b>' + esc(pr[0]) + '</b> \u00b7 ' + esc(pr[1]) : '') + '</span><span class="rt-j">' + pj + '</span>' +
-        (CMP ? '<span class="rt-bar' + (SORT === 'index' ? ' stack' : '') + '" aria-hidden="true">' + bar + '</span><span class="rt-v">' + (has ? (M.u === ' km' ? v.toFixed(v < 10 ? 1 : 0) : SORT === 'index' ? v.toFixed(1) : Math.round(v)) + '<small>' + M.u + '</small>' : '<small>n/a</small>') + '</span>' : '') + '</a></li>';
+        (CMP ? '<span class="rt-bar' + (SORT === 'index' ? ' stack' : '') + '" aria-hidden="true">' + bar + '</span><span class="rt-v">' + (has ? (M.u === ' km' ? v.toFixed(v < 10 ? 1 : 0) : SORT === 'index' ? v.toFixed(1) : Math.round(v)) + '<small>' + M.u + '</small>' : '<small>n/a</small>') + '</span>' : '') + '</a>' +
+        '<button type="button" class="rk-add" data-cmp="' + esc(p.slug) + '" aria-pressed="' + (SIDE.indexOf(p.slug) >= 0) + '" aria-label="Compare ' + esc(p.name) + '">' + (SIDE.indexOf(p.slug) >= 0 ? '✓ <span>Comparing</span>' : '+ <span>Compare</span>') + '</button></li>';
     }).join('') || '<li class="rk-none">No place matches. <a href="../explore/?q=' + encodeURIComponent($('#rk-q').value.trim()) + '">Search everywhere for it</a> and build it.</li>';
+    if (typeof syncCmp === 'function' && LIB.length) setTimeout(syncCmp, 0);
     var k2 = REGION + '|' + q; if (k2 !== LASTKEY) { LASTKEY = k2; fitTo(shown); } else drawMap();
   }
   function regions() {
@@ -404,31 +414,85 @@
   var SIDE = [];
   function bySlug(sl) { return LIB.filter(function (p) { return p.slug === sl; })[0]; }
   function sideURL() { var u = new URL(location.href); if (SIDE.length) u.searchParams.set('side', SIDE.join(',')); else u.searchParams.delete('side'); history.replaceState(null, '', u); }
+  var SHORT = { heat: 'Heat hot spots', green_low: 'Low green cover', tree: 'Tree cover', flood: 'Flood-prone homes', farm: 'Nearby farmland', wild_km: 'Nearest wild place' };
   function renderSide() {
     var box = $('#rk-side-cards'); if (!LIB.length) return; var ow = $('.sd-warn'); if (ow) ow.remove();
-    if (!SIDE.length) { box.innerHTML = '<p class="rk-side-empty">Pick two or three places to see their measures, the parts of their index and their grids next to each other.</p>'; return; }
-    var rows = ['heat', 'green_low', 'tree', 'flood', 'farm', 'wild_km'];
-    box.innerHTML = SIDE.map(function (sl) {
-      var p = bySlug(sl); if (!p) return '';
-      var pr = p.top && PRESS[p.top], ix = idx(p), ps = parts(p) || [];
-      return '<article class="sd-card"><button type="button" class="sd-x" data-rm="' + esc(sl) + '" aria-label="Remove ' + esc(p.name) + '">&times;</button>' +
-        '<h3><a href="../place/#' + esc(sl) + '">' + flag(p.cc) + esc(p.name) + '</a></h3><p class="sd-sub">' + esc(where(p)) + (fmtPop(p) ? ' · ' + fmtPop(p) : '') + '</p>' +
-        (pr ? '<p class="sd-find"><b>' + esc(pr[0]) + '</b> · ' + esc(pr[1]) + '</p>' : '') +
-        '<div class="sd-ix"><span class="sd-ixv">' + (ix != null ? ix.toFixed(1) : 'n/a') + '</span><span class="sd-ixl">Overall index<i>provisional, with your priorities</i></span></div>' +
-        '<ul class="sd-parts">' + ps.map(function (x) { var c = p.comp[x[0]]; return '<li><span><i class="c-' + x[0] + '"></i>' + x[1] + '</span><span class="sd-pb"><i class="c-' + x[0] + '" style="width:' + Math.round(c) + '%"></i></span><b>' + Math.round(c) + '</b></li>'; }).join('') + '</ul>' +
-        '<dl class="sd-m">' + rows.map(function (k) { var M = MEAS[k], v = p.vals ? p.vals[k] : null; return '<div><dt>' + M.h + '</dt><dd>' + (v == null ? '<small>n/a</small>' : (k === 'wild_km' ? v.toFixed(v < 10 ? 1 : 0) : Math.round(v)) + '<small>' + M.u + '</small>') + '</dd></div>'; }).join('') + '</dl>' +
-        '<p class="sd-grid">' + (p.cell_km2 ? 'Grid: ' + cellTxt(p.cell_km2) + ' · ' : '') + (p.projects ? p.projects.n + ' project' + (p.projects.n > 1 ? 's' : '') + ' on the map' : 'No projects added yet') + '</p></article>';
+    if (!SIDE.length) { box.innerHTML = ''; return; }
+    var rows = ['heat', 'green_low', 'tree', 'flood', 'farm', 'wild_km'], P = SIDE.map(bySlug).filter(Boolean);
+    // For each measure: the best value among the chosen places, and each value relative to the largest
+    var best = {}, top = {};
+    rows.concat(['index']).forEach(function (k) {
+      var vs = P.map(function (p) { return k === 'index' ? idx(p) : p.vals ? p.vals[k] : null; }).filter(function (v) { return v != null; });
+      if (vs.length < 2) return;
+      var up = k === 'index' ? true : MEAS[k].up;
+      best[k] = up ? Math.max.apply(null, vs) : Math.min.apply(null, vs); top[k] = Math.max.apply(null, vs) || 1;
+    });
+    box.innerHTML = P.map(function (p, i) {
+      var pr = p.top && PRESS[p.top], ix = idx(p);
+      return '<article class="sd-card"><button type="button" class="sd-x" data-rm="' + esc(p.slug) + '" aria-label="Remove ' + esc(p.name) + '">&times;</button>' +
+        '<p class="sd-pos">' + (i + 1) + ' / ' + P.length + '</p>' +
+        '<h3><a href="../place/#' + esc(p.slug) + '">' + flag(p.cc) + esc(p.name) + '</a></h3><p class="sd-sub">' + esc(where(p)) + (fmtPop(p) ? ' · ' + fmtPop(p) : '') + '</p>' +
+        (pr ? '<p class="sd-find"><b>' + esc(pr[0]) + '</b> · ' + esc(pr[1]) + '</p>' : '<p class="sd-find">&nbsp;</p>') +
+        '<div class="sd-ix' + (best.index != null && ix === best.index ? ' is-best' : '') + '"><span class="sd-ixv">' + (ix != null ? ix.toFixed(1) : 'n/a') + '</span><span class="sd-ixl">Overall index<i>provisional screening score</i></span></div>' +
+        '<dl class="sd-m">' + rows.map(function (k) {
+          var M = MEAS[k], v = p.vals ? p.vals[k] : null, isB = v != null && best[k] != null && v === best[k];
+          return '<div class="' + (isB ? 'is-best' : '') + '"><dt title="' + M.h + '">' + SHORT[k] + '</dt><dd>' + (v == null ? '<small>n/a</small>' : (k === 'wild_km' ? v.toFixed(v < 10 ? 1 : 0) : Math.round(v)) + '<small>' + M.u + '</small>') + (isB ? ' <i class="sd-b" title="Best of these places">▲</i>' : '') + '</dd>' +
+            (v != null && top[k] ? '<span class="sd-rb" aria-hidden="true"><i style="width:' + Math.max(3, Math.round(100 * v / top[k])) + '%"></i></span>' : '<span class="sd-rb" aria-hidden="true"></span>') + '</div>';
+        }).join('') + '</dl>' +
+        '<p class="sd-grid">' + (p.cell_km2 ? 'Grid: ' + cellTxt(p.cell_km2) + ' · ' : '') + (p.projects ? p.projects.n + ' project' + (p.projects.n > 1 ? 's' : '') + ' on the map' : 'No projects added yet') + '</p>' +
+        '<a class="sd-open" href="../place/#' + esc(p.slug) + '">Open ' + esc(p.name) + ' <span aria-hidden="true">→</span></a></article>';
     }).join('');
-    var ks = SIDE.map(function (sl) { var p = bySlug(sl); return p && p.cell_km2; }).filter(Boolean);
+    $('#rk-side-key').hidden = P.length < 2;
+    var ks = P.map(function (p) { return p.cell_km2; }).filter(Boolean);
     if (ks.length > 1 && Math.max.apply(null, ks) / Math.min.apply(null, ks) >= 3) box.insertAdjacentHTML('afterend', '<p class="sd-warn">These places use very different grid-cell sizes, so their heat, green, tree and flood figures are not like for like. Farmland and wild places are not affected. <a href="../how-it-works/#limits">Why &rarr;</a></p>');
   }
   $('#rk-side-q').addEventListener('change', function () {
     var v = norm(this.value.trim()), p = LIB.filter(function (e) { return norm(e.name + ', ' + e.country) === v || norm(e.name) === v; })[0];
-    if (p && SIDE.indexOf(p.slug) < 0) { if (SIDE.length >= 3) SIDE.shift(); SIDE.push(p.slug); sideURL(); renderSide(); }
+    if (p && SIDE.indexOf(p.slug) < 0) toggleCmp(p.slug);
     this.value = '';
   });
-  $('#rk-side-cards').addEventListener('click', function (e) { var b = e.target.closest('[data-rm]'); if (!b) return; SIDE = SIDE.filter(function (x) { return x !== b.dataset.rm; }); sideURL(); renderSide(); });
+  $('#rk-side-cards').addEventListener('click', function (e) { var b = e.target.closest('[data-rm]'); if (!b) return; toggleCmp(b.dataset.rm); });
 
+
+  // ---------- Tap a place: a preview with its key finding, Open place and Compare ----------
+  var PVSLUG = null;
+  function preview(e) {
+    var p = bySlug(e.slug) || e, pr = p.top && PRESS[p.top], box = $('#lib-pv'), on = SIDE.indexOf(p.slug) >= 0;
+    PVSLUG = p.slug;
+    box.innerHTML = '<button type="button" class="pv-x" aria-label="Close">&times;</button>' +
+      '<p class="pv-h"><b>' + esc(p.name) + '</b><span>' + flag(p.cc) + esc(where(p)) + (fmtPop(p) ? ' · ' + fmtPop(p) : '') + '</span></p>' +
+      (pr ? '<p class="pv-f"><span class="pv-k">Key finding</span> <b>' + esc(pr[0]) + '</b> · ' + esc(pr[1]) + '</p>' : '') +
+      '<p class="pv-j">' + (p.projects ? p.projects.n + ' project' + (p.projects.n > 1 ? 's' : '') + ' on the map' : 'No projects added yet') + '</p>' +
+      '<div class="pv-acts"><a class="btn" href="../place/' + (pr ? '?show=' + p.top : '') + '#' + esc(p.slug) + '">Open place <span aria-hidden="true">→</span></a>' +
+      '<button type="button" class="btn ghost" data-cmp="' + esc(p.slug) + '" aria-pressed="' + on + '">' + (on ? '✓ Comparing' : '+ Compare') + '</button></div>';
+    box.hidden = false;
+    box.style.pointerEvents = 'none'; setTimeout(function () { box.style.pointerEvents = ''; }, 450);   // the tap that opened it must not also press a button in it
+  }
+  $('#lib-pv').addEventListener('click', function (ev) { if (ev.target.closest('.pv-x')) { $('#lib-pv').hidden = true; PVSLUG = null; } });
+  $('#lz-col').addEventListener('click', function () { var m = $('#lib-map'), on = !m.classList.contains('show-bg'); m.classList.toggle('show-bg', on); this.setAttribute('aria-expanded', on); });
+
+  // ---------- Compare: pick from the list, the map or the search; a tray shows what is picked ----------
+  function toggleCmp(sl) {
+    var i = SIDE.indexOf(sl);
+    if (i >= 0) SIDE.splice(i, 1); else { if (SIDE.length >= 3) SIDE.shift(); SIDE.push(sl); }
+    sideURL(); renderSide(); syncCmp();
+  }
+  var SIDEVIS = false;
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { SIDEVIS = es[0].isIntersecting; var t = document.getElementById('rk-tray'); if (t) t.classList.toggle('away', SIDEVIS); }, { threshold: 0.15 }).observe(document.getElementById('rk-side'));
+  function syncCmp() {
+    [].forEach.call(document.querySelectorAll('[data-cmp]'), function (b) { var on = SIDE.indexOf(b.dataset.cmp) >= 0; b.setAttribute('aria-pressed', on); b.innerHTML = on ? '✓ <span>Comparing</span>' : '+ <span>Compare</span>'; });
+    var t = $('#rk-tray'); $('#rk-side').hidden = !SIDE.length; $('#rk-cmp-hint').hidden = !!SIDE.length;
+    if (!SIDE.length) { t.hidden = true; return; }
+    t.innerHTML = '<span class="tr-n">' + SIDE.map(function (sl) { var p = bySlug(sl); return p ? '<b>' + esc(p.name) + '</b>' : ''; }).join(' · ') + '</span>' +
+      (SIDE.length < 2 ? '<span class="tr-more">Pick one more to compare</span>' : '<a class="btn" href="#rk-side">Compare ' + SIDE.length + ' <span aria-hidden="true">↓</span></a>') +
+      '<button type="button" class="tr-x" aria-label="Clear the comparison">&times;</button>';
+    t.hidden = false;
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-cmp]'); if (b) { ev.preventDefault(); toggleCmp(b.dataset.cmp); return; }
+    if (ev.target.closest('.tr-x')) { SIDE = []; sideURL(); renderSide(); syncCmp(); }
+    var a = ev.target.closest('#rk-tray a[href="#rk-side"]'); if (a) { ev.preventDefault(); $('#rk-side').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  });
   $('#rk-regions').addEventListener('click', function (e) { var b = e.target.closest('[data-r]'); if (!b) return; REGION = b.dataset.r; regions(); render(); });
   var qs = new URLSearchParams(location.search); if (qs.get('sort')) SORT = qs.get('sort'); if (qs.get('q')) $('#rk-q').value = qs.get('q');
   document.querySelectorAll('[data-sort]').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.sort === SORT ? 'true' : 'false'); });
@@ -440,7 +504,7 @@
     if (x[1].updated) $('#rk-updated').textContent = 'Updated ' + new Date(x[1].updated + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '. The ranking refreshes whenever a place is built or a project is approved.';
     $('#rk-side-list').innerHTML = LIB.map(function (e) { return '<option value="' + esc(e.name + ', ' + e.country) + '">'; }).join('');
     if (qs.get('side')) SIDE = qs.get('side').split(',').filter(function (sl) { return bySlug(sl); }).slice(0, 3);
-    regions(); render(); renderSide();
+    regions(); render(); renderSide(); syncCmp();
   }).catch(function () { $('#rk-table').innerHTML = '<li class="rk-none">The places could not be loaded. Check your connection and refresh.</li>'; });
   window.addEventListener('resize', drawMap);
 })();
