@@ -477,6 +477,9 @@
     if (i >= 0) SIDE.splice(i, 1); else { if (SIDE.length >= 3) SIDE.shift(); SIDE.push(sl); }
     sideURL(); renderSide(); syncCmp();
   }
+  // While the list is moving, the tray steps aside; it comes back once scrolling settles
+  (function () { var t, tr = document.getElementById('rk-tray');
+    window.addEventListener('scroll', function () { tr.classList.add('moving'); clearTimeout(t); t = setTimeout(function () { tr.classList.remove('moving'); }, 400); }, { passive: true }); })();
   var SIDEVIS = false;
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { SIDEVIS = es[0].isIntersecting; var t = document.getElementById('rk-tray'); if (t) t.classList.toggle('away', SIDEVIS); }, { threshold: 0.15 }).observe(document.getElementById('rk-side'));
   function syncCmp() {
