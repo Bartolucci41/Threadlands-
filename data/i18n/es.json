@@ -2586,5 +2586,13 @@
 "En los días despejados de verano, el suelo y los techos más calurosos están al este y al norte, donde escasean los árboles.",
 "Sobre esta capa",
 "Temperatura superficial del suelo y los techos medida por satélite (Landsat 8–9, 14 escenas de verano despejadas), en grados sobre lo típico de la ciudad, hasta +6 °C. No es la temperatura del aire que se siente. Las celdas miden unos 140 m.",
-"Temperatura superficial de suelo y techos medida por satélite (Landsat {0}–{1} {2} claras escenas de verano), mostrado como grados por encima de lo típico de la ciudad, hasta {3} °C. No es la temperatura del aire que la gente siente. Las células están sobre {4} Estoy cruzando."
+"Temperatura superficial de suelo y techos medida por satélite (Landsat {0}–{1} {2} claras escenas de verano), mostrado como grados por encima de lo típico de la ciudad, hasta {3} °C. No es la temperatura del aire que la gente siente. Las células están sobre {4} Estoy cruzando.",
+"Plan modelado con la puntuación más alta para",
+", entre {0} combinaciones probadas para",
+". Ya está en el mapa.",
+"calles más frescas",
+"menor exposición a inundaciones",
+"alimentos cultivados cerca",
+"hábitats reconectados",
+"un plan equilibrado"
 ]
