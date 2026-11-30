@@ -2686,7 +2686,7 @@
         var heatCut = hb > 0 ? 1 - ha / hb : 0;
         var floodCut = fb > 0 ? 1 - (fa * (1 - res.retention) * (1 + 0)) / (fb * (1 - before.retention)) : 0;
         var nm = P.place.name || 'this place';
-        $('#fix-lead').innerHTML = '<span>Highest-scoring modeled plan for</span> <span>' + esc(g.name) + '</span><span>, among ' + fixTotal + ' combinations tested for</span> <b translate="no">' + esc(nm) + '</b><span>. It is now on the map.</span>';
+        $('#fix-lead').innerHTML = '<span>Highest-scoring modeled plan for</span> <span>' + esc(g.name) + '</span><span>, among ' + fixTotal + ' combinations tested for</span> <b>' + esc(nm) + '</b><span>. It is now on the map.</span>';
         var HEAT = [heatCut, (heatCut >= 0 ? 'less' : 'more') + ' heat in the hottest neighborhoods, where ' + fmtBig(hotPop) + ' people live'];
         var FLD = [floodCut, (floodCut >= 0 ? 'less' : 'more') + ' flood exposure for the ' + fmtBig(floodPop) + ' people in flood-prone areas'];
         var A = b.dataset.goal === 'flood' ? FLD : HEAT, B = b.dataset.goal === 'flood' ? HEAT : FLD;
