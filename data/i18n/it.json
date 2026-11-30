@@ -1134,7 +1134,7 @@
 "Inizia da un luogo a cui tieni.",
 "Trova il tuo luogo",
 "Trova",
-"{0} luoghi in {1} paesi. Puoi aggiungerne un altro.",
+"{0} luoghi in {1} paesi. Non trovi il tuo? Cercalo.",
 "Prova",
 "Vedi cosa ti aspetta",
 "Vedere i rischi locali, capire ciò che la regione circostante fornisce, e trovare progetti su cui si può agire.",
@@ -1211,7 +1211,7 @@
 "Mappa del luogo: tocca un punto per vedere cosa c’è",
 "Threadlands · una mappa del clima civile",
 "Scopri cosa sta accadendo dove si vive, mappa ciò che si nota, ed esplora ciò che potrebbe cambiare. Inizia con un posto a cui tieni.",
-"Una mappa civica del clima. Scopri cosa succede dove vivi, segnala ciò che noti ed esplora cosa potrebbe cambiare.",
+"Una mappa civica del clima. Scopri cosa succede dove vivi, segna sulla mappa ciò che noti ed esplora cosa potrebbe cambiare.",
 "Threadlands: una mappa del clima civile",
 "Esplora una domanda",
 "Dove va la pioggia da qui?",
@@ -1413,7 +1413,7 @@
 "Diffusione ad altri luoghi",
 "(la stessa idea, come i parchi costruiti per contenere l'acqua piovana, ha un progetto in più di un luogo Threadlands).",
 "Dati di OpenStreetMap, ESA WorldCover, Copernicus DEM, WorldPop, HydroBASINS, Natural Earth, Landsat (USGS e NASA), Open-Meteo e GBIF.",
-"Scopri cosa succede dove vivi, segnala ciò che noti ed esplora cosa potrebbe cambiare.",
+"Scopri cosa succede dove vivi, segna sulla mappa ciò che noti ed esplora cosa potrebbe cambiare.",
 "Trova un luogo che affronta lo stesso problema e guarda cosa ha provato, capisci il territorio e il bacino idrografico che condividete, e trova dove i governi potrebbero sviluppare un progetto insieme.",
 "Trova un luogo simile",
 "Anche qui pochi terreni agricoli vicini",
@@ -2597,5 +2597,8 @@
 "un piano equilibrato",
 "Per domande, collaborazioni o un progetto nella tua città, contattaci tramite il nostro fondatore su LinkedIn.",
 "Aiuta a costruire Threadlands.",
-"Se lavori nel GIS, nel software, nel design, in ecologia, pianificazione, ingegneria o scienze del clima e vuoi aiutare a costruirlo, ci piacerebbe sentirti."
+"Se lavori nel GIS, nel software, nel design, in ecologia, pianificazione, ingegneria o scienze del clima e vuoi aiutare a costruirlo, ci piacerebbe sentirti.",
+"Il suolo e i tetti più caldi sono a est e a nord, dove gli alberi scarseggiano.",
+"giornate estive serene",
+"Apri Città del Messico →"
 ]

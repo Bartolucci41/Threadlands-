@@ -1134,7 +1134,7 @@
 "Começa por um sítio de que gostes.",
 "Encontre o seu lugar",
 "Procurar",
-"{0} lugares em {1} países, e qualquer outro pode ser adicionado.",
+"{0} lugares em {1} países. Não encontrou o seu? Pesquise.",
 "Tenta.",
 "Vê o que o teu lugar enfrenta",
 "Veja os riscos locais, entenda o que a região circundante oferece e encontre projetos em que você pode atuar.",
@@ -1211,7 +1211,7 @@
 "Mapa do lugar, toque em um local para ver o que está lá",
 "Threadlands · um mapa climático cívico",
 "Veja o que está acontecendo onde você mora, mapeie o que você percebe e explore o que pode mudar. Começa por um sítio de que gostes.",
-"Um mapa climático cívico. Veja o que está acontecendo onde você mora, mapeie o que você percebe e explore o que pode mudar.",
+"Um mapa cívico do clima. Veja o que está acontecendo onde você mora, marque no mapa o que você percebe e explore o que pode mudar.",
 "Threadlands: um mapa climático cívico",
 "Explore uma pergunta",
 "Para onde vai a chuva?",
@@ -1413,7 +1413,7 @@
 "Espalhando para outros lugares",
 "(a mesma ideia, como parques construídos para conter água da chuva, tem um projeto em mais de um lugar Threadlands).",
 "Dados do OpenStreetMap, ESA WorldCover, Copernicus DEM, WorldPop, HydroBASINS, Natural Earth, Landsat (USGS e NASA), Open-Meteo e GBIF.",
-"Veja o que está acontecendo onde você mora, mapeie o que você percebe e explore o que pode mudar.",
+"Veja o que está acontecendo onde você mora, marque no mapa o que você percebe e explore o que pode mudar.",
 "Encontre um lugar que enfrente o mesmo problema e veja o que ele tentou, entenda a bacia de terra e rio que você compartilha, e descubra onde os governos poderiam desenvolver um projeto juntos.",
 "Encontrar um lugar relacionado",
 "Também enfrentando terras agrícolas próximas limitadas",
@@ -2597,5 +2597,8 @@
 "um plano equilibrado",
 "Para perguntas, parcerias ou um projeto em sua cidade, entre em contato conosco através do nosso fundador no LinkedIn.",
 "Ajuda a construir Threadlands.",
-"Se você trabalha em GIS, software, design, ecologia, planejamento, engenharia ou ciência do clima e quer ajudar a construí-lo, gostaríamos de ouvir de você."
+"Se você trabalha em GIS, software, design, ecologia, planejamento, engenharia ou ciência do clima e quer ajudar a construí-lo, gostaríamos de ouvir de você.",
+"O solo e os telhados mais quentes ficam no leste e no norte, onde há poucas árvores.",
+"dias claros de verão",
+"Abrir Cidade do México →"
 ]

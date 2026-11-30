@@ -1134,7 +1134,7 @@
 "Commencez par un endroit qui vous intéresse.",
 "Trouvez votre place",
 "Rechercher",
-"{0} places dans {1} pays, et tout autre peut être ajouté.",
+"{0} lieux dans {1} pays. Vous ne trouvez pas le vôtre ? Cherchez-le.",
 "Essaie",
 "Voyez ce que fait votre place",
 "Voyez les risques locaux, comprenez ce que la région environnante fournit et trouvez des projets sur lesquels vous pouvez agir.",
@@ -1211,7 +1211,7 @@
 "Carte de l'endroit, appuyez sur un endroit pour voir ce qui est là",
 "Threadlands · une carte du climat civique",
 "Voyez ce qui se passe là où vous vivez, cartographiez ce que vous remarquez et explorez ce qui pourrait changer. Commencez par un endroit qui vous intéresse.",
-"Une carte du climat civique. Voyez ce qui se passe là où vous vivez, cartographiez ce que vous remarquez et explorez ce qui pourrait changer.",
+"Une carte civique du climat. Voyez ce qui se passe là où vous vivez, épinglez ce que vous remarquez et explorez ce qui pourrait changer.",
 "Threadlands : une carte du climat civique",
 "Explorer une question",
 "Où va la pluie d'ici ?",
@@ -1413,7 +1413,7 @@
 "Étendue à d'autres endroits",
 "(la même idée, comme les parcs construits pour retenir l'eau de pluie, a un projet dans plus d'un endroit Threadlands).",
 "Données d'OpenStreetMap, ESA WorldCover, Copernicus DEM, WorldPop, HydroBASINS, Natural Earth, Landsat (USGS et NASA), Open-Meteo et GBIF.",
-"Voyez ce qui se passe là où vous vivez, cartographiez ce que vous remarquez et explorez ce qui pourrait changer.",
+"Voyez ce qui se passe là où vous vivez, épinglez ce que vous remarquez et explorez ce qui pourrait changer.",
 "Trouvez un endroit où faire face au même problème et voyez ce qu'il a essayé, comprenez les terres et le bassin hydrographique que vous partagez, et trouvez où les gouvernements pourraient élaborer un projet ensemble.",
 "Trouver un endroit connexe",
 "Également face à des terres agricoles limitées à proximité",
@@ -2597,5 +2597,8 @@
 "un plan équilibré",
 "Pour des questions, des partenariats ou un projet dans votre ville, contactez-nous par l'intermédiaire de notre fondateur sur LinkedIn.",
 "Aide à la construction de Threadlands.",
-"Si vous travaillez dans les SIG, les logiciels, la conception, l'écologie, la planification, l'ingénierie ou les sciences du climat et que vous voulez aider à le construire, nous aimerions avoir de vos nouvelles."
+"Si vous travaillez dans les SIG, les logiciels, la conception, l'écologie, la planification, l'ingénierie ou les sciences du climat et que vous voulez aider à le construire, nous aimerions avoir de vos nouvelles.",
+"Les sols et les toits les plus chauds sont à l’est et au nord, là où les arbres sont rares.",
+"journées d’été dégagées",
+"Ouvrir Mexico →"
 ]

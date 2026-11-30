@@ -1,13 +1,14 @@
 <!-- title: Threadlands: a civic climate map -->
-<!-- description: A civic climate map. See what’s happening where you live, map what you notice, and explore what could change. -->
+<!-- description: A civic climate map. See what’s happening where you live, pin what you notice, and explore what could change. -->
 
 <main class="wrap">
 <script src="{B}assets/public.js?v=7"></script>
   <section class="mp-hero bleed band-deep" aria-labelledby="mp-h">
     <div class="mp-hero-in">
+    <div class="mp-hero-txt">
       <p class="hero3-kick mp-kick">Threadlands &middot; <strong>A civic climate map</strong></p>
       <h1 id="mp-h" class="mp-h">Know your city. Help shape it.</h1>
-      <p class="mp-sub">See what&rsquo;s happening where you live, map what you notice, and explore what could change.</p>
+      <p class="mp-sub">See what&rsquo;s happening where you live, pin what you notice, and explore what could change.</p>
       <p class="mp-start">Start with a place you care about.</p>
       <form class="search mp-search home-search" id="hs-form" role="search">
         <label class="sr-only" for="hs-q">Find your place</label>
@@ -17,7 +18,18 @@
         <ul class="sugg" id="hs-sugg" role="listbox" hidden></ul>
       </form>
       <p class="hs-try" aria-live="polite"><span id="hs-count"></span> <span class="hs-tl">Try</span> <span id="hs-ex"></span></p>
-
+    </div>
+    <figure class="hm" aria-labelledby="hm-h">
+      <div class="hm-map" id="hm-map">
+        <div class="hm-still"><img src="{B}assets/portraits/mexico-city.webp" alt="Map of Mexico City and the mountains and volcanoes around it" width="1200" height="540" decoding="async"><img src="{B}assets/portraits/mexico-city-heat.webp" alt="" width="1200" height="540" decoding="async"></div>
+        <p class="hm-key"><span class="ld-ramp" aria-hidden="true"></span><span>Satellite surface heat, not air temperature</span></p>
+      </div>
+      <figcaption class="hm-cap">
+        <p class="hm-kick"><span>Mexico City</span> &middot; <span>clear summer days</span></p>
+        <p class="hm-h" id="hm-h">The hottest ground and roofs are in the east and north, where trees are scarce.</p>
+        <a class="hm-go" href="{B}place/#mexico-city">Open Mexico City &rarr;</a>
+      </figcaption>
+    </figure>
     </div>
   </section>
 
@@ -62,6 +74,50 @@
     document.getElementById('story-pj').innerHTML = pj.map(function (p) { return '<li><a href="{B}place/?pj=' + esc(p.id) + '#mexico-city">' + esc(p.name) + '</a><span>' + esc(p.who || '') + (p.status === 'underway' ? ' \u00b7 under way' : p.status === 'built' ? ' \u00b7 built' : '') + '</span></li>'; }).join('');
   }).catch(function () {});
   T.setBase('{B}');
+  // ---- Hero map: a still picture first, then a live map of the same view once the page has settled.
+  // Tiles come from one swappable style URL; if anything fails the still picture simply stays.
+  (function () {
+    var TILE_STYLE = 'https://tiles.openfreemap.org/styles/positron';
+    var BOUNDS = [[-100.04332, 18.94298], [-98.26505, 19.69825]];   // same frame as the portrait and heat image
+    var OUTLINE = [[[-99.11959,19.58885],[-99.13587,19.58322],[-99.14808,19.56174],[-99.1589,19.55304],[-99.16057,19.54536],[-99.15642,19.53383],[-99.16029,19.5287],[-99.16916,19.52615],[-99.16962,19.52231],[-99.15793,19.51078],[-99.15906,19.50694],[-99.17657,19.50537],[-99.201,19.51432],[-99.20766,19.51078],[-99.21757,19.49157],[-99.22047,19.44547],[-99.22937,19.43394],[-99.23136,19.41858],[-99.26676,19.39553],[-99.29055,19.37392],[-99.30276,19.37635],[-99.31709,19.36863],[-99.31904,19.35666],[-99.32765,19.34942],[-99.34474,19.31869],[-99.35396,19.31101],[-99.36394,19.28027],[-99.35974,19.2736],[-99.34753,19.27296],[-99.34094,19.26875],[-99.34206,19.24185],[-99.32718,19.23365],[-99.30683,19.20795],[-99.3053,19.19191],[-99.29461,19.17654],[-99.2949,19.16502],[-99.2824,19.14581],[-99.28069,19.13428],[-99.26205,19.11925],[-99.22891,19.09971],[-99.20247,19.09202],[-99.16436,19.09387],[-99.13587,19.08667],[-99.12276,19.06129],[-99.06667,19.048],[-99.05853,19.05033],[-99.03818,19.08038],[-98.9934,19.08318],[-98.98119,19.07818],[-98.97027,19.08434],[-98.96055,19.10355],[-98.96456,19.15733],[-98.95445,19.16886],[-98.9652,19.18807],[-98.96797,19.20728],[-98.94891,19.22265],[-98.96858,19.23801],[-98.96869,19.2457],[-98.97708,19.26106],[-98.97334,19.28411],[-98.96463,19.30332],[-98.96598,19.31485],[-98.96208,19.32637],[-98.98526,19.35271],[-98.99544,19.35711],[-99.00155,19.37528],[-99.05275,19.39937],[-99.0585,19.41858],[-99.05011,19.44163],[-99.05475,19.45315],[-99.05419,19.46468],[-99.06533,19.48005],[-99.0664,19.49541],[-99.07074,19.50252],[-99.09109,19.51116],[-99.11145,19.50945],[-99.12679,19.52615],[-99.12651,19.53383],[-99.11117,19.56456],[-99.11959,19.58885]]];
+    var box = $('#hm-map'); if (!box) return;
+    function css(h) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = h; document.head.appendChild(l); }
+    function js(src, ok) { var s = document.createElement('script'); s.src = src; s.onload = ok; document.head.appendChild(s); }
+    function live() {
+      if (!window.maplibregl) return;
+      var el = document.createElement('div'); el.className = 'hm-live'; box.insertBefore(el, box.firstChild);
+      var touch = matchMedia('(pointer: coarse)').matches, M;
+      try {
+        M = new maplibregl.Map({ container: el, style: TILE_STYLE, bounds: [-99.37, 19.05, -98.94, 19.59], fitBoundsOptions: { padding: 18 },
+          attributionControl: { compact: true, customAttribution: 'Heat: Landsat 8–9 (USGS/NASA)' }, cooperativeGestures: true, dragRotate: false, pitchWithRotate: false, touchPitch: false, minZoom: 8, maxZoom: 14,
+          maxBounds: [[BOUNDS[0][0] - 0.6, BOUNDS[0][1] - 0.4], [BOUNDS[1][0] + 0.6, BOUNDS[1][1] + 0.4]] });
+      } catch (e) { el.remove(); return; }
+      M.touchZoomRotate.disableRotation();
+      if (!touch) M.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+      M.on('error', function () {});
+      M.once('render', function () { box.querySelectorAll('.maplibregl-ctrl-attrib').forEach(function (e) { e.classList.remove('maplibregl-compact-show'); e.removeAttribute('open'); }); });
+      M.on('load', function () {
+        var c = [[BOUNDS[0][0], BOUNDS[1][1]], [BOUNDS[1][0], BOUNDS[1][1]], [BOUNDS[1][0], BOUNDS[0][1]], [BOUNDS[0][0], BOUNDS[0][1]]];
+        M.addSource('heat', { type: 'image', url: '{B}assets/portraits/mexico-city-heat.webp', coordinates: c });
+        var first = (M.getStyle().layers.filter(function (l) { return l.type === 'symbol'; })[0] || {}).id;
+        M.addLayer({ id: 'heat', type: 'raster', source: 'heat', paint: { 'raster-opacity': 0.85, 'raster-fade-duration': 0 } }, first);
+        M.addSource('city', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'Polygon', coordinates: OUTLINE }, properties: {} } });
+        M.addLayer({ id: 'city', type: 'line', source: 'city', paint: { 'line-color': '#123B38', 'line-width': 1.6, 'line-dasharray': [3, 2], 'line-opacity': 0.8 } }, first);
+        M.once('idle', function () { if (el.clientHeight > 50) box.classList.add('is-live'); });
+      });
+    }
+    function start() {
+      if (window.maplibregl) { live(); return; }
+      css('{B}assets/vendor/maplibre/maplibre-gl.css'); js('{B}assets/vendor/maplibre/maplibre-gl.js', live);
+    }
+    var save = navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || ''));
+    if (save) return;
+    function later() { (window.requestIdleCallback || function (f) { setTimeout(f, 400); })(start); }
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); later(); } }, { rootMargin: '300px' });
+      io.observe(box);
+    } else later();
+  })();
   // ---- Find your place: search the library; anything else is built in Explore
   var LIST = [], form = $('#hs-form'), input = $('#hs-q'), list = $('#hs-sugg'), items = [], active = -1;
   function close() { list.hidden = true; input.setAttribute('aria-expanded', 'false'); active = -1; }
@@ -94,7 +150,7 @@
   T.all().then(function (d) {
     LIST = d.list.filter(function (e) { return e && e.slug; });
     var nc = {}; LIST.forEach(function (e) { nc[e.country] = 1; });
-    $('#hs-count').textContent = LIST.length + ' places in ' + Object.keys(nc).length + ' countries, and any other can be added.';
+    $('#hs-count').textContent = LIST.length + ' places across ' + Object.keys(nc).length + ' countries. Can\u2019t find yours? Search for it.';
     examples(); if (!still) setInterval(function () { if (document.activeElement !== input) examples(); }, 5000);
     var names = {}, ccs = {}; d.list.forEach(function (e) { names[e.slug] = e.name; ccs[e.slug] = e.cc; });
     // Across the world: the biggest headlines, one per city

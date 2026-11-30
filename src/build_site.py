@@ -828,6 +828,20 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
   .mp-hero-in { max-width: 72rem; }
   .mp-h { max-width: 18ch; }
   .mp-h { color: #fff; font-size: clamp(2.1rem, 5vw, 3.4rem); line-height: 1.04; letter-spacing: -0.03em; margin: 0; }
+  .mp-hero-in { display: grid; gap: 28px; }
+  @media (min-width: 980px) { .mp-hero-in { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; gap: 44px; } }
+  .hm { margin: 0; border-radius: 20px; overflow: hidden; background: #F4F1EA; box-shadow: 0 18px 50px rgba(0,0,0,0.32); }
+  .hm-map { position: relative; height: 250px; background: #E9E3D3; }
+  @media (min-width: 980px) { .hm-map { height: 340px; } }
+  .hm-still, .hm-map .hm-live { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hm-still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+  .hm-live { opacity: 0; transition: opacity .4s ease; } .hm-map.is-live .hm-live { opacity: 1; } .hm-map.is-live .hm-still { visibility: hidden; transition: visibility 0s .4s; }
+  .hm-key { position: absolute; left: 10px; top: 10px; z-index: 2; display: flex; align-items: center; gap: 8px; margin: 0; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,0.94); font-size: 0.75rem; color: #24302D; box-shadow: 0 1px 5px rgba(0,0,0,0.2); pointer-events: none; }
+  .hm-map .maplibregl-ctrl-attrib { font-size: 0.68rem; }
+  .hm-cap { padding: 14px 18px 16px; color: #24302D; }
+  .hm-kick { margin: 0 0 4px; font: 700 0.72rem var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: #3C6B62; }
+  .hm-h { margin: 0 0 10px; font: 700 1.05rem/1.35 var(--font-display); color: #123B38; }
+  .hm-go { font-weight: 600; font-size: 0.95rem; color: #1F6B5C !important; }
   .mp-sub { margin: 16px 0 8px; font-size: 1.08rem; line-height: 1.55; color: #cfe0da; max-width: 52ch; }
   .doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 30px; }
   @media (max-width: 720px) { .doors { grid-template-columns: 1fr; gap: 12px; } }
@@ -1356,7 +1370,7 @@ def head(base, title, desc):
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             f'<title>{title}</title>\n<meta name="description" content="{desc}">\n'
             f'<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n'
-            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=98">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' + ANALYTICS + '</head>\n<body>\n')
+            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=99">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' + ANALYTICS + '</head>\n<body>\n')
 
 
 def nav(base, here):
@@ -1378,7 +1392,7 @@ def footer(base):
     col = lambda items: "".join(f'<a href="{base}{p}">{n}</a>' for p, n in items)
     return (f'<footer class="site-foot2">\n  <div class="wrap foot-grid">\n'
             f'    <div class="foot-brand"><a class="wordmark foot-wm" href="{base}" translate="no">Threadlands</a>'
-            '<p>A civic climate map. See what&rsquo;s happening where you live, map what you notice, and explore what could change.</p>'
+            '<p>A civic climate map. See what&rsquo;s happening where you live, pin what you notice, and explore what could change.</p>'
             '<button type="button" class="fb-btn" data-feedback=""><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Send feedback</button></div>\n'
             f'    <nav aria-label="Get involved"><h2>Get involved</h2>{col([("involved/", "Places you stand with"), ("projects/", "Projects"), ("places/", "All places")])}</nav>\n'
             f'    <nav aria-label="ThreadLab"><h2>ThreadLab</h2>{col([("lab/", "Overview"), ("explore/", "Explore"), ("studio/", "Studio"), ("guide/", "How to use"), ("how-it-works/", "Method")])}</nav>\n'
