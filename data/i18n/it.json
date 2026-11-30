@@ -2579,5 +2579,11 @@
 "Più caldo del tipico della città, fino a {0} °C",
 "I blocchi più caldi sono a est e a nord, dove gli alberi sono scarse. Calore superficiale da {0} Landsat {1}–{2} scene estive, in celle circa {3} m dall'altra.",
 "Disegnare parchi, fattorie, laghetti e linee di alberi con i costi locali, e guardarli crescere a {0}.",
-"Apri Città del Messico in Esplora"
+"Apri Città del Messico in Esplora",
+"Esempio · Città del Messico",
+"Esempio: Città del Messico",
+"Calore superficiale da satellite, non temperatura dell’aria",
+"Nelle giornate estive serene, il suolo e i tetti più caldi sono a est e a nord, dove gli alberi scarseggiano.",
+"Su questo livello",
+"Temperatura superficiale di suolo e tetti misurata da satellite (Landsat 8–9, 14 scene estive serene), espressa in gradi sopra il normale per la città, fino a +6 °C. Non è la temperatura dell’aria percepita. Le celle misurano circa 140 m."
 ]

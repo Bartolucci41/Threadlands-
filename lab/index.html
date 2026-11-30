@@ -54,11 +54,13 @@
         <button type="button" data-ly="land" aria-pressed="false">Land</button>
         <button type="button" data-ly="heat" aria-pressed="true">Surface heat</button>
       </div>
-      <p class="ld-key" id="ld-key"><span class="ld-ramp" aria-hidden="true"></span><span>Hotter than the city&rsquo;s typical, up to +6&nbsp;°C</span></p>
+      <p class="ld-tag">Worked example &middot; Mexico City</p>
+      <p class="ld-key" id="ld-key"><span class="ld-ramp" aria-hidden="true"></span><span>Satellite surface heat, not air temperature</span></p>
     </div>
     <div class="ld-foot">
-      <h2 id="ld-h">Mexico City on a clear summer day</h2>
-      <p id="ld-cap">The hottest blocks are in the east and north, where trees are scarce. Surface heat from 14 Landsat 8&ndash;9 summer scenes, in cells about 140&nbsp;m across.</p>
+      <h2 id="ld-h">Worked example: Mexico City</h2>
+      <p id="ld-cap">On clear summer days, the hottest ground and roofs are in the east and north, where trees are scarce.</p>
+      <details class="ld-more" id="ld-more"><summary>About this layer</summary><p>Surface temperature of ground and roofs measured by satellite (Landsat 8&ndash;9, 14 clear summer scenes), shown as degrees above the city&rsquo;s typical, up to +6&nbsp;°C. It is not the air temperature people feel. Cells are about 140&nbsp;m across.</p></details>
       <div class="ld-acts">
         <a class="btn" href="../explore/?goal=heat#mexico-city">Try a goal: cool the hottest streets &rarr;</a>
         <a class="ld-alt" href="../explore/#mexico-city">Open the full map</a>
@@ -141,7 +143,8 @@
     var b = ev.target.closest('[data-ly]'); if (!b) return; var heat = b.dataset.ly === 'heat';
     [].forEach.call(seg.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
     $('#ld-heat').classList.toggle('off', !heat); $('#ld-key').hidden = !heat;
-    $('#ld-cap').textContent = heat ? 'The hottest blocks are in the east and north, where trees are scarce. Surface heat from 14 Landsat 8–9 summer scenes, in cells about 140 m across.' : 'A city of about 9 million in a high valley, ringed by forested mountains and volcanoes, on the bed of the lakes it drained. Map data from OpenStreetMap.';
+    $('#ld-cap').textContent = heat ? 'On clear summer days, the hottest ground and roofs are in the east and north, where trees are scarce.' : 'A city of about 9 million in a high valley, ringed by forested mountains and volcanoes, on the bed of the lakes it drained. Map data from OpenStreetMap.';
+    $('#ld-more').hidden = !heat;
   });
 })();
 

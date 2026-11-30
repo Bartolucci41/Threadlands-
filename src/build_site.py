@@ -1283,6 +1283,9 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
   .ld-seg button { min-height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: #123B38; font: 600 0.85rem var(--font-body); cursor: pointer; }
   .ld-seg button[aria-pressed="true"] { background: #123B38; color: #fff; }
   .ld-key { position: absolute; left: 10px; bottom: 10px; display: flex; align-items: center; gap: 8px; margin: 0; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,0.94); font-size: 0.75rem; color: #24302D; box-shadow: 0 1px 5px rgba(0,0,0,0.2); }
+  .ld-tag { position: absolute; top: 12px; right: 10px; margin: 0; padding: 5px 10px; border-radius: 999px; background: rgba(18,59,56,0.9); color: #fff; font: 600 0.75rem var(--font-body); }
+  .ld-more { margin: -4px 0 12px; font-size: 0.85rem; color: var(--ink2); } .ld-more summary { cursor: pointer; font-weight: 600; color: var(--ink); } .ld-more p { margin: 6px 0 0 !important; font-size: 0.85rem !important; } .ld-more[hidden] { display: none; }
+  @media (max-width: 420px) { .ld-tag { top: auto; bottom: 46px; left: 10px; right: auto; } }
   .ld-key[hidden] { display: none; } .ld-ramp { width: 60px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #FFDE80, #F28C28, #C4341E, #801028); }
   .ld-foot { padding: 16px 18px 18px; } .ld-foot h2 { margin: 0 0 6px; font-size: 1.15rem; } .ld-foot p { margin: 0 0 12px; color: var(--ink2); font-size: 0.92rem; line-height: 1.45; max-width: 62ch; }
   .ld-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; } .ld-alt { color: var(--ink); font-weight: 600; font-size: 0.92rem; }
