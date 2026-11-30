@@ -2586,5 +2586,13 @@
 "En été, le terrain et les toits les plus chauds sont situés à l'est et au nord, où les arbres sont rares.",
 "A propos de cette couche",
 "Température de surface du sol et des toits mesurée par satellite (Landsat 8-9, 14 scènes claires d'été), montrée en degrés au-dessus de la ville typique, jusqu'à +6 °C. Ce n'est pas la température de l'air que les gens ressentent. Les cellules sont d'environ 140 m.",
-"Température de surface du sol et des toits mesurée par satellite (Landsat {0}–{1} {2} scènes d'été claires), montrée en degrés au-dessus de la ville typique, jusqu'à {3} °C. Ce n'est pas la température de l'air que les gens ressentent. Les cellules sont à environ {4} m."
+"Température de surface du sol et des toits mesurée par satellite (Landsat {0}–{1} {2} scènes d'été claires), montrée en degrés au-dessus de la ville typique, jusqu'à {3} °C. Ce n'est pas la température de l'air que les gens ressentent. Les cellules sont à environ {4} m.",
+"Plan modélisé à la plus haute note pour",
+", parmi les combinaisons {0} testées pour",
+". Elle est maintenant sur la carte.",
+"rues plus fraîches",
+"Exposition réduite aux inondations",
+"aliments cultivés à proximité",
+"habitat reconnecté",
+"un plan équilibré"
 ]

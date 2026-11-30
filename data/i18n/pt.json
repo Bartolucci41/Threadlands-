@@ -2586,5 +2586,13 @@
 "Em dias claros de verão, o terreno mais quente e telhados estão no leste e norte, onde as árvores são escassas.",
 "Sobre esta camada",
 "Temperatura de superfície do solo e telhados medidos por satélite (Landsat 8-9, 14 cenas claras de verão), mostrados como graus acima do típico da cidade, até +6 °C. Não é a temperatura do ar que as pessoas sentem. As células têm cerca de 140 m de diâmetro.",
-"Temperatura da superfície do solo e telhados medidos por satélite (Landsat {0}–{1} {2} cenas claras de verão), mostradas como graus acima do típico da cidade, até {3} °C. Não é a temperatura do ar que as pessoas sentem. As células estão sobre {4} Estou a atravessar."
+"Temperatura da superfície do solo e telhados medidos por satélite (Landsat {0}–{1} {2} cenas claras de verão), mostradas como graus acima do típico da cidade, até {3} °C. Não é a temperatura do ar que as pessoas sentem. As células estão sobre {4} Estou a atravessar.",
+"Plano modelado de maior pontuação para",
+", entre as combinações {0} testadas para",
+". Está agora no mapa.",
+"ruas mais frias",
+"redução da exposição às inundações",
+"alimentos cultivados nas proximidades",
+"Habitat religado",
+"um plano equilibrado"
 ]
