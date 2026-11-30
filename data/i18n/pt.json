@@ -2579,5 +2579,12 @@
 "Mais quente do que o típico da cidade, até {0} °C",
 "Os blocos mais quentes estão no leste e norte, onde as árvores são escassas. Calor superficial de {0} Landsat {1}–{2} cenas de verão, em células de cerca de {3} m de diâmetro.",
 "Desenhar parques, fazendas, lagoas e árvores com custos locais, e vê-los crescer para {0}.",
-"Abra a Cidade do México em Explorar"
+"Abra a Cidade do México em Explorar",
+"Exemplo trabalhado · Cidade do México",
+"Exemplo trabalhado: Cidade do México",
+"Calor de superfície por satélite, não temperatura do ar",
+"Em dias claros de verão, o terreno mais quente e telhados estão no leste e norte, onde as árvores são escassas.",
+"Sobre esta camada",
+"Temperatura de superfície do solo e telhados medidos por satélite (Landsat 8-9, 14 cenas claras de verão), mostrados como graus acima do típico da cidade, até +6 °C. Não é a temperatura do ar que as pessoas sentem. As células têm cerca de 140 m de diâmetro.",
+"Temperatura da superfície do solo e telhados medidos por satélite (Landsat {0}–{1} {2} cenas claras de verão), mostradas como graus acima do típico da cidade, até {3} °C. Não é a temperatura do ar que as pessoas sentem. As células estão sobre {4} Estou a atravessar."
 ]

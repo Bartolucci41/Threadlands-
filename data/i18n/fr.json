@@ -2579,5 +2579,12 @@
 "Plus chaud que la ville typique, jusqu'à {0} °C",
 "Les blocs les plus chauds se trouvent à l'est et au nord, où les arbres sont rares. Chaleur de surface de {0} Landsat {1}–{2} scènes d'été, dans des cellules d'environ {3} m de l'autre côté.",
 "Dessiner des parcs, des fermes, des étangs et des lignes d'arbres avec des coûts locaux, et les regarder grandir à {0}.",
-"Ouvrir Mexico à explorer"
+"Ouvrir Mexico à explorer",
+"Exemple de travail · Mexico",
+"Exemple: Mexico",
+"Chaleur de surface du satellite, non la température de l'air",
+"En été, le terrain et les toits les plus chauds sont situés à l'est et au nord, où les arbres sont rares.",
+"A propos de cette couche",
+"Température de surface du sol et des toits mesurée par satellite (Landsat 8-9, 14 scènes claires d'été), montrée en degrés au-dessus de la ville typique, jusqu'à +6 °C. Ce n'est pas la température de l'air que les gens ressentent. Les cellules sont d'environ 140 m.",
+"Température de surface du sol et des toits mesurée par satellite (Landsat {0}–{1} {2} scènes d'été claires), montrée en degrés au-dessus de la ville typique, jusqu'à {3} °C. Ce n'est pas la température de l'air que les gens ressentent. Les cellules sont à environ {4} m."
 ]

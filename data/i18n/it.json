@@ -2585,5 +2585,6 @@
 "Calore superficiale da satellite, non temperatura dell’aria",
 "Nelle giornate estive serene, il suolo e i tetti più caldi sono a est e a nord, dove gli alberi scarseggiano.",
 "Su questo livello",
-"Temperatura superficiale di suolo e tetti misurata da satellite (Landsat 8–9, 14 scene estive serene), espressa in gradi sopra il normale per la città, fino a +6 °C. Non è la temperatura dell’aria percepita. Le celle misurano circa 140 m."
+"Temperatura superficiale di suolo e tetti misurata da satellite (Landsat 8–9, 14 scene estive serene), espressa in gradi sopra il normale per la città, fino a +6 °C. Non è la temperatura dell’aria percepita. Le celle misurano circa 140 m.",
+"Temperatura di superficie di terra e tetti misurati da satellite (Landsat {0}–{1} {2} scene estive chiare), mostrati come gradi sopra la tipica città, fino a {3} °C. Non è la temperatura dell'aria che la gente sente. Le cellule sono circa {4} m dall'altra parte."
 ]
