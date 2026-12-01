@@ -1370,7 +1370,9 @@ def APP(base):
 
 
 # Where the heavy map data lives (Cloudflare R2). Empty: served from this site's own data/ folder.
-DATA_URL = "https://pub-5cc2f5116c6c462596fbf16596585b83.r2.dev"
+# Data store. Empty = serve map data from this site (GitHub Pages). R2 paused 2026-12-01 after a billing-threshold
+# notice; set back to "https://pub-5cc2f5116c6c462596fbf16596585b83.r2.dev" to use it again.
+DATA_URL = ""
 
 
 def head(base, title, desc):
@@ -1378,7 +1380,7 @@ def head(base, title, desc):
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             f'<title>{title}</title>\n<meta name="description" content="{desc}">\n'
             f'<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n'
-            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=101">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' + ANALYTICS + '</head>\n<body>\n')
+            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=101">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + (f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' if DATA_URL else '') + ANALYTICS + '</head>\n<body>\n')
 
 
 def nav(base, here):
