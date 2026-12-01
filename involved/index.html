@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Nunito:wght@700&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="../assets/site.css?v=100">
+<link rel="stylesheet" href="../assets/site.css?v=101">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
 <script src="../assets/i18n.js?v=4" defer></script>
 <script src="../assets/feedback.js?v=1" defer></script>
@@ -57,16 +57,18 @@
 
   <section class="sect mp inv-first" aria-labelledby="mine-h">
     <div class="sect-top">
-      <div><h2 id="mine-h" tabindex="-1">Your places</h2><p id="mine-sub">Saved on this device. Tap a place to see its full profile.</p><p class="inv-tie-note"><b>Follow</b> a place to keep up with it. To be counted as one of its supporters, open the <b>Following</b> menu on its card and choose how you&rsquo;re connected.</p></div>
+      <div><h2 id="mine-h" tabindex="-1">Your places</h2><p id="mine-sub">Saved on this device. Tap a place to see its full profile.</p><details class="inv-how"><summary>How following works</summary><p><b>Follow</b> a place to keep up with it: its weather warnings, news and new projects show here. Following is private and saved only on this device. To be counted as one of its supporters, open the <b>Following</b> menu on its card and choose how you&rsquo;re connected. Supporter counts are participation signals, not votes.</p></details></div>
       <div class="mp-units" role="group" aria-label="Temperature units"><button type="button" class="chip" data-u="c">&deg;C</button><button type="button" class="chip" data-u="f">&deg;F</button></div>
     </div>
     <section class="chg" id="chg" aria-labelledby="chg-h" hidden>
       <h3 id="chg-h">What changed in your places</h3>
-      <ol class="chg-list" id="chg-list"></ol>
+      <p class="chg-sub">Only the places you follow, from the last two weeks.</p>
+      <div id="chg-list"></div>
     </section>
     <div class="mp-grid" id="mp-grid"></div>
     <div class="mp-empty" id="mp-empty" hidden>
-      <p>You aren&rsquo;t following any places yet. Find one above, or start with one of these:</p>
+      <p class="mp-empty-h">No places saved yet.</p>
+      <p>Search for a place above, or follow one of these to see its warnings, news and projects here:</p>
       <div class="mp-pop" id="mp-pop"></div>
     </div>
   </section>
@@ -156,7 +158,7 @@
   function cards() {
     var f = T.follows().filter(function (s) { return D.lib[s]; });
     $('#mp-grid').innerHTML = f.map(card).join('');
-    $('#mp-empty').hidden = f.length > 0;
+    $('#mp-empty').hidden = f.length > 0; document.querySelector('.mp-units').hidden = !f.length; var hw = document.querySelector('.inv-how'); if (hw) hw.hidden = !f.length;
     $('#mine-sub').textContent = f.length ? 'Saved on this device. Tap a place to see its full profile.' : 'Saved on this device, no account needed.';
     if (!f.length) $('#mp-pop').innerHTML = POPULAR.filter(function (s) { return D.lib[s]; }).map(function (s) { return '<button type="button" class="chip" data-add="' + s + '">+ ' + esc(D.lib[s].name) + '</button>'; }).join('');
     f.forEach(function (slug) {
@@ -269,25 +271,32 @@
     now.push('<article class="now-c"><span class="now-k">Add what you know</span><b>Pin it on the map of ' + esc(names[addAt] || 'a place') + '</b><span class="now-m">Where water collects, where shade is missing, a change on the ground. Each note is checked before it appears.</span><a href="../place/?add=other#' + esc(addAt) + '">Open the map &rarr;</a></article>');
     $('#inv-now').innerHTML = now.join(''); T.wireBacking($('#inv-now'));
     // ---- What changed in your places: specific changes from the last two weeks, newest first, each with its source
+    var STAT = { built: 'Built', underway: 'Under way', approved: 'Approved', proposed: 'Proposed', planned: 'Planned' };
     var since = new Date(Date.now() - 15 * 864e5).toISOString().slice(0, 10).replace(/-/g, ''), chg = [];
     d.projects.forEach(function (p) {
       if (mine.indexOf(p.place) < 0 || !p.added) return;
       var day = String(p.added).replace(/-/g, ''); if (day < since) return;
-      chg.push({ date: day, place: p.place, kind: 'New on Threadlands', text: p.name, url: p.source && p.source.url, act: STW[p.status] ? ['Back it', pjLink(p)] : null });
+      chg.push({ g: 'added', date: day, place: p.place, kind: STAT[p.status] || 'Project', text: p.name, url: p.source && p.source.url, act: STW[p.status] ? ['Back it', pjLink(p)] : null });
     });
     mine.forEach(function (sl) {
       ((d.news.places || {})[sl] || []).filter(function (x) { return x.named !== false && (x.tone === 'gain' || x.topic === 'policy' || x.topic === 'infrastructure'); }).slice(0, 2).forEach(function (x) {
-        chg.push({ date: x.date, place: sl, kind: x.tone === 'gain' ? 'Progress' : 'Decision or update', text: x.title, url: x.url, src: x.source, act: ['See its profile', '../place/#' + sl] });
+        chg.push({ g: 'news', date: x.date, place: sl, kind: x.tone === 'gain' ? 'Progress' : 'Decision or update', text: x.title, url: x.url, src: x.source, act: ['See its profile', '../place/#' + sl] });
       });
     });
     chg.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
     if (mine.length) {
       $('#chg').hidden = false;
-      $('#chg-list').innerHTML = chg.length ? chg.slice(0, 8).map(function (c) {
-        return '<li><span class="chg-m">' + T.flag(ccs[c.place]) + esc(names[c.place]) + ' \u00b7 ' + c.kind + (c.date ? ' \u00b7 ' + T.ndate(c.date) : '') + '</span>' +
+      // Two kinds of change, kept apart: what happened in the place (news), and what was newly added to Threadlands
+      var GROUP = { news: ['Happening there', 'Reported in the news.'], added: ['Added to Threadlands', 'Projects newly listed here. Their status is the project&rsquo;s own.'] };
+      function row(c) {
+        return '<li><span class="chg-m">' + T.flag(ccs[c.place]) + esc(names[c.place]) + ' \u00b7 ' + c.kind + (c.date ? ' \u00b7 ' + (c.g === 'added' ? '<span>listed</span> ' : '') + T.ndate(c.date) : '') + '</span>' +
           (c.url ? '<a class="chg-t" translate="no" href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.text) + '</a>' : '<span class="chg-t" translate="no">' + esc(c.text) + '</span>') +
           (c.src ? '<span class="chg-s">' + esc(c.src) + '</span>' : '') + (c.act ? '<a class="chg-a" href="' + c.act[1] + '">' + c.act[0] + ' &rarr;</a>' : '') + '</li>';
-      }).join('') : '<li class="chg-none">Nothing new in your places in the last two weeks. Their warnings and news are on each card below.</li>';
+      }
+      $('#chg-list').innerHTML = chg.length ? ['news', 'added'].map(function (g) {
+        var rows = chg.filter(function (c) { return c.g === g; }).slice(0, 5); if (!rows.length) return '';
+        return '<h4 class="chg-g">' + GROUP[g][0] + ' <span>' + GROUP[g][1] + '</span></h4><ol class="chg-list">' + rows.map(row).join('') + '</ol>';
+      }).join('') : '<p class="chg-none">Nothing new in your places in the last two weeks. Their warnings and news are on each card below.</p>';
     }
     // Latest real projects
     var FSTAT = { built: ['Built', '#2f7a4a'], underway: ['Under way', '#b7791f'], approved: ['Approved', '#2E6E8E'], proposed: ['Proposed', '#6b7280'] };

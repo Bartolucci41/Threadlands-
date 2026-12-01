@@ -801,6 +801,10 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
   .inv-here-map { grid-column: 1 / -1; margin: 4px 0 0; } .inv-here-map a { font-weight: 600; color: var(--accent); }
   .now-empty { border-style: dashed !important; border-width: 1px !important; } .now-empty b { color: var(--ink2); }
   .inv-tie-note { margin: 6px 0 0; font-size: 0.88rem; color: var(--ink2); max-width: 60ch; }
+  .inv-how { margin: 6px 0 0; font-size: 0.88rem; color: var(--ink2); max-width: 60ch; } .inv-how summary { cursor: pointer; color: var(--accent); font-weight: 600; } .inv-how p { margin: 6px 0 0; } .inv-how[hidden], .mp-units[hidden] { display: none; }
+  .chg-sub { margin: -4px 0 6px; font-size: 0.85rem; color: var(--ink2); }
+  .chg-g { margin: 14px 0 2px; font: 700 0.8rem var(--font-body); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink); } .chg-g span { margin-left: 6px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ink2); }
+  .mp-empty-h { margin: 0 0 4px !important; font: 700 1.15rem var(--font-display); color: var(--ink); }
   .inv-else { padding-top: 8px; }
   .inv-first { padding-top: 24px; }
   .inv-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
@@ -1374,7 +1378,7 @@ def head(base, title, desc):
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             f'<title>{title}</title>\n<meta name="description" content="{desc}">\n'
             f'<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n'
-            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=100">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' + ANALYTICS + '</head>\n<body>\n')
+            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=101">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' + ANALYTICS + '</head>\n<body>\n')
 
 
 def nav(base, here):
