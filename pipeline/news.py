@@ -122,6 +122,13 @@ def search(name, lang, cc):
         title = re.sub(r"\s+", " ", it.findtext("title") or "").strip()
         if source and title.endswith(" - " + source):
             title = title[: -len(source) - 3].strip()
+        elif re.match(r"https?://", source):
+            # Some feeds give the publisher as a bare URL: use the name at the end of the headline, or the site's domain
+            m = re.search(r"\s[-\u2013|]\s([^-\u2013|]{2,60})$", title)
+            if m and len(title) - len(m.group(0)) > 25:
+                title, source = title[: m.start()].strip(), m.group(1).strip()
+            else:
+                source = re.sub(r"^www\.", "", re.sub(r"^https?://", "", source).split("/")[0])
         try:
             d = email.utils.parsedate_to_datetime(it.findtext("pubDate") or "")
             date = d.strftime("%Y%m%d")

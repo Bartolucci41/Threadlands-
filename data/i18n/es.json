@@ -79,7 +79,7 @@
 "Elevación",
 "Población",
 "Cuencas hidrográficas",
-"Calor de superficie",
+"Calor superficial",
 "Esta semana",
 "Clima",
 "Cómo funciona el Estudio",
@@ -2605,5 +2605,9 @@
 "Use dos dedos para mover el mapa",
 "Calor: Landsat {0}–{1} (USGS/NASA)",
 "© OpenMapTiles",
-"Datos de"
+"Datos de",
+"Mapa de ubicación",
+"Evaluación de inundación",
+"Terrenos bajos cerca de ríos, lagos y el mar, donde Threadlands evalúa el riesgo de inundación. Una evaluación permanente, no un mapa de esta inundación.",
+"Suelo más caliente de lo habitual en la región, medido por satélite. Calor superficial, no temperatura del aire, y no un mapa de este evento."
 ]

@@ -2605,5 +2605,9 @@
 "Utilizzare due dita per spostare la mappa",
 "Calore: Landsat {0}–{1} (USGS/NASA)",
 "© OpenMapTis",
-"Dati da"
+"Dati da",
+"Mappa di localizzazione",
+"Screening del rischio alluvione",
+"Terreni bassi vicino a fiumi, laghi e mare, dove Threadlands individua il rischio di alluvione. Una valutazione permanente, non una mappa di questa alluvione.",
+"Suolo più caldo del normale per la regione, misurato da satellite. Calore superficiale, non temperatura dell’aria, e non una mappa di questo evento."
 ]

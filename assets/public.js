@@ -108,6 +108,8 @@
     var deck = w.slice(cut).join(' ').replace(/^[–—-]\s*/, '');
     return [kick, w.slice(0, cut).join(' ').replace(/[,;]$/, ''), cap(deck)];
   }
+  // A publisher given as a bare URL shows as its domain: https://www.example.co.za/ -> example.co.za
+  function pub(s) { s = String(s || ''); return /^https?:\/\//.test(s) ? s.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] : s; }
   function cap(x) { return x.charAt(0).toUpperCase() + x.slice(1); }
   var CTX = null;
   // Three plain labels. "Being decided" only when the headline names a formal decision.
@@ -134,7 +136,7 @@
     return '<li class="nw2 lb-' + L[0] + '"><span class="nw2-tag"><b>' + L[1] + '</b>' + (TOPIC[it.topic] ? ' · ' + TOPIC[it.topic] : '') + '</span>' +
       '<a class="nw2-h" translate="no" href="' + esc(it.url) + '" target="_blank" rel="noopener">' + (h[0] ? '<span class="nw2-kick">' + esc(h[0]) + '</span>' : '') + '<span class="nw2-hd">' + esc(h[1]) + '</span>' + (h[2] ? '<span class="nw2-dk">' + esc(h[2]) + '</span>' : '') + '</a>' +
       why(it, sl) +
-      '<span class="nw2-m">' + (names && it.place ? '<a href="' + BASE + 'place/#' + esc(it.place) + '">' + flag(ccs && ccs[it.place]) + esc(names[it.place] || it.place) + '</a> · ' : '') + esc(it.source) + (it.date ? ' · ' + ndate(it.date) : '') + '</span></li>';
+      '<span class="nw2-m">' + (names && it.place ? '<a href="' + BASE + 'place/#' + esc(it.place) + '">' + flag(ccs && ccs[it.place]) + esc(names[it.place] || it.place) + '</a> · ' : '') + esc(pub(it.source)) + (it.date ? ' · ' + ndate(it.date) : '') + '</span></li>';
   }
 
   // Library search: names first, then anything in the address

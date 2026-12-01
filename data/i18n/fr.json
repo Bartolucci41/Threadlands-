@@ -2605,5 +2605,9 @@
 "Utilisez deux doigts pour déplacer la carte",
 "Chaleur: Landsat {0}–{1} (USGS/NASA)",
 "© OpenMapTiles",
-"Données"
+"Données",
+"Carte de situation",
+"Repérage des zones inondables",
+"Terrains bas près des rivières, des lacs et de la mer, où Threadlands repère le risque d’inondation. Un repérage permanent, pas une carte de cette inondation.",
+"Sol plus chaud que la normale de la région, mesuré par satellite. Chaleur de surface, pas température de l’air, et pas une carte de cet événement."
 ]

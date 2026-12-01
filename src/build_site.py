@@ -877,7 +877,7 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
   .gazette { padding: 0; }
   .gz-head { border-bottom: 2px solid var(--ink); padding-bottom: 10px; margin-bottom: 0; }
   .gz-mast { font: 800 clamp(1.9rem, 4.4vw, 2.9rem)/1.02 var(--font-display); letter-spacing: -0.015em; margin: 0 0 8px; }
-  .gz-date { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; font: 500 0.74rem var(--font-mono, 'IBM Plex Mono', monospace); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink2); } .gz-date span:first-child { color: var(--accent); font-weight: 600; }
+  .gz-date { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 0; font: 400 0.92rem/1.45 var(--font-body); color: var(--ink2); } .gz-date span:first-child { color: var(--ink); font-weight: 600; }
   .gz-date .hl-orig { display: none; } html:not([lang="en"]) .gz-date .hl-orig { display: inline; }
   .gazette .nw2-grid, .gazette .nw2-list { border-top: 0; max-width: none; gap: 0; } .gazette .nw2-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); } .gazette .nw2-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
   .gazette .nw2 { padding: 16px 18px 16px 0; margin-right: 18px; border-bottom: 1px solid var(--line); gap: 6px; }
@@ -1058,7 +1058,11 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
   .pfl-areas { margin: 16px 0 0; font-size: 0.88rem; line-height: 1.7; color: var(--ink); } .pfl-areas span { font-weight: 700; margin-right: 6px; } .pfl-areas i { color: var(--ink2); font-style: normal; }
   .nw2-tag b { font-weight: 700; } .lb-now .nw2-tag b { color: #A04A28 !important; } .lb-decide .nw2-tag b { color: #5B4B8A !important; } .lb-progress .nw2-tag b { color: var(--accent) !important; }
   .nw2-why { display: block; font-size: 0.84rem; line-height: 1.45; color: var(--ink2); padding-left: 10px; border-left: 2px solid var(--line); } .nw2-why b { color: var(--ink); font-weight: 700; } .nw2-why a { color: var(--accent); font-weight: 600; }
-  .nw2-pic { display: block; margin: 0 0 4px; text-decoration: none; } .nw2-pic img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 8; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); } .nw2-pic span { display: block; margin-top: 4px; font-size: 0.74rem; color: var(--ink2); }
+  .nw2-pic { display: block; margin: 0 0 6px; text-decoration: none; } .nw2-frame { position: relative; display: block; aspect-ratio: 16 / 8; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #E9E3D3; }
+  .nw2-frame img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+  .nw2-chip { position: absolute; left: 10px; top: 10px; display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.94); color: #24302D; font: 600 0.75rem var(--font-body); box-shadow: 0 1px 5px rgba(0,0,0,0.18); }
+  .nw2-ramp { width: 40px; height: 8px; border-radius: 4px; } .nw2-ramp-flood { background: linear-gradient(90deg, #96CDE8, #4A96D2, #2468B8); } .nw2-ramp-heat { background: linear-gradient(90deg, #FFDE80, #F28C28, #C4341E, #801028); }
+  .nw2-cap { display: block; margin-top: 6px; font-size: 0.8rem; line-height: 1.4; color: var(--ink2); }
   .pf-allpj { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 16px 0 6px; } .pf-allpj-w { color: var(--accent); font-weight: 600; }
   .pj-only { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: var(--surface2); } .pj-only a { color: var(--accent); font-weight: 600; margin-left: 6px; }
   .gi-ways { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 0 18px; } @media (max-width: 860px) { .gi-ways { grid-template-columns: 1fr 1fr; } } @media (max-width: 480px) { .gi-ways { grid-template-columns: 1fr; } }
@@ -1370,7 +1374,7 @@ def head(base, title, desc):
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             f'<title>{title}</title>\n<meta name="description" content="{desc}">\n'
             f'<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n'
-            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=99">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' + ANALYTICS + '</head>\n<body>\n')
+            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=100">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' + ANALYTICS + '</head>\n<body>\n')
 
 
 def nav(base, here):

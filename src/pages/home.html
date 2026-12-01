@@ -2,7 +2,7 @@
 <!-- description: A civic climate map. See what’s happening where you live, pin what you notice, and explore what could change. -->
 
 <main class="wrap">
-<script src="{B}assets/public.js?v=7"></script>
+<script src="{B}assets/public.js?v=8"></script>
   <section class="mp-hero bleed band-deep" aria-labelledby="mp-h">
     <div class="mp-hero-in">
     <div class="mp-hero-txt">
@@ -153,12 +153,27 @@
     $('#hs-count').textContent = LIST.length + ' places across ' + Object.keys(nc).length + ' countries. Can\u2019t find yours? Search for it.';
     examples(); if (!still) setInterval(function () { if (document.activeElement !== input) examples(); }, 5000);
     var names = {}, ccs = {}; d.list.forEach(function (e) { names[e.slug] = e.name; ccs[e.slug] = e.cc; });
+    // The lead story's picture: the Threadlands layer for its topic when there is one (flood screening or
+    // surface heat on the place's own map), labelled as standing conditions, not this event; otherwise a location map.
+    function locator(slug, nm) {
+      return '<a class="nw2-pic" href="{B}place/#' + esc(slug) + '"><span class="nw2-frame"><img src="{B}assets/img/where/' + esc(slug) + '.webp?v=2" alt="Map showing where ' + esc(nm) + ' is" loading="lazy" width="960" height="540"><span class="nw2-chip">Location map</span></span></a>';
+    }
+    function leadPic(it, names) {
+      var slug = it.place, nm = names[slug] || slug, lay = (it.topic === 'flood' || it.topic === 'water') ? 'flood' : it.topic === 'heat' ? 'heat' : '';
+      if (!lay) return locator(slug, nm);
+      var chip = lay === 'flood' ? 'Flood screening' : 'Surface heat',
+          cap = lay === 'flood' ? 'Low ground near rivers, lakes and the sea, where Threadlands screens for flood risk. A standing screen, not a map of this flood.' : 'Ground hotter than the region\u2019s typical, measured by satellite. Surface heat, not air temperature, and not a map of this event.';
+      window.__leadFallback = function (img) { var a = img.closest('.nw2-pic'); if (a && !a.dataset.fb) { a.dataset.fb = 1; a.outerHTML = locator(slug, nm); } };
+      return '<a class="nw2-pic" href="{B}place/#' + esc(slug) + '"><span class="nw2-frame"><img src="{B}assets/portraits/' + esc(slug) + '.webp" alt="Map of ' + esc(nm) + ' with Threadlands ' + (lay === 'flood' ? 'flood screening' : 'surface heat') + '" loading="lazy" width="1200" height="540" onerror="__leadFallback(this)">' +
+        '<img class="nw2-lay" src="{B}assets/portraits/topic/' + esc(slug) + '-' + lay + '.webp" alt="" loading="lazy" width="1200" height="540" onerror="__leadFallback(this)">' +
+        '<span class="nw2-chip"><span class="nw2-ramp nw2-ramp-' + lay + '" aria-hidden="true"></span><span>' + chip + '</span></span></span><span class="nw2-cap">' + cap + '</span></a>';
+    }
     // Across the world: the biggest headlines, one per city
     var top = (d.news.top || []).slice(0, 8);
     if (top.length) {
       $('#news-list').innerHTML = top.map(function (it) { return T.headline(it, names, ccs); }).join('');
       var lead = $('#news-list .nw2'), l0 = top[0];
-      if (lead && l0 && l0.place) lead.insertAdjacentHTML('afterbegin', '<a class="nw2-pic" href="{B}place/#' + esc(l0.place) + '"><img src="{B}assets/img/where/' + esc(l0.place) + '.webp?v=2" alt="Map showing where ' + esc(names[l0.place] || l0.place) + ' is" loading="lazy" width="960" height="540"></a>');
+      if (lead && l0 && l0.place) lead.insertAdjacentHTML('afterbegin', leadPic(l0, names));
       $('#gz-date').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
       if (d.news.updated) $('#news-sub').textContent = 'Risks, progress and decisions in cities around the world. Updated ' + T.ndate(d.news.updated.replace(/-/g, '')) + '.';
       $('#news').hidden = false;

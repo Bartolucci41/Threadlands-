@@ -37,6 +37,8 @@ jobs:
               Image.open(p).convert('RGB').save(o, 'WEBP', quality=80, method=6); tot += os.path.getsize(o)
           print('total KB', tot // 1024)
           PY
+      - name: Topic layers (flood screening, surface heat) on the same frames
+        run: python3 -I pipeline/topic_layers.py ${{ github.event.inputs.only }}
       - name: Save
         run: |
           git config --global user.name "threadlands-bot"; git config --global user.email "bot@threadlands.org"
