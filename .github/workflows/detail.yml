@@ -38,6 +38,6 @@ jobs:
           if [ "$SLUGS" = "missing" ]; then LIST=$(python3 pipeline/detail.py --missing); else LIST=$(echo "$SLUGS" | tr ',' ' '); fi
           echo "Places: $(echo $LIST | wc -w)"
           for s in $LIST; do
-            python3 pipeline/detail.py "$s" && pipeline/r2_sync.sh "detail/$s" || echo "::warning::$s failed"
+            python3 pipeline/detail.py "$s" && R2_ENABLED=1 pipeline/r2_sync.sh "detail/$s" || echo "::warning::$s failed"
             rm -rf "data/detail/$s"
           done

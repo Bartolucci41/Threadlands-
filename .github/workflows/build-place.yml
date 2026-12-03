@@ -62,4 +62,4 @@ jobs:
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-        run: python3 pipeline/detail.py "$SLUG" && pipeline/r2_sync.sh "detail/$SLUG"
+        run: python3 pipeline/detail.py "$SLUG" && R2_ENABLED=1 pipeline/r2_sync.sh "detail/$SLUG"

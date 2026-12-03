@@ -1370,9 +1370,9 @@ def APP(base):
 
 
 # Where the heavy map data lives (Cloudflare R2). Empty: served from this site's own data/ folder.
-# Data store. Empty = serve map data from this site (GitHub Pages). R2 paused 2026-12-01 after a billing-threshold
-# notice; set back to "https://pub-5cc2f5116c6c462596fbf16596585b83.r2.dev" to use it again.
-DATA_URL = ""
+# Data store for map data, including block-level detail. Usage is far inside R2's free allowance (Dec 2026).
+# Set to "" to serve everything from this site instead (loses detail for places not kept in the repo).
+DATA_URL = "https://pub-5cc2f5116c6c462596fbf16596585b83.r2.dev"
 
 
 def head(base, title, desc):
