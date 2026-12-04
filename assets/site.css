@@ -826,6 +826,9 @@
 html[data-lang="zh"] { --font-body: 'Noto Sans SC', system-ui, sans-serif; --font-display: 'Noto Sans SC', system-ui, sans-serif; }
 html[data-lang="hi"] { --font-body: 'Noto Sans Devanagari', system-ui, sans-serif; --font-display: 'Noto Sans Devanagari', system-ui, sans-serif; }
 html[data-lang="ar"] { --font-body: 'Noto Sans Arabic', system-ui, sans-serif; --font-display: 'Noto Sans Arabic', system-ui, sans-serif; }
+html[data-lang="ja"] { --font-body: 'Noto Sans JP', system-ui, sans-serif; --font-display: 'Noto Sans JP', system-ui, sans-serif; }
+html[data-lang="th"] { --font-body: 'Noto Sans Thai', system-ui, sans-serif; --font-display: 'Noto Sans Thai', system-ui, sans-serif; }
+html[data-lang="zh-hant"] { --font-body: 'Noto Sans TC', system-ui, sans-serif; --font-display: 'Noto Sans TC', system-ui, sans-serif; }
 html[dir="rtl"] .st-bom th, html[dir="rtl"] .st-bom td, html[dir="rtl"] .st-sp-o { text-align: right; }
 html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(n+2) { text-align: left; }
 .st-bom { min-width: 0; max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }

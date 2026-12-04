@@ -5,14 +5,16 @@
 (function () {
   var LANGS = [
     ['en', 'English'], ['zh', '中文'], ['hi', 'हिन्दी'], ['es', 'Español'], ['ar', 'العربية'],
-    ['fr', 'Français'], ['pt', 'Português'], ['ru', 'Русский'], ['it', 'Italiano']
+    ['fr', 'Français'], ['pt', 'Português'], ['ru', 'Русский'], ['it', 'Italiano'],
+    ['ja', '日本語'], ['th', 'ไทย'], ['zh-hant', '繁體中文']
   ];
   // Languages appear in the menu once their translation file is in data/i18n
-  var READY = ['en', 'es', 'it'];   // the others are kept up to date in data/i18n; add a code here to show it
+  var READY = ['en', 'es', 'it', 'ja', 'th', 'zh-hant'];   // the others are kept up to date in data/i18n; add a code here to show it
   LANGS = LANGS.filter(function (l) { return READY.indexOf(l[0]) >= 0; });
   var RTL = { ar: 1 };
   var FONTS = { zh: 'Noto+Sans+SC:wght@400;600;800', hi: 'Noto+Sans+Devanagari:wght@400;600;800',
-    ar: 'Noto+Sans+Arabic:wght@400;600;800' };
+    ar: 'Noto+Sans+Arabic:wght@400;600;800', ja: 'Noto+Sans+JP:wght@400;600;800',
+    th: 'Noto+Sans+Thai:wght@400;600;800', 'zh-hant': 'Noto+Sans+TC:wght@400;600;800' };
   var NUM = /[-−+]?[$€£]?\d[\d,]*(?:\.\d+)?(?:\s?[KMB%])?/g;
   var base = (document.currentScript && document.currentScript.src.replace(/assets\/i18n\.js.*$/, '')) || '/';
   var KEYS = null, DICT = null, lang = 'en', ORIG = new WeakMap(), SET = new WeakMap(), AORIG = new WeakMap(), REGIONS = null;
