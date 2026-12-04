@@ -761,8 +761,8 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
   .site-head .topnav a.nav-lab[aria-current="page"] { color: #fff; text-decoration: none; outline: 2px solid #8fd3bf; outline-offset: 2px; }
   .topnav a.nav-lab:focus-visible { outline: 3px solid #8fd3bf; outline-offset: 3px; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .topnav a.nav-lab, :root:not([data-theme="light"]) .site-head .topnav a.nav-lab[aria-current="page"] { color: #0b2624; background: #8fd3bf; } :root:not([data-theme="light"]) .topnav a.nav-lab::before { background: #123B38; } }
-  .topnav a.nav-events { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; color: #fff; background: #C0603A; font-weight: 600; text-decoration: none; transition: background .12s ease; }
-  .topnav a.nav-events::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #ffd9c7; }
+  .topnav a.nav-events { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px; border-radius: 999px; color: #fff; background: #C0603A; font-weight: 600; font-size: 0.86em; text-decoration: none; transition: background .12s ease; }
+  .topnav a.nav-events::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #ffd9c7; }
   .topnav a.nav-events:hover { color: #fff; background: #9c4b2d; }
   .topnav a.nav-events:focus-visible { outline: 3px solid #ffd9c7; outline-offset: 3px; }
   .c4-events { font-size: 0.92rem; margin-top: 8px; }
@@ -929,8 +929,8 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
   .home-search.mp-search { max-width: 46rem; gap: 10px; } .home-search input { min-height: 62px; font-size: 1.15rem; padding: 0 24px; } .home-search .btn { min-height: 62px; padding: 0 28px; font-size: 1.05rem; }
   @media (max-width: 560px) { .home-search.mp-search { flex-wrap: wrap; } .home-search input { flex: 1 1 100%; min-height: 56px; font-size: 1.05rem; } .home-search .btn { min-height: 50px; } }
   .topnav a { white-space: nowrap; }
-  @media (max-width: 430px) { .topnav { gap: 6px 11px; font-size: 0.88rem; } .topnav .nav-home { display: none; } .topnav a.nav-lab { padding: 3px 9px; } .topnav a.nav-events { padding: 3px 9px; } }
-  @media (max-width: 380px) { .topnav { gap: 6px 8px; font-size: 0.82rem; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); padding-right: 18px; } .topnav.at-end { -webkit-mask-image: none; mask-image: none; } .topnav a.nav-lab { padding: 3px 7px; gap: 4px; } .topnav a.nav-lab::before { display: none; } .topnav a.nav-events { padding: 3px 7px; gap: 4px; } .topnav a.nav-events::before { display: none; } }
+  @media (max-width: 430px) { .topnav { gap: 6px 11px; font-size: 0.88rem; } .topnav .nav-home { display: none; } .topnav a.nav-lab { padding: 3px 9px; } .topnav a.nav-events { padding: 2px 8px; } }
+  @media (max-width: 380px) { .topnav { gap: 6px 8px; font-size: 0.82rem; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); padding-right: 18px; } .topnav.at-end { -webkit-mask-image: none; mask-image: none; } .topnav a.nav-lab { padding: 3px 7px; gap: 4px; } .topnav a.nav-lab::before { display: none; } .topnav a.nav-events { padding: 2px 6px; gap: 3px; } .topnav a.nav-events::before { display: none; } }
   .ab-more, .ab-li { margin: 10px 0 0; } .ab-more > summary, .ab-li > summary { cursor: pointer; list-style: none; } .ab-more > summary { display: inline-flex; gap: 8px; align-items: center; font-weight: 700; color: var(--accent); padding: 6px 0; }
   .ab-more > summary::after, .ab-li > summary::after { content: '+'; font-weight: 700; color: var(--accent); margin-left: 6px; } .ab-more[open] > summary::after, .ab-li[open] > summary::after { content: '–'; }
   .ab-svg { display: block; width: 100%; max-width: 720px; height: auto; margin: 10px 0 14px; } .ab-bg { fill: var(--surface2); } .ab-river { fill: none; stroke: #4F8DB5; stroke-width: 9; stroke-linecap: round; } .ab-aq { stroke: #4F8DB5; stroke-width: 4; stroke-dasharray: 2 7; stroke-linecap: round; opacity: .7; }
@@ -1394,7 +1394,7 @@ def head(base, title, desc):
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             f'<title>{title}</title>\n<meta name="description" content="{desc}">\n'
             f'<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n'
-            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=103">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + (f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' if DATA_URL else '') + ANALYTICS + '</head>\n<body>\n')
+            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=104">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + (f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' if DATA_URL else '') + ANALYTICS + '</head>\n<body>\n')
 
 
 def nav(base, here):
