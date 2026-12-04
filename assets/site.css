@@ -1380,14 +1380,15 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
   .gz-mast { font: 800 clamp(1.9rem, 4.4vw, 2.9rem)/1.02 var(--font-display); letter-spacing: -0.015em; margin: 0 0 8px; }
   .gz-date { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 0; font: 400 0.92rem/1.45 var(--font-body); color: var(--ink2); } .gz-date span:first-child { color: var(--ink); font-weight: 600; }
   .gz-date .hl-orig { display: none; } html:not([lang="en"]) .gz-date .hl-orig { display: inline; }
-  .gazette .nw2-grid, .gazette .nw2-list { border-top: 0; max-width: none; gap: 0; } .gazette .nw2-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); } .gazette .nw2-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .gazette .nw2-grid, .gazette .nw2-list { border-top: 0; max-width: none; gap: 0; } .gazette .nw2-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
   .gazette .nw2 { padding: 16px 18px 16px 0; margin-right: 18px; border-bottom: 1px solid var(--line); gap: 6px; }
   .gazette .nw2-h { display: grid; gap: 6px; color: var(--ink); text-decoration: none; } .gazette .nw2-h:hover .nw2-hd { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
   .nw2-kick { font: 600 0.78rem var(--font-body); color: var(--accent); }
   .nw2-hd { font: 750 1.22rem/1.18 var(--font-display); letter-spacing: -0.008em; }
   .nw2-dk { font: 400 0.9rem/1.42 var(--font-body); color: var(--ink2); }
-  .gazette .nw2-grid .nw2:first-child { grid-column: span 2; } .gazette .nw2-grid .nw2:first-child .nw2-hd { font-size: 1.75rem; line-height: 1.08; } .gazette .nw2-grid .nw2:first-child .nw2-dk { font-size: 1rem; }
-  @media (max-width: 560px) { .gazette .nw2-grid .nw2:first-child { grid-column: auto; } .gazette .nw2-grid .nw2:first-child .nw2-hd { font-size: 1.45rem; } .gazette .nw2 { margin-right: 0; padding-right: 0; } }
+  /* A row with no leftover card grows each card to fill it, rather than leaving a lone card beside empty space */
+  .gazette .nw2-grid .nw2:first-child { flex: 2 1 500px; max-width: 640px; } .gazette .nw2-grid .nw2:first-child .nw2-hd { font-size: 1.75rem; line-height: 1.08; } .gazette .nw2-grid .nw2:first-child .nw2-dk { font-size: 1rem; }
+  @media (max-width: 560px) { .gazette .nw2-grid .nw2:first-child { flex-basis: 100%; max-width: none; } .gazette .nw2-grid .nw2:first-child .nw2-hd { font-size: 1.45rem; } .gazette .nw2 { margin-right: 0; padding-right: 0; } }
   .hs-try .chip { font-size: 1.02rem; padding: 8px 16px; min-height: 42px; gap: 8px; } .hs-try .chip .fi, .hs-try .tl-flag { width: 1.5em; height: 1.1em; } .hs-tl { font-weight: 700; color: #fff; }
   .news.gazette { margin-top: 72px; }
   .mth-head { max-width: 46rem; } .mth-head .page-lede a { color: var(--accent); font-weight: 600; }
@@ -1596,9 +1597,9 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
   .mp-pop { display: flex; flex-wrap: wrap; gap: 8px; }
   .mp-err { color: var(--ink2); }
   /* ---- Headlines with a tone: risk, progress or update */
-  .nw2-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0 28px; border-top: 2px solid var(--ink); }
+  .nw2-grid { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 28px; border-top: 2px solid var(--ink); }
   .nw2-list { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); max-width: 52rem; }
-  .nw2 { display: grid; gap: 5px; padding: 16px 0; border-bottom: 1px solid var(--line); align-content: start; }
+  .nw2 { display: grid; gap: 5px; padding: 16px 0; border-bottom: 1px solid var(--line); align-content: start; flex: 1 1 250px; }
   .nw2-tag { font: 500 0.72rem var(--font-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink2); }
   .nw2-tag b { font-weight: 700; color: #6b7280; }
   .tone-concern .nw2-tag b { color: var(--warm, #C0603A); } .tone-gain .nw2-tag b { color: #2f7a4a; } .tone-update .nw2-tag b { color: #2E6E8E; }
