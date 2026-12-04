@@ -67,6 +67,22 @@
     </div>
   </section>
 
+  <section class="sect cities4" aria-labelledby="c4-h">
+    <div class="sect-top">
+      <div>
+        <p class="hero3-kick">Four cities, one question</p>
+        <h2 id="c4-h">How does this city depend on the land and water around it?</h2>
+        <p>Mexico City is Threadlands&rsquo; deepest build so far. Tokyo, Bangkok and Taipei are newer looks at the same question &mdash; each shown here at the level of evidence it actually has, not more.</p>
+      </div>
+    </div>
+    <div class="c4-grid" id="c4-grid">
+      <a class="nw2-pic c4-card" href="place/#mexico-city"><span class="nw2-frame"><img src="assets/portraits/mexico-city.webp" alt="Map of Mexico City" loading="lazy" width="1200" height="540"><span class="nw2-chip"><span>Mexico City</span></span></span><span class="nw2-cap"><b>Full build.</b> Live heat overlay, a time-travel story of the city built over its lakes, and tracked local projects. <span class="c4-now" data-slug="mexico-city"></span></span></a>
+      <a class="nw2-pic c4-card" href="place/#bangkok"><span class="nw2-frame"><img src="assets/portraits/bangkok.webp" alt="Map of Bangkok" loading="lazy" width="1200" height="540"><span class="nw2-chip"><span>Bangkok</span></span></span><span class="nw2-cap"><b>Block-level detail.</b> The surface-heat read is broken down neighborhood by neighborhood, high confidence. <span class="c4-now" data-slug="bangkok"></span></span></a>
+      <a class="nw2-pic c4-card" href="place/#taipei"><span class="nw2-frame"><img src="assets/portraits/taipei.webp" alt="Map of Taipei" loading="lazy" width="1200" height="540"><span class="nw2-chip"><span>Taipei</span></span></span><span class="nw2-cap"><b>City-wide read, high confidence.</b> No neighborhood-level breakdown yet. <span class="c4-now" data-slug="taipei"></span></span></a>
+      <a class="nw2-pic c4-card" href="place/#tokyo"><span class="nw2-frame"><img src="assets/portraits/tokyo.webp" alt="Map of Tokyo" loading="lazy" width="1200" height="540"><span class="nw2-chip"><span>Tokyo</span></span></span><span class="nw2-cap"><b>City-wide read, lower confidence.</b> Only about 47% of the latest satellite pass was cloud-free, so treat this one as directional. <span class="c4-now" data-slug="tokyo"></span></span></a>
+    </div>
+  </section>
+
   <section class="sect news gazette" id="news" aria-labelledby="news-h" hidden>
     <header class="gz-head">
       <h2 id="news-h" class="gz-mast">Across the world today</h2>
@@ -121,6 +137,15 @@
     document.getElementById('story-pj').innerHTML = pj.map(function (p) { return '<li><a href="place/?pj=' + esc(p.id) + '#mexico-city">' + esc(p.name) + '</a><span>' + esc(p.who || '') + (p.status === 'underway' ? ' \u00b7 under way' : p.status === 'built' ? ' \u00b7 built' : '') + '</span></li>'; }).join('');
   }).catch(function () {});
   T.setBase('');
+  // ---- Four-city section: fill in each card's live satellite-pass line from data/now/<slug>.json
+  document.querySelectorAll('.c4-now').forEach(function (el) {
+    var slug = el.dataset.slug;
+    fetch('data/now/' + slug + '.json').then(function (r) { return r.json(); }).then(function (now) {
+      if (!now || now.status !== 'ok' || typeof now.land_anom !== 'number') return;
+      var a = now.land_anom, dd = now.date ? new Date(now.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '';
+      el.textContent = 'Latest available satellite data' + (dd ? ' (' + dd + ')' : '') + ': ground ' + (a >= 0 ? (Math.abs(a).toFixed(1) + '°C warmer') : (Math.abs(a).toFixed(1) + '°C cooler')) + ' than usual for this time of year.';
+    }).catch(function () {});
+  });
   // ---- Hero map: a still picture first, then a live map of the same view once the page has settled.
   // Tiles come from one swappable style URL; if anything fails the still picture simply stays.
   (function () {
