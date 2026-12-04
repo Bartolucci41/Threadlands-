@@ -1396,6 +1396,7 @@ def nav(base, here):
     house = '<svg class="nav-home" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>'
     cur = "lab/" if lab else ("places/" if here == "place/" else "involved/" if here == "projects/" else here)
     links = "".join(f'<a href="{base}{p}"' + (' class="nav-lab"' if p == "lab/" else "") + (' aria-current="page"' if p == cur else "") + '>' + (house if p == "" else "") + f'{n}</a>' for p, n in NAV)
+    links += '<a class="nav-events" href="https://luma.com/beyondcitylimits" target="_blank" rel="noopener">Beyond City Limits</a>'
     tabs = ""
     if lab:
         tabs = ('  <nav class="lab-tabs" aria-label="ThreadLab"><span class="lab-tabs-k">ThreadLab</span>' +
@@ -1413,7 +1414,7 @@ def footer(base):
             '<button type="button" class="fb-btn" data-feedback=""><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Send feedback</button></div>\n'
             f'    <nav aria-label="Get involved"><h2>Get involved</h2>{col([("involved/", "Places you stand with"), ("projects/", "Projects"), ("places/", "All places")])}</nav>\n'
             f'    <nav aria-label="ThreadLab"><h2>ThreadLab</h2>{col([("lab/", "Overview"), ("explore/", "Explore"), ("studio/", "Studio"), ("guide/", "How to use"), ("how-it-works/", "Method")])}</nav>\n'
-            f'    <nav aria-label="About"><h2>About</h2>{col([("about/", "About Threadlands")])}<a href="https://luma.com/beyondcitylimits" target="_blank" rel="noopener">Beyond City Limits events</a><a href="#" data-feedback="">Send feedback</a></nav>\n'
+            f'    <nav aria-label="About"><h2>About</h2>{col([("about/", "About Threadlands")])}<a href="https://luma.com/beyondcitylimits" target="_blank" rel="noopener">Beyond City Limits</a><a href="#" data-feedback="">Send feedback</a></nav>\n'
             '  </div>\n  <div class="wrap foot-small">\n'
             '    <p>&copy; 2026 Robert Bartolucci. All rights reserved. Threadlands is created by Robert Bartolucci.</p>\n'
             '    <p>Data from OpenStreetMap, ESA WorldCover, Copernicus DEM, WorldPop, HydroBASINS, Natural Earth, Landsat (USGS and NASA), Open-Meteo and GBIF.</p>\n'
