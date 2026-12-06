@@ -865,6 +865,9 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
   .mp-status-tag { font-weight: 700; color: #8fd3bf; }
   .mp-status a { color: #cfe0da; text-decoration: underline; text-underline-offset: 2px; }
   .mp-status a:hover { color: #fff; }
+  .mp-mine { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 40px 0 0; padding: 12px 18px; border-radius: 12px; background: var(--surface2); font-size: 0.95rem; color: var(--ink2); }
+  .mp-mine-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: 0 0 auto; }
+  .mp-mine a { color: var(--accent); font-weight: 600; text-decoration: none; } .mp-mine a:hover { text-decoration: underline; }
   .doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 30px; }
   @media (max-width: 720px) { .doors { grid-template-columns: 1fr; gap: 12px; } }
   .door { display: grid; gap: 8px; align-content: start; padding: 26px 28px 24px; border-radius: 22px; text-decoration: none; min-height: 210px; box-sizing: border-box; transition: transform .15s, box-shadow .15s; }
@@ -1418,7 +1421,7 @@ def head(base, title, desc):
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             f'<title>{title}</title>\n<meta name="description" content="{desc}">\n'
             f'<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n'
-            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=107">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + (f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' if DATA_URL else '') + ANALYTICS + '</head>\n<body>\n')
+            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=108">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + (f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' if DATA_URL else '') + ANALYTICS + '</head>\n<body>\n')
 
 
 def nav(base, here):

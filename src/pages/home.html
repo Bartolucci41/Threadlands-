@@ -51,6 +51,7 @@
     </div>
   </section>
 
+  <p class="mp-mine" id="mp-mine" hidden><span class="mp-mine-dot" aria-hidden="true"></span><span id="mp-mine-txt"></span> <a href="{B}involved/#mine">Open your places &rarr;</a></p>
   <section class="sect news gazette" id="news" aria-labelledby="news-h" hidden>
     <header class="gz-head">
       <h2 id="news-h" class="gz-mast">Across the world today</h2>
@@ -188,6 +189,13 @@
     $('#hs-count').textContent = LIST.length + ' places across ' + Object.keys(nc).length + ' countries. Can\u2019t find yours? Search for it.';
     examples(); if (!still) setInterval(function () { if (document.activeElement !== input) examples(); }, 5000);
     var names = {}, ccs = {}; d.list.forEach(function (e) { names[e.slug] = e.name; ccs[e.slug] = e.cc; });
+    // A thin bar tying the global feed back to the places this device already follows (the "My places" page)
+    var mine = T.follows().filter(function (s) { return d.lib[s]; });
+    if (mine.length) {
+      var shown = mine.slice(0, 3).map(function (s) { return names[s] || s; }), extra = mine.length - shown.length;
+      $('#mp-mine-txt').textContent = 'Following ' + shown.join(', ') + (extra > 0 ? ', and ' + extra + (extra === 1 ? ' more place' : ' more places') : '') + '.';
+      $('#mp-mine').hidden = false;
+    }
     // The lead story's picture: the Threadlands layer for its topic when there is one (flood screening or
     // surface heat on the place's own map), labelled as standing conditions, not this event; otherwise a location map.
     function locator(slug, nm) {
