@@ -901,15 +901,31 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
   .gz-mast { font: 800 clamp(1.9rem, 4.4vw, 2.9rem)/1.02 var(--font-display); letter-spacing: -0.015em; margin: 0 0 8px; }
   .gz-date { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 0; font: 400 0.92rem/1.45 var(--font-body); color: var(--ink2); } .gz-date span:first-child { color: var(--ink); font-weight: 600; }
   .gz-date .hl-orig { display: none; } html:not([lang="en"]) .gz-date .hl-orig { display: inline; }
-  .gazette .nw2-grid, .gazette .nw2-list { border-top: 0; max-width: none; gap: 0; } .gazette .nw2-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-  .gazette .nw2 { padding: 16px 18px 16px 0; margin-right: 18px; border-bottom: 1px solid var(--line); gap: 6px; }
+  .gazette .nw2-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 22px; border-top: 0; max-width: none; }
+  .gazette .nw2-list { border-top: 0; max-width: none; gap: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .gazette .nw2 { padding: 18px; margin: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); gap: 8px; }
   .gazette .nw2-h { display: grid; gap: 6px; color: var(--ink); text-decoration: none; } .gazette .nw2-h:hover .nw2-hd { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
   .nw2-kick { font: 600 0.78rem var(--font-body); color: var(--accent); }
   .nw2-hd { font: 750 1.22rem/1.18 var(--font-display); letter-spacing: -0.008em; }
   .nw2-dk { font: 400 0.9rem/1.42 var(--font-body); color: var(--ink2); }
-  /* A row with no leftover card grows each card to fill it, rather than leaving a lone card beside empty space */
-  .gazette .nw2-grid .nw2:first-child { flex: 2 1 500px; max-width: 640px; } .gazette .nw2-grid .nw2:first-child .nw2-hd { font-size: 1.75rem; line-height: 1.08; } .gazette .nw2-grid .nw2:first-child .nw2-dk { font-size: 1rem; }
-  @media (max-width: 560px) { .gazette .nw2-grid .nw2:first-child { flex-basis: 100%; max-width: none; } .gazette .nw2-grid .nw2:first-child .nw2-hd { font-size: 1.45rem; } .gazette .nw2 { margin-right: 0; padding-right: 0; } }
+  /* The lead story spans the full row, with its map/picture tied directly beside the text as one card */
+  .gazette .nw2-grid .nw2:first-child { grid-column: 1 / -1; padding: 22px; }
+  .gazette .nw2-grid .nw2:first-child .nw2-hd { font-size: 1.8rem; line-height: 1.1; }
+  .gazette .nw2-grid .nw2:first-child .nw2-dk { font-size: 1.02rem; }
+  @media (min-width: 760px) {
+    .gazette .nw2-grid .nw2:first-child { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-auto-rows: min-content; gap: 8px 26px; }
+    .gazette .nw2-grid .nw2:first-child .nw2-pic { grid-column: 1; grid-row: 1 / -1; margin: 0; align-self: stretch; }
+    .gazette .nw2-grid .nw2:first-child .nw2-pic .nw2-frame { height: 100%; aspect-ratio: auto; }
+    .gazette .nw2-grid .nw2:first-child .nw2-tag, .gazette .nw2-grid .nw2:first-child .nw2-h, .gazette .nw2-grid .nw2:first-child .nw2-why, .gazette .nw2-grid .nw2:first-child .nw2-m { grid-column: 2; align-self: start; }
+  }
+  @media (max-width: 560px) { .gazette .nw2-grid .nw2:first-child .nw2-hd { font-size: 1.45rem; } }
+  .nw2-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 20px; }
+  .nw2-filters button { font: 600 0.82rem var(--font-body); padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink2); cursor: pointer; }
+  .nw2-filters button:hover { border-color: var(--ink2); color: var(--ink); }
+  .nw2-filters button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .nw2-empty { padding: 20px 0; color: var(--ink2); }
+  .nw2-more { margin: 20px 0 0; }
+  .nw2-more .linkbtn { font-weight: 600; color: var(--accent); }
   .hs-try .chip { font-size: 1.02rem; padding: 8px 16px; min-height: 42px; gap: 8px; } .hs-try .chip .fi, .hs-try .tl-flag { width: 1.5em; height: 1.1em; } .hs-tl { font-weight: 700; color: #fff; }
   .news.gazette { margin-top: 72px; }
   .mth-head { max-width: 46rem; } .mth-head .page-lede a { color: var(--accent); font-weight: 600; }
@@ -1080,7 +1096,7 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
   .pfl-src { font-size: 0.76rem; color: var(--ink2); } .pfl-src a { color: var(--accent); }
   .pfl-areas { margin: 16px 0 0; font-size: 0.88rem; line-height: 1.7; color: var(--ink); } .pfl-areas span { font-weight: 700; margin-right: 6px; } .pfl-areas i { color: var(--ink2); font-style: normal; }
   .nw2-tag b { font-weight: 700; } .lb-now .nw2-tag b { color: #A04A28 !important; } .lb-decide .nw2-tag b { color: #5B4B8A !important; } .lb-progress .nw2-tag b { color: var(--accent) !important; }
-  .nw2-why { display: block; font-size: 0.84rem; line-height: 1.45; color: var(--ink2); padding-left: 10px; border-left: 2px solid var(--line); } .nw2-why b { color: var(--ink); font-weight: 700; } .nw2-why a { color: var(--accent); font-weight: 600; }
+  .nw2-why { display: block; font-size: 0.84rem; line-height: 1.5; color: var(--ink2); margin-top: 2px; padding: 9px 11px; border-radius: 8px; background: var(--surface2); } .nw2-why b { color: var(--ink); font-weight: 700; } .nw2-why a { color: var(--accent); font-weight: 600; white-space: nowrap; }
   .nw2-pic { display: block; margin: 0 0 6px; text-decoration: none; } .nw2-frame { position: relative; display: block; aspect-ratio: 16 / 8; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #E9E3D3; }
   .nw2-frame img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
   .nw2-chip { position: absolute; left: 10px; top: 10px; display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.94); color: #24302D; font: 600 0.75rem var(--font-body); box-shadow: 0 1px 5px rgba(0,0,0,0.18); }
@@ -1402,7 +1418,7 @@ def head(base, title, desc):
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             f'<title>{title}</title>\n<meta name="description" content="{desc}">\n'
             f'<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n'
-            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=106">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + (f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' if DATA_URL else '') + ANALYTICS + '</head>\n<body>\n')
+            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=107">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + (f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' if DATA_URL else '') + ANALYTICS + '</head>\n<body>\n')
 
 
 def nav(base, here):

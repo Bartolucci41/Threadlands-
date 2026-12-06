@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Nunito:wght@700&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=106">
+<link rel="stylesheet" href="assets/site.css?v=107">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
 <script src="assets/i18n.js?v=5" defer></script>
 <script src="assets/feedback.js?v=1" defer></script>
@@ -36,7 +36,7 @@
 </header>
 <script>(function(){var n=document.querySelector('.topnav');if(!n)return;function f(){n.classList.toggle('at-end',n.scrollLeft+n.clientWidth>=n.scrollWidth-4);}n.addEventListener('scroll',f,{passive:true});window.addEventListener('resize',f);f();})();</script>
 <main class="wrap">
-<script src="assets/public.js?v=8"></script>
+<script src="assets/public.js?v=9"></script>
   <section class="mp-hero bleed band-deep" aria-labelledby="mp-h">
     <div class="mp-hero-in">
     <div class="mp-hero-txt">
@@ -90,7 +90,15 @@
       <h2 id="news-h" class="gz-mast">Across the world today</h2>
       <p class="gz-date"><span id="gz-date"></span><span id="news-sub">Risks, progress and decisions in cities around the world.</span><span class="hl-orig">Headlines stay in the language they were published in.</span><details class="hl-about"><summary>About these headlines</summary><p>Headlines are collected automatically through Google News and link to the original publishers.</p></details></p>
     </header>
+    <div class="nw2-filters" id="news-filters" role="group" aria-label="Filter headlines by status" hidden>
+      <button type="button" data-f="all" aria-pressed="true">All</button>
+      <button type="button" data-f="now" aria-pressed="false">Happening now</button>
+      <button type="button" data-f="decide" aria-pressed="false">Being decided</button>
+      <button type="button" data-f="progress" aria-pressed="false">Making progress</button>
+    </div>
     <ol class="nw2-grid" id="news-list"></ol>
+    <p class="nw2-empty" id="news-empty" hidden>No headlines in this category right now.</p>
+    <p class="nw2-more" id="news-more" hidden><button type="button" class="linkbtn" id="news-more-btn">View all headlines &rarr;</button></p>
   </section>
 
   <section class="sect story" aria-labelledby="story-h">
@@ -242,12 +250,30 @@
         '<img class="nw2-lay" src="assets/portraits/topic/' + esc(slug) + '-' + lay + '.webp" alt="" loading="lazy" width="1200" height="540" onerror="__leadFallback(this)">' +
         '<span class="nw2-chip"><span class="nw2-ramp nw2-ramp-' + lay + '" aria-hidden="true"></span><span>' + chip + '</span></span></span><span class="nw2-cap">' + cap + '</span></a>';
     }
-    // Across the world: the biggest headlines, one per city
-    var top = (d.news.top || []).slice(0, 8);
+    // Across the world: an editorial dashboard — one lead story, a few supporting cards, filterable by status
+    var top = d.news.top || [];
     if (top.length) {
-      $('#news-list').innerHTML = top.map(function (it) { return T.headline(it, names, ccs); }).join('');
-      var lead = $('#news-list .nw2'), l0 = top[0];
-      if (lead && l0 && l0.place) lead.insertAdjacentHTML('afterbegin', leadPic(l0, names));
+      var filt = 'all', expanded = false, COMPACT = 5;
+      function forFilter() { return filt === 'all' ? top : top.filter(function (it) { return T.label(it)[0] === filt; }); }
+      function render() {
+        var list = forFilter(), shown = expanded ? list : list.slice(0, COMPACT);
+        $('#news-empty').hidden = list.length > 0;
+        $('#news-list').hidden = list.length === 0;
+        $('#news-list').innerHTML = shown.map(function (it) { return T.headline(it, names, ccs); }).join('');
+        var lead = $('#news-list .nw2'), l0 = shown[0];
+        if (lead && l0 && l0.place) lead.insertAdjacentHTML('afterbegin', leadPic(l0, names));
+        var more = $('#news-more'), canExpand = !expanded && list.length > COMPACT;
+        more.hidden = !canExpand;
+      }
+      $('#news-filters').hidden = false;
+      $('#news-filters').addEventListener('click', function (ev) {
+        var b = ev.target.closest('button[data-f]'); if (!b) return;
+        filt = b.dataset.f; expanded = false;
+        $('#news-filters').querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        render();
+      });
+      $('#news-more-btn').addEventListener('click', function () { expanded = true; render(); });
+      render();
       $('#gz-date').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
       if (d.news.updated) $('#news-sub').textContent = 'Risks, progress and decisions in cities around the world. Updated ' + T.ndate(d.news.updated.replace(/-/g, '')) + '.';
       $('#news').hidden = false;
