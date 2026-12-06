@@ -736,6 +736,10 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
   .about-list { margin: 0; padding-left: 1.2rem; display: grid; gap: 8px; color: var(--ink2); }
   .about-list b { color: var(--ink); }
   .about-grid a:not(.btn) { color: var(--accent); text-underline-offset: 2px; }
+  .ab-status { margin: 4px 0 30px; padding: 18px 22px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+  .ab-status-tag { margin: 0 0 8px; font: 700 0.8rem var(--font-body); letter-spacing: 0.04em; color: var(--accent); }
+  .ab-status > p:not(.ab-status-tag) { margin: 0 0 12px; color: var(--ink2); }
+  .ab-status .about-list { margin: 0; }
   .ab-pair, .ab-feature { display: grid; gap: 28px; }
   /* About, wide screens: text at reading width with the threads diagram beside it; lists side by side; founder + contact as one full-width feature */
   @media (min-width: 980px) {
@@ -857,6 +861,10 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
   .hm-h { margin: 0 0 10px; font: 700 1.05rem/1.35 var(--font-display); color: #123B38; }
   .hm-go { font-weight: 600; font-size: 0.95rem; color: #1F6B5C !important; }
   .mp-sub { margin: 16px 0 8px; font-size: 1.08rem; line-height: 1.55; color: #cfe0da; max-width: 52ch; }
+  .mp-status { margin: 2px 0 20px; font-size: 0.92rem; line-height: 1.5; color: #a9c7bf; max-width: 50ch; }
+  .mp-status-tag { font-weight: 700; color: #8fd3bf; }
+  .mp-status a { color: #cfe0da; text-decoration: underline; text-underline-offset: 2px; }
+  .mp-status a:hover { color: #fff; }
   .doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 30px; }
   @media (max-width: 720px) { .doors { grid-template-columns: 1fr; gap: 12px; } }
   .door { display: grid; gap: 8px; align-content: start; padding: 26px 28px 24px; border-radius: 22px; text-decoration: none; min-height: 210px; box-sizing: border-box; transition: transform .15s, box-shadow .15s; }
@@ -1394,7 +1402,7 @@ def head(base, title, desc):
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             f'<title>{title}</title>\n<meta name="description" content="{desc}">\n'
             f'<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n'
-            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=104">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + (f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' if DATA_URL else '') + ANALYTICS + '</head>\n<body>\n')
+            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=105">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + (f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' if DATA_URL else '') + ANALYTICS + '</head>\n<body>\n')
 
 
 def nav(base, here):
