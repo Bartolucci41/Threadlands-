@@ -2641,5 +2641,17 @@
 "Além dos limites da cidade eventos",
 "Além dos limites da cidade",
 "Além dos limites da cidade →",
-"em pessoa discussões sobre esta mesma questão, acontecendo em Tóquio, Bangkok e Taipei neste inverno."
+"em pessoa discussões sobre esta mesma questão, acontecendo em Tóquio, Bangkok e Taipei neste inverno.",
+"Protótipo público",
+"· evolução activa. Os mapas são ferramentas de triagem — a cobertura, a resolução e a confiança variam por lugar.",
+"O que funciona hoje, o que ainda está em desenvolvimento →",
+"Protótipo público · Evolução activa",
+"Threadlands já funciona para os lugares em sua biblioteca: um mapa construído a partir de dados abertos em minutos, leituras de calor ao vivo verificadas contra satélites e um índice de resiliência para comparar opções reais. Ela continua crescendo a partir daí — mais lugares, verificações mais profundas, mais do que um planejador precisa para agir.",
+"O que funciona hoje:",
+"qualquer lugar na Terra pode ser construído a partir de dados de satélite aberto e global; calor de superfície é verificado com as leituras de Landsat; as cinco pontuações de resiliência comparam cenários dentro de um lugar hoje ou em {0}.",
+"O que ainda está em desenvolvimento:",
+"capa verde, cobertura de árvores e números populacionais dentro de um local ainda não são verificados com os dados locais; exposição a inundações é uma estimativa de rastreio, não um modelo de inundação; algumas medidas usam células de grade de tamanho diferente de lugar para lugar, por isso ainda não são comparadas entre os locais.",
+"Limites e fontes de dados:",
+"cada conjunto de dados, suposição e limitação conhecida — o que é validado e o que não é — está escrito no",
+"Página do método"
 ]

@@ -2641,5 +2641,17 @@
 "Événements Beyond City Limits",
 "Au-delà des limites de la ville",
 "Au-delà des limites de la ville →",
-"des discussions en personne sur cette même question, qui se déroulent cet hiver à Tokyo, Bangkok et Taipei."
+"des discussions en personne sur cette même question, qui se déroulent cet hiver à Tokyo, Bangkok et Taipei.",
+"prototype public",
+"· évolution active. Les cartes sont des outils de dépistage – la couverture, la résolution et la confiance varient selon les lieux.",
+"Ce qui fonctionne aujourd'hui, ce qui se développe encore →",
+"Prototype public · Évolution active",
+"Threadlands travaille déjà pour les endroits de sa bibliothèque: une carte construite à partir de données ouvertes en quelques minutes, des relevés de chaleur en direct vérifiés contre les satellites, et un indice de résilience pour comparer les options réelles. Il ne cesse de croître à partir de là — plus d'endroits, des contrôles plus profonds, plus de ce qu'un planificateur a besoin d'agir.",
+"Ce qui fonctionne aujourd'hui:",
+"n'importe quel endroit sur Terre peut être construit à partir de données satellites ouvertes et mondiales; la chaleur de surface est vérifiée par rapport aux relevés Landsat; les cinq scores de résilience comparent les scénarios en un seul endroit aujourd'hui ou en {0}.",
+"Ce qui se développe encore:",
+"La couverture verte, la couverture arborescente et les chiffres de population à l'intérieur d'un lieu ne sont pas encore vérifiés par rapport aux données locales; l'exposition aux inondations est une estimation de dépistage, et non un modèle d'inondation; certaines mesures utilisent des cellules de grille de taille différente d'un endroit à l'autre, de sorte qu'elles ne sont pas encore comparées entre les endroits.",
+"Limites et sources des données:",
+"chaque ensemble de données, hypothèse et limitation connue — ce qui est validé et ce qui n'est pas — est écrit sur le",
+"Méthode page"
 ]

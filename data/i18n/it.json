@@ -2641,5 +2641,17 @@
 "Oltre City Limiti eventi",
 "Oltre i limiti della città",
 "Oltre i limiti della città →",
-"in-persona discussioni su questa stessa domanda, che accade a Tokyo, Bangkok e Taipei questo inverno."
+"in-persona discussioni su questa stessa domanda, che accade a Tokyo, Bangkok e Taipei questo inverno.",
+"prototipo pubblico",
+"· attivamente in evoluzione. Le mappe sono strumenti di screening — la copertura, la risoluzione e la fiducia variano per luogo.",
+"Che cosa funziona oggi, che cosa sta ancora sviluppando →",
+"Prototipo pubblico · Attivo in evoluzione",
+"Threadlands già funziona per i luoghi nella sua libreria: una mappa costruita da dati aperti in pochi minuti, letture di calore dal vivo controllate contro i satelliti, e un indice di resilienza per il confronto di opzioni reali. Continua a crescere da lì — più posti, controlli più profondi, più di ciò che un pianificatore ha bisogno di agire.",
+"Cosa funziona oggi:",
+"qualsiasi luogo sulla Terra può essere costruito da dati satellitari aperti e globali; il calore superficiale viene controllato contro le letture Landsat; i cinque punteggi di resilienza confrontano gli scenari all'interno di un luogo oggi o in {0}.",
+"Cosa sta ancora sviluppando:",
+"copertura verde, copertura degli alberi e cifre della popolazione all'interno di un luogo non sono ancora controllati contro i dati locali; l'esposizione all'alluvione è una stima di screening, non un modello di inondazione; alcune misure utilizzano celle a griglia dimensionate in modo diverso da luogo a luogo, quindi non sono ancora confrontate tra i luoghi.",
+"Limiti di dati e fonti:",
+"ogni dataset, assunzione e limitazione conosciuta — ciò che è convalidato e ciò che non è — è scritto su",
+"Pagina del metodo"
 ]
