@@ -41,8 +41,8 @@
             <option value="terrain">Background: terrain</option>
           </select>
           <button type="button" class="chip" id="st-share">Share</button>
-          <button type="button" class="chip" id="st-savecode">Save code</button>
-          <button type="button" class="chip" id="st-opencode">Open a code</button>
+          <button type="button" class="chip" id="st-savecode" hidden>Save code</button>
+          <button type="button" class="chip" id="st-opencode" hidden>Open a code</button>
           <button type="button" class="chip" id="st-wsbtn">Workshop</button>
           <button type="button" class="chip" id="st-undo" disabled>Undo</button>
           <button type="button" class="chip" id="st-clear">Clear</button>
@@ -2085,6 +2085,11 @@
   // opens it, and resaving reuses the same code via a private token kept in this browser (so a guessed code can be
   // read but not overwritten by someone else).
   var RELAY = 'https://threadlands-relay.rob41pitt.workers.dev/';
+  // Built isn't the same as live: the two buttons stay hidden until the relay itself reports save codes are on,
+  // so nothing in the UI offers something the server can't yet do.
+  fetch(RELAY + '?features=1').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (f) {
+    if (f && f.saves) { $('#st-savecode').hidden = false; $('#st-opencode').hidden = false; }
+  });
   function myCode() { try { return JSON.parse(localStorage.getItem('threadlands:savecode') || 'null'); } catch (e) { return null; } }
   $('#st-savecode').addEventListener('click', function () {
     if (!S.items.size && !S.feats.length) { hint('Place something first, then save it.'); return; }
