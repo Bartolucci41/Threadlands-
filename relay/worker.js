@@ -293,6 +293,42 @@ async function feedback(b, request, env, origin) {
   if (shot) await env.SUPPORT.put('fbshot:' + id, shot);
   return reply({ ok: true }, 201, origin);
 }
+// "Save your work": a short code for a Studio design, so a visitor can pick it up on another device without an
+// account, email or password. The code maps to the same compressed design string the browser already builds for
+// share links (see studio's packDesign). A private token, handed back only once, lets that same code be reused to
+// update the save later; without it (someone else's code, or a code with no token) a save always gets a fresh code,
+// so a guessed code can be read but never overwritten.
+const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no 0/O/1/I/L: unambiguous read aloud or handwritten
+function makeCode() { let s = ''; for (let i = 0; i < 6; i++) s += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)]; return s; }
+function makeToken() { return [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join(''); }
+async function saveDesign(b, request, env, origin) {
+  if (!env.SUPPORT) return reply({ error: 'Save codes are not switched on yet.' }, 503, origin);
+  const data = String(b.data || '');
+  if (!data || data.length > 300000) return reply({ error: 'Add something to your design first.' }, 400, origin);
+  const place = String(b.place || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 80);
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown', now = Date.now();
+  const times = (recent.get('sc' + ip) || []).filter((t) => now - t < 3600e3);
+  if (times.length >= 20) return reply({ error: 'You have saved several times in the last hour. Please try again later.' }, 429, origin);
+  times.push(now); recent.set('sc' + ip, times);
+  const given = String(b.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+  const givenToken = String(b.token || '').toLowerCase().replace(/[^a-f0-9]/g, '').slice(0, 32);
+  let code = given, reuse = false;
+  if (given && givenToken) {
+    const existing = await env.SUPPORT.get('sv:' + given, { type: 'json' });
+    reuse = !!existing && existing.token === givenToken;
+  }
+  if (!reuse) { code = makeCode(); for (let i = 0; i < 5 && (await env.SUPPORT.get('sv:' + code)); i++) code = makeCode(); }
+  const token = reuse ? givenToken : makeToken();
+  await env.SUPPORT.put('sv:' + code, JSON.stringify({ place, data, token, at: new Date(now).toISOString() }));
+  return reply({ code, token }, 200, origin);
+}
+async function loadDesign(request, env, origin) {
+  if (!env.SUPPORT) return reply({ error: 'Save codes are not switched on yet.' }, 503, origin);
+  const code = String(new URL(request.url).searchParams.get('save') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+  const item = code && await env.SUPPORT.get('sv:' + code, { type: 'json' });
+  if (!item) return reply({ error: 'That code was not found.' }, 404, origin);
+  return reply({ place: item.place, data: item.data, at: item.at }, 200, origin);
+}
 function inboxOk(request, env) {
   const k = request.headers.get('X-Inbox-Key') || '';
   return !!env.INBOX_KEY && k.length >= 12 && k === env.INBOX_KEY;
@@ -339,7 +375,9 @@ export default {
     // Cloudflare estimates it from the connection. This worker does not write it to storage or log it;
     // Cloudflare's own request logs may still hold request details for a short time (Workers Logs: up to 7 days).
     // What this relay can take: the site keeps the idea and note forms closed until both private queues are on
-    if (request.method === 'GET' && new URL(request.url).searchParams.has('features')) return reply({ ideas: !!env.SUPPORT, notes: !!env.SUPPORT, privateQueue: true }, 200, origin);
+    if (request.method === 'GET' && new URL(request.url).searchParams.has('features')) return reply({ ideas: !!env.SUPPORT, notes: !!env.SUPPORT, saves: !!env.SUPPORT, privateQueue: true }, 200, origin);
+    // A save code (?save=CODE): anyone with the code can load it; no inbox key needed
+    if (request.method === 'GET' && new URL(request.url).searchParams.has('save')) return loadDesign(request, env, origin);
     if (request.method === 'GET' && new URL(request.url).searchParams.has('where')) {
       const cf = request.cf || {};
       if (cf.latitude == null) return reply({ error: 'unknown' }, 404, origin);
@@ -358,6 +396,7 @@ export default {
     if (b.type === 'observation') return observation(b, request, env, origin);
     if (b.type === 'proposal') return proposal(b, request, env, origin);
     if (b.type === 'feedback') return feedback(b, request, env, origin);
+    if (b.type === 'save') return saveDesign(b, request, env, origin);
     if (b.type === 'inbox-status') return inboxStatus(b, request, env, origin);
     if (b.type === 'idea-review') return ideaReview(b, request, env, origin);
     if (b.type === 'note-review') return noteReview(b, request, env, origin);

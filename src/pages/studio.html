@@ -41,6 +41,8 @@
             <option value="terrain">Background: terrain</option>
           </select>
           <button type="button" class="chip" id="st-share">Share</button>
+          <button type="button" class="chip" id="st-savecode">Save code</button>
+          <button type="button" class="chip" id="st-opencode">Open a code</button>
           <button type="button" class="chip" id="st-wsbtn">Workshop</button>
           <button type="button" class="chip" id="st-undo" disabled>Undo</button>
           <button type="button" class="chip" id="st-clear">Clear</button>
@@ -54,6 +56,14 @@
         <button type="button" class="chip" id="st-full">Full screen</button>
         <button type="button" class="chip" id="st-wsend">End workshop</button>
       </div>
+      <dialog class="st-dialog" id="st-codedlg" aria-labelledby="st-codedlg-h">
+        <form method="dialog" id="st-codeform">
+          <h2 id="st-codedlg-h">Open a save code</h2>
+          <p>Enter a code you saved earlier (from this device or another one) to pick that design back up here.</p>
+          <p><label for="st-codein" class="sr-only">Save code</label><input id="st-codein" type="text" maxlength="10" placeholder="e.g. H4K7RM" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:0.08em;font-family:var(--font-mono, monospace)"></p>
+          <p class="st-g3-row"><button type="submit" class="btn" value="open">Open</button><button type="submit" class="chip" value="cancel">Cancel</button></p>
+        </form>
+      </dialog>
       <dialog class="st-dialog" id="st-wsdlg" aria-labelledby="st-wsdlg-h">
         <form method="dialog" id="st-wsform">
           <h2 id="st-wsdlg-h">Workshop: design together</h2>
@@ -2070,6 +2080,46 @@
     b.hidden = false;
   }
 
+  // ---- Save a code: like the share link above, but short, typeable, and kept on the server (not just this browser
+  // or this one link), so a design can be picked up on another device. No account, email or password: the code alone
+  // opens it, and resaving reuses the same code via a private token kept in this browser (so a guessed code can be
+  // read but not overwritten by someone else).
+  var RELAY = 'https://threadlands-relay.rob41pitt.workers.dev/';
+  function myCode() { try { return JSON.parse(localStorage.getItem('threadlands:savecode') || 'null'); } catch (e) { return null; } }
+  $('#st-savecode').addEventListener('click', function () {
+    if (!S.items.size && !S.feats.length) { hint('Place something first, then save it.'); return; }
+    var btn = this, was = btn.textContent; btn.disabled = true; btn.textContent = 'Saving…';
+    var mine = myCode();
+    packDesign(serialize()).then(function (d) {
+      var body = { type: 'save', place: S.slug, data: d };
+      if (mine && mine.code && mine.token) { body.code = mine.code; body.token = mine.token; }
+      return fetch(RELAY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'failed'); return j; }); });
+    }).then(function (j) {
+      try { localStorage.setItem('threadlands:savecode', JSON.stringify({ code: j.code, token: j.token })); } catch (e) { /* ignore */ }
+      banner('Your save code: ' + j.code + '. Keep it — enter it under “Open a code” on this device or any other to come back to this design.', null,
+        ['Copy code', function () { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(j.code); }]);
+    }).catch(function () { hint('Could not save right now. Please try again in a minute.'); })
+      .then(function () { btn.disabled = false; btn.textContent = was; });
+  });
+  $('#st-opencode').addEventListener('click', function () {
+    var d = $('#st-codedlg'); $('#st-codein').value = ''; if (d.showModal) d.showModal(); else d.setAttribute('open', ''); setTimeout(function () { $('#st-codein').focus(); }, 50);
+  });
+  $('#st-codedlg').addEventListener('close', function () {
+    if (this.returnValue !== 'open') return;
+    var code = $('#st-codein').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!code) return;
+    fetch(RELAY + '?save=' + encodeURIComponent(code)).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'not found'); return j; }); })
+      .then(function (j) { return unpackDesign(j.data).then(function (o) { return { o: o, place: j.place }; }); })
+      .then(function (res) {
+        if (res.place && res.place !== S.slug) { hint('That code was saved for a different place. Open that place, then enter the code again.'); return; }
+        var had = (S.items.size || S.feats.length) ? serialize() : null;
+        deserialize(res.o); save(); refresh();
+        banner('Opened your saved design for ' + S.P.place.name + '.', null,
+          had ? ['Go back to what I had', function () { deserialize(had); save(); refresh(); $('#st-banner').hidden = true; }] : null);
+      }).catch(function () { hint('That code was not found. Check it and try again.'); });
+  });
+
   // ---- Workshop: teams take turns; every element remembers who placed it
   var TEAMCOL = ['#0b6b5b', '#b4541a', '#2f5d9e', '#8a3f8f', '#a27a2c', '#2f7d3a'];
   var WS = { on: false, min: 3, left: 0, tick: 0 };
@@ -2396,7 +2446,7 @@
     c.appendChild(panel);
     (function () { var yh = $('#st-yr2').parentNode, bh = [].filter.call(panel.querySelectorAll('.st-h'), function (h) { return /Budget/.test(h.textContent); })[0];
       if (yh && bh) { [yh, $('.st-score'), $('#st-metrics')].forEach(function (n) { panel.insertBefore(n, bh); }); } })();
-    var more = el('div', 'stm-ud'); more.appendChild($('#st-share')); more.appendChild($('#st-wsbtn')); c.appendChild(more);
+    var more = el('div', 'stm-ud'); more.appendChild($('#st-share')); more.appendChild($('#st-savecode')); more.appendChild($('#st-opencode')); more.appendChild($('#st-wsbtn')); c.appendChild(more);
     var hd = $('.st-head'); if (hd) hd.hidden = true; var bar = $('.st-bar'); if (bar) bar.hidden = true;
     var open = null;
     function setOpen(t) {
