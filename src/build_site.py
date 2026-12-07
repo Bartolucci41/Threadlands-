@@ -241,6 +241,12 @@ css += """
   .st-layers, .st-actions { display: flex; flex-wrap: wrap; gap: 6px; }
   .st-bar .chip { min-height: 36px; }
   .st-bar .chip:disabled { opacity: 0.45; cursor: default; }
+  .st-divider { align-self: center; width: 1px; height: 22px; background: var(--line); margin: 0 2px; }
+  .chip-accent { background: var(--accent); color: var(--accent-ink, #fff); border-color: var(--accent); font-weight: 700; }
+  .chip-accent:hover { filter: brightness(1.08); }
+  .st-savestatus { align-self: center; font-size: 0.8125rem; font-weight: 600; padding: 0 2px; }
+  .st-savestatus.is-unsaved { color: var(--accent); }
+  .st-savestatus.is-saved { color: var(--ink2, var(--ink)); opacity: 0.7; }
   .st-map { position: relative; background: var(--surface); border-radius: 14px; overflow: hidden; min-height: 380px; }
   .st-map canvas { display: block; width: 100%; touch-action: none; cursor: crosshair; }
   .st-shape:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }

@@ -41,12 +41,15 @@
             <option value="satellite">Background: satellite</option>
             <option value="terrain">Background: terrain</option>
           </select>
-          <button type="button" class="chip" id="st-share">Share</button>
-          <button type="button" class="chip" id="st-savecode" hidden>Save code</button>
-          <button type="button" class="chip" id="st-opencode" hidden>Open a code</button>
-          <button type="button" class="chip" id="st-wsbtn">Workshop</button>
+          <span class="st-divider" aria-hidden="true"></span>
           <button type="button" class="chip" id="st-undo" disabled>Undo</button>
           <button type="button" class="chip" id="st-clear">Clear</button>
+          <span class="st-divider" aria-hidden="true"></span>
+          <button type="button" class="chip" id="st-share">Share</button>
+          <button type="button" class="chip" id="st-wsbtn">Workshop</button>
+          <span class="st-savestatus" id="st-savestatus" hidden aria-live="polite"></span>
+          <button type="button" class="chip chip-accent" id="st-savecode" hidden>Save this view</button>
+          <button type="button" class="chip" id="st-opencode" hidden>Open saved view</button>
         </div>
       </div>
       <p class="st-banner" id="st-banner" hidden></p>
@@ -59,8 +62,8 @@
       </div>
       <dialog class="st-dialog" id="st-codedlg" aria-labelledby="st-codedlg-h">
         <form method="dialog" id="st-codeform">
-          <h2 id="st-codedlg-h">Open a save code</h2>
-          <p>Enter a code you saved earlier (from this device or another one) to pick that design back up here.</p>
+          <h2 id="st-codedlg-h">Open a saved view</h2>
+          <p>Enter the code you saved earlier (from this device or another one) to pick that design back up here.</p>
           <p><label for="st-codein" class="sr-only">Save code</label><input id="st-codein" type="text" maxlength="10" placeholder="e.g. H4K7RM" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:0.08em;font-family:var(--font-mono, monospace)"></p>
           <p class="st-g3-row"><button type="submit" class="btn" value="open">Open</button><button type="submit" class="chip" value="cancel">Cancel</button></p>
         </form>
@@ -2085,19 +2088,34 @@
   // assets/public.js's saveCode/openCode), not just this one Studio design -- so opening it elsewhere also brings
   // back a visitor's followed places, and saving here never touches a design saved for a different place.
   var RELAY = 'https://threadlands-relay.rob41pitt.workers.dev/';
-  // Built isn't the same as live: the two buttons stay hidden until the relay itself reports save codes are on,
+  // Built isn't the same as live: the save buttons stay hidden until the relay itself reports save codes are on,
   // so nothing in the UI offers something the server can't yet do.
   fetch(RELAY + '?features=1').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (f) {
-    if (f && f.saves) { $('#st-savecode').hidden = false; $('#st-opencode').hidden = false; }
+    if (f && f.saves) { $('#st-savecode').hidden = false; $('#st-opencode').hidden = false; updateSaveStatus(); }
   });
+  // "Saved" vs "Unsaved changes" compares the current design against the last design actually saved under a
+  // code, for this place -- a plain snapshot in localStorage, not a correctness check of the server copy.
+  function snapKey() { return 'threadlands:studio2:savedsnap:' + S.slug + ':' + (S.P ? S.P.N : 0); }
+  function setSavedSnapshot(s) { try { localStorage.setItem(snapKey(), s); } catch (e) { /* storage unavailable */ } }
+  function updateSaveStatus() {
+    var st = $('#st-savestatus'); if (!st || $('#st-savecode').hidden) { if (st) st.hidden = true; return; }
+    if (!S.items.size && !S.feats.length) { st.hidden = true; return; }
+    var cur = JSON.stringify(serialize()), snap = null;
+    try { snap = localStorage.getItem(snapKey()); } catch (e) { /* none */ }
+    st.hidden = false;
+    if (snap && snap === cur) { st.textContent = 'Saved'; st.className = 'st-savestatus is-saved'; }
+    else { st.textContent = 'Unsaved changes'; st.className = 'st-savestatus is-unsaved'; }
+  }
   $('#st-savecode').addEventListener('click', function () {
-    if (!S.items.size && !S.feats.length) { hint('Place something first, then save it.'); return; }
+    if (!S.items.size && !S.feats.length) { hint('Place something first, then save this view.'); return; }
     var btn = this, was = btn.textContent; btn.disabled = true; btn.textContent = 'Saving…';
+    var snapStr = JSON.stringify(serialize());
     packDesign(serialize()).then(function (d) {
       var patch = { studios: {} }; patch.studios[S.slug] = d;
       return window.TLP.saveCode(patch);
     }).then(function (res) {
-      banner('Your save code: ' + res.code + '. Keep it — enter it under “Open a code” on this device or any other to come back to this design (and anything else you’ve saved).', null,
+      setSavedSnapshot(snapStr); updateSaveStatus();
+      banner('Saved. Your code: ' + res.code + '. Keep it — enter it under “Open saved view” on this device or any other to come back to this design (and anything else you’ve saved).', null,
         ['Copy code', function () { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(res.code); }]);
     }).catch(function () { hint('Could not save right now. Please try again in a minute.'); })
       .then(function () { btn.disabled = false; btn.textContent = was; });
@@ -2114,8 +2132,8 @@
       if (!design) { banner('That code was opened, but it has no saved design for ' + S.P.place.name + ' (it may still hold designs for other places, and your followed places).', null); return; }
       unpackDesign(design).then(function (o) {
         var had = (S.items.size || S.feats.length) ? serialize() : null;
-        deserialize(o); save(); refresh();
-        banner('Opened your saved design for ' + S.P.place.name + '.', null,
+        deserialize(o); setSavedSnapshot(JSON.stringify(serialize())); save(); refresh();
+        banner('Opened your saved view for ' + S.P.place.name + '.', null,
           had ? ['Go back to what I had', function () { deserialize(had); save(); refresh(); $('#st-banner').hidden = true; }] : null);
       });
     }).catch(function () { hint('That code was not found. Check it and try again.'); });
@@ -2231,6 +2249,7 @@
     $('#st-upkeep').textContent = money(T.up);
     renderChallenges(at2050, T);
     draw();
+    updateSaveStatus();
   }
   function renderChallenges(e, T) {
     var r = e.res, b = e.bau, within = T.spent <= S.budget, done = 0;
@@ -2447,7 +2466,7 @@
     c.appendChild(panel);
     (function () { var yh = $('#st-yr2').parentNode, bh = [].filter.call(panel.querySelectorAll('.st-h'), function (h) { return /Budget/.test(h.textContent); })[0];
       if (yh && bh) { [yh, $('.st-score'), $('#st-metrics')].forEach(function (n) { panel.insertBefore(n, bh); }); } })();
-    var more = el('div', 'stm-ud'); more.appendChild($('#st-share')); more.appendChild($('#st-savecode')); more.appendChild($('#st-opencode')); more.appendChild($('#st-wsbtn')); c.appendChild(more);
+    var more = el('div', 'stm-ud'); more.appendChild($('#st-share')); more.appendChild($('#st-wsbtn')); more.appendChild($('#st-savestatus')); more.appendChild($('#st-savecode')); more.appendChild($('#st-opencode')); c.appendChild(more);
     var hd = $('.st-head'); if (hd) hd.hidden = true; var bar = $('.st-bar'); if (bar) bar.hidden = true;
     var open = null;
     function setOpen(t) {

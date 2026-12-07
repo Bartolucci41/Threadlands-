@@ -58,16 +58,16 @@
   <section class="sect mp inv-first" id="mine" aria-labelledby="mine-h">
     <div class="sect-top">
       <div><h2 id="mine-h" tabindex="-1">Your places</h2><p id="mine-sub">Saved on this device. Tap a place to see its full profile.</p><details class="inv-how"><summary>How following works</summary><p><b>Follow</b> a place to keep up with it: its weather warnings, news and new projects show here. Following is private and saved only on this device. To be counted as one of its supporters, open the <b>Following</b> menu on its card and choose how you&rsquo;re connected. Supporter counts are participation signals, not votes.</p></details>
-        <p class="mp-code"><button type="button" class="chip" id="mp-savecode" hidden>Save code</button> <button type="button" class="chip" id="mp-opencode" hidden>Open a code</button></p>
+        <p class="mp-code"><button type="button" class="chip chip-accent" id="mp-savecode" hidden>Save your list</button> <button type="button" class="chip" id="mp-opencode" hidden>Open a saved list</button></p>
       </div>
       <div class="mp-units" role="group" aria-label="Temperature units"><button type="button" class="chip" data-u="c">&deg;C</button><button type="button" class="chip" data-u="f">&deg;F</button></div>
     </div>
     <p class="st-banner" id="mp-banner" hidden></p>
     <dialog class="st-dialog" id="mp-codedlg" aria-labelledby="mp-codedlg-h">
       <form method="dialog" id="mp-codeform">
-        <h2 id="mp-codedlg-h">Open a save code</h2>
-        <p>Enter a code you saved earlier, on this device or another one, to bring back the places you follow and stand with.</p>
-        <p><label for="mp-codein" class="sr-only">Save code</label><input id="mp-codein" type="text" maxlength="10" placeholder="e.g. H4K7RM" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:0.08em;font-family:var(--font-mono, monospace)"></p>
+        <h2 id="mp-codedlg-h">Open a saved list</h2>
+        <p>Enter the code from your saved list, from this device or another one, to bring back the places you follow and stand with.</p>
+        <p><label for="mp-codein" class="sr-only">Saved-list code</label><input id="mp-codein" type="text" maxlength="10" placeholder="e.g. H4K7RM" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:0.08em;font-family:var(--font-mono, monospace)"></p>
         <p class="st-g3-row"><button type="submit" class="btn" value="open">Open</button><button type="submit" class="chip" value="cancel">Cancel</button></p>
       </form>
     </dialog>
@@ -144,10 +144,10 @@
   });
   $('#mp-savecode').addEventListener('click', function () {
     var list = T.follows();
-    if (!list.length) { mpBanner('Follow a place first, then save a code for it.'); return; }
+    if (!list.length) { mpBanner('Follow a place first, then save your list.'); return; }
     var btn = this, was = btn.textContent; btn.disabled = true; btn.textContent = 'Saving…';
     T.saveCode({ follows: list, ties: T.ties() }).then(function (res) {
-      mpBanner('Your save code: ' + res.code + '. Keep it — enter it under “Open a code” on this device or any other to bring everything back, including any Studio designs you’ve made.',
+      mpBanner('Your list is saved. Code: ' + res.code + '. Keep it — enter it under “Open a saved list” on this device or any other to bring everything back, including any Studio designs you’ve made.',
         ['Copy code', function () { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(res.code); }]);
     }).catch(function () { mpBanner('Could not save right now. Please try again in a minute.'); })
       .then(function () { btn.disabled = false; btn.textContent = was; });
