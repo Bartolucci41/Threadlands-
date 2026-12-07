@@ -1844,6 +1844,8 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
   .here-key { margin-top: 8px; } .hk-bar { height: 10px; border-radius: 5px; }
   .hk-heat { background: linear-gradient(90deg, hsl(48,70%,82%), hsl(4,90%,48%)); } .hk-flood { background: linear-gradient(90deg, hsl(205,40%,86%), hsl(215,85%,42%)); } .hk-green { background: linear-gradient(90deg, hsl(90,25%,86%), hsl(130,65%,40%)); }
   .hk-l { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--ink2); margin-top: 4px; } .hk-n { margin: 6px 0 0; font-size: 0.78rem; color: var(--ink2); line-height: 1.4; }
+  .hk-meta { margin: 6px 0 0; padding-top: 6px; border-top: 1px solid var(--line); font-size: 0.74rem; color: var(--ink2); display: flex; flex-wrap: wrap; gap: 4px 10px; } .hk-meta a { color: var(--ink2); text-decoration: underline; }
+  .hk-take { margin: 0 0 8px; font-size: 0.85rem; line-height: 1.4; color: var(--ink); } .hk-take span:first-child { font-weight: 600; color: var(--ink2); }
   .pf-none { color: var(--ink2); grid-column: 1 / -1; margin: 0; }
   #pf-scope { margin-bottom: 4px; }
   .pf-missing { padding: 48px 0; }

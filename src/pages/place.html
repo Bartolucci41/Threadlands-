@@ -660,7 +660,7 @@
   }
 
   // ---- What's here? The place's own data on a real map: tap a spot to see the area around it, nearby projects and what to do
-  var HM = null, HLAYER = null, HCELLS = null, HPIN = null, HDATA = null, LY = 'heat', OBSV = [];
+  var HM = null, HLAYER = null, HCELLS = null, HPIN = null, HDATA = null, HGEN = null, LY = 'heat', OBSV = [];
   var KIND_OBS = { heat: 'Too hot here', water: 'Water collects here', shade: 'Needs shade or trees', green: 'Green space matters here', change: 'Something is changing here', idea: 'An idea for this spot', other: 'Something else' };
   function pctOf(arr, v) { var n = 0, k = 0; for (var i = 0; i < arr.length; i++) { if (arr[i] == null) continue; n++; if (arr[i] <= v) k++; } return n ? k / n : null; }
   function cellVals(c) {
@@ -685,7 +685,7 @@
     if (!HM || !HDATA) return;
     if (HLAYER) { HM.removeLayer(HLAYER); HLAYER = null; }
     document.querySelectorAll('[data-ly]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.ly === LY ? 'true' : 'false'); });
-    var keyTxt = { heat: ['Cooler', 'Hotter', 'Measured surface heat from Landsat, compared across the region. Grey: no reading.'], flood: ['Lower', 'Higher', 'Flood exposure: low ground near rivers, lakes or the sea, where water collects first.'], green: ['Little', 'Lots', 'Share of trees, grass, wetland and farmland.'] };
+    var keyTxt = { heat: ['Cooler', 'Hotter', 'Measured surface heat from Landsat, compared across the region. Grey: no reading.', 'hot-spot'], flood: ['Lower', 'Higher', 'Flood exposure: low ground near rivers, lakes or the sea, where water collects first.', 'measures'], green: ['Little', 'Lots', 'Share of trees, grass, wetland and farmland.', 'measures'] };
     var HK = $('#here-key');   // the key is only there while no area card is open
     if (LY === 'none') { if (HK) HK.innerHTML = ''; return; }
     var c = HDATA.place.cells, vals = HCELLS[LY], r = range(vals), group = [];
@@ -697,7 +697,9 @@
     }
     HLAYER = L.layerGroup(group).addTo(HM);
     var kt = keyTxt[LY];
-    if (HK) HK.innerHTML = '<div class="hk-bar hk-' + LY + '"></div><div class="hk-l"><span>' + kt[0] + '</span><span>' + kt[1] + '</span></div><p class="hk-n"><span>' + kt[2] + '</span> <span>Each patch is ' + patchTxt() + '.</span></p>';
+    var genTxt = HGEN ? new Date(HGEN + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '';
+    var take = PRESS_NOW.filter(function (p) { return p.layer === LY; })[0];
+    if (HK) HK.innerHTML = (take ? '<p class="hk-take"><span>What this shows:</span> ' + esc(take.what) + '</p>' : '') + '<div class="hk-bar hk-' + LY + '"></div><div class="hk-l"><span>' + kt[0] + '</span><span>' + kt[1] + '</span></div><p class="hk-n"><span>' + kt[2] + '</span> <span>Each patch is ' + patchTxt() + '.</span></p><p class="hk-meta">' + (genTxt ? '<span>Data refreshed ' + genTxt + '.</span> ' : '') + '<a href="{B}how-it-works/#' + kt[3] + '">How this map was made &rarr;</a></p>';
   }
   function setLayer(ly) { LY = ly; drawLayer(); }
   document.querySelector('.here-layers').addEventListener('click', function (ev) { var b = ev.target.closest('[data-ly]'); if (b) setLayer(b.dataset.ly); });
@@ -977,7 +979,7 @@
     var get = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
     get(url).catch(function () { return get('{B}data/places/' + want + '.json'); }).then(function (d) {
       if (want !== SLUG) return;
-      HDATA = { place: d }; HCELLS = cellVals(d.cells);
+      HDATA = { place: d }; HCELLS = cellVals(d.cells); HGEN = d.generated || null;
       var c = d.cells, la = c.lat.filter(isFinite), ln = c.lng.filter(isFinite);
       HM.fitBounds([[Math.min.apply(null, la), Math.min.apply(null, ln)], [Math.max.apply(null, la), Math.max.apply(null, ln)]], { padding: [10, 10] });
       drawLayer();
