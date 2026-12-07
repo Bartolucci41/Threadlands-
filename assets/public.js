@@ -114,7 +114,14 @@
   var CTX = null;
   // Three plain labels. "Being decided" only when the headline names a formal decision.
   var DECIDE = /\b(vot(e|es|ed|ing)|approv(e|es|ed|al)|pass(es|ed)|reject(s|ed)?|rul(es|ed|ing)|adopt(s|ed)|bill|ordinance|referendum|permit(s|ted)?|budget (passed|approved)|aprueb\w*|aprob\w*|vot(a|an|ó|ación)|rechaz\w*|dictamen|consulta pública|approv(a|ato|ata)|delibera|beschlie(ß|ss)\w*|genehmig\w*|adopt(e|é|ée)|vote(nt)?)\b/i;
-  function label(it) { if (DECIDE.test(it.title || '')) return ['decide', 'Being decided']; if (it.tone === 'gain') return ['progress', 'Making progress']; return ['now', 'Happening now']; }
+  function label(it) { if (DECIDE.test(it.title || '')) return ['decide', 'Being decided']; if (it.tone === 'gain') return ['progress', 'Responses underway']; return ['now', 'Happening now']; }
+  // The three lanes, in a fixed editorial order, with the heading and one-line sense of each
+  var LANES = [['now', 'Happening now', 'Risks and events as they unfold'], ['decide', 'Being decided', 'Votes, permits and policy in motion'], ['progress', 'Responses underway', 'Projects and fixes already moving']];
+  function laneGroups(items) {
+    var by = { now: [], decide: [], progress: [] };
+    items.forEach(function (it) { by[label(it)[0]].push(it); });
+    return LANES.map(function (l) { return { key: l[0], title: l[1], sub: l[2], items: by[l[0]] }; }).filter(function (g) { return g.items.length; });
+  }
   // Why it matters here: a measured finding about the same place on the same topic, or a project there on it
   var TKEY = { flood: ['flood'], water: ['flood'], heat: ['heat'], greening: ['grey', 'trees'], drought: ['food'], fire: [] };
   var PKIND = { flood: ['wetland', 'rain', 'drain'], water: ['rain', 'wetland'], heat: ['trees', 'park', 'corridor'], greening: ['trees', 'park', 'corridor'], drought: ['rain', 'farm'] };
@@ -131,11 +138,15 @@
     if (!line && !pj) return '';
     return '<span class="nw2-why"><b>Why it matters here</b> ' + esc(line) + (pj ? (line ? ' ' : '') + 'Related project: <a href="' + BASE + 'place/?pj=' + esc(pj.id) + '#' + esc(slug) + '" translate="no">' + esc(pj.name) + '</a>.' : '') + ' <a href="' + BASE + 'place/#' + esc(slug) + '">See it on the map</a></span>';
   }
-  function headline(it, names, ccs, slug) {
-    var L = label(it), h = splitHead(it.title), sl = it.place || slug;
-    return '<li class="nw2 lb-' + L[0] + '"><span class="nw2-tag"><b>' + L[1] + '</b>' + (TOPIC[it.topic] ? ' · ' + TOPIC[it.topic] : '') + '</span>' +
-      '<a class="nw2-h" translate="no" href="' + esc(it.url) + '" target="_blank" rel="noopener">' + (h[0] ? '<span class="nw2-kick">' + esc(h[0]) + '</span>' : '') + '<span class="nw2-hd">' + esc(h[1]) + '</span>' + (h[2] ? '<span class="nw2-dk">' + esc(h[2]) + '</span>' : '') + '</a>' +
-      why(it, sl) +
+  // opts.compact drops the status word (a lane heading already says it) and the why-it-matters box, so supporting
+  // cards in a lane read tight and don't repeat the same explanatory module story after story. opts.tag=false drops
+  // the tag line entirely (topic included) for the tightest, most compact presentation.
+  function headline(it, names, ccs, slug, opts) {
+    opts = opts || {}; var L = label(it), h = splitHead(it.title), sl = it.place || slug;
+    var tag = opts.tag === false ? '' : '<span class="nw2-tag">' + (opts.compact ? '' : '<b>' + L[1] + '</b>') + (TOPIC[it.topic] ? (opts.compact ? '' : ' · ') + TOPIC[it.topic] : '') + '</span>';
+    return '<li class="nw2 lb-' + L[0] + (opts.compact ? ' nw2-compact' : '') + '">' + tag +
+      '<a class="nw2-h" translate="no" href="' + esc(it.url) + '" target="_blank" rel="noopener">' + (h[0] ? '<span class="nw2-kick">' + esc(h[0]) + '</span>' : '') + '<span class="nw2-hd">' + esc(h[1]) + '</span>' + (h[2] && !opts.compact ? '<span class="nw2-dk">' + esc(h[2]) + '</span>' : '') + '</a>' +
+      (opts.compact ? '' : why(it, sl)) +
       '<span class="nw2-m">' + (names && it.place ? '<a href="' + BASE + 'place/#' + esc(it.place) + '">' + flag(ccs && ccs[it.place]) + esc(names[it.place] || it.place) + '</a> · ' : '') + esc(pub(it.source)) + (it.date ? ' · ' + ndate(it.date) : '') + '</span></li>';
   }
 
@@ -264,5 +275,5 @@
 
   window.TLP = { follows: follows, follow: follow, unfollow: unfollow, isFollowed: isFollowed, setFollows: setFollows, units: units, setUnits: setUnits, temp: temp, rain: rain,
     setBase: setBase, data: data, all: all, weather: weather, air: air, aqiWord: aqiWord, alerts: alerts, sky: sky, icon: icon, day: day,
-    PRESS: PRESS, PRESS_F: PRESS_F, TOPIC: TOPIC, TONE: TONE, esc: esc, norm: norm, ndate: ndate, fmtN: fmtN, where: where, headline: headline, label: label, flag: flag, matches: matches, nearest: nearest, support: support, relayData: relayData, TIES: TIES, TIE_SHORT: TIE_SHORT, ties: ties, tieOf: tieOf, setTies: setTies, myCode: myCode, saveCode: saveCode, openCode: openCode, standWith: standWith, stepBack: stepBack, standers: standers, backProject: backProject, wireBacking: wireBacking, backed: backed, mapBackgrounds: mapBackgrounds };
+    PRESS: PRESS, PRESS_F: PRESS_F, TOPIC: TOPIC, TONE: TONE, esc: esc, norm: norm, ndate: ndate, fmtN: fmtN, where: where, headline: headline, label: label, laneGroups: laneGroups, flag: flag, matches: matches, nearest: nearest, support: support, relayData: relayData, TIES: TIES, TIE_SHORT: TIE_SHORT, ties: ties, tieOf: tieOf, setTies: setTies, myCode: myCode, saveCode: saveCode, openCode: openCode, standWith: standWith, stepBack: stepBack, standers: standers, backProject: backProject, wireBacking: wireBacking, backed: backed, mapBackgrounds: mapBackgrounds };
 })();

@@ -155,7 +155,7 @@
         <p class="gz-date"><span class="gz-city" id="gz-city"></span><span id="pf-news-sub">Risks, progress and decisions from the last two weeks.</span><span class="hl-orig">Headlines stay in the language they were published in.</span><details class="hl-about"><summary>About these headlines</summary><p>Headlines are collected automatically through Google News and link to the original publishers.</p></details></p>
       </header>
       <div class="filters" id="pf-scope" role="group" aria-label="Area" hidden></div>
-      <ol class="nw2-list" id="pf-news"></ol>
+      <div class="nw2-lanes" id="pf-news"></div>
     </section>
     </div>
     <div class="pf-tp" id="tp-depends" role="tabpanel" aria-labelledby="t-depends" hidden>
@@ -687,7 +687,11 @@
     $('#pf-scope').hidden = opts.length < 2;
     $('#pf-scope').innerHTML = opts.map(function (o) { return '<button type="button" class="chip" data-scope="' + esc(o[0]) + '" aria-pressed="' + (o[0] === SCOPE) + '">' + esc(o[1]) + '</button>'; }).join('');
     var cur = opts.filter(function (o) { return o[0] === SCOPE; })[0] || opts[0]; $('#gz-city').textContent = e.name;
-    $('#pf-news').innerHTML = cur[2].length ? cur[2].map(function (it) { return T.headline(it, null, null, SLUG); }).join('') : '<li class="pf-none">No headlines in the last two weeks.</li>';
+    var groups = T.laneGroups(cur[2]);
+    $('#pf-news').innerHTML = groups.length ? groups.map(function (g) {
+      return '<div class="nw2-lane lb-' + g.key + '"><h3 class="nw2-lane-h">' + g.title + '<span class="nw2-lane-sub">' + g.sub + '</span></h3><ol class="nw2-list">' +
+        g.items.map(function (it, i) { return T.headline(it, null, null, SLUG, { compact: i > 0 }); }).join('') + '</ol></div>';
+    }).join('') : '<p class="pf-none">No headlines in the last two weeks.</p>';
     if (nw.updated) $('#pf-news-sub').textContent = 'Risks, progress and decisions from the last two weeks. Updated ' + T.ndate(nw.updated.replace(/-/g, '')) + '.';
   }
   $('#pf-scope').addEventListener('click', function (ev) { var b = ev.target.closest('[data-scope]'); if (!b) return; SCOPE = b.dataset.scope; renderNews(D.lib[SLUG]); });
