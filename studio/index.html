@@ -38,6 +38,7 @@
 <script>(function(){var n=document.querySelector('.topnav');if(!n)return;function f(){n.classList.toggle('at-end',n.scrollLeft+n.clientWidth>=n.scrollWidth-4);}n.addEventListener('scroll',f,{passive:true});window.addEventListener('resize',f);f();})();</script>
 <main class="wrap studio-wrap">
 <script src="../assets/model.js"></script>
+<script src="../assets/public.js?v=9"></script>
   <div class="st-head">
     <div>
       <h1 class="page-h" style="margin-bottom:6px">Studio</h1>
@@ -2128,30 +2129,24 @@
     b.hidden = false;
   }
 
-  // ---- Save a code: like the share link above, but short, typeable, and kept on the server (not just this browser
-  // or this one link), so a design can be picked up on another device. No account, email or password: the code alone
-  // opens it, and resaving reuses the same code via a private token kept in this browser (so a guessed code can be
-  // read but not overwritten by someone else).
+  // ---- Save a code: one code for everything on Threadlands this browser has made or followed (see
+  // assets/public.js's saveCode/openCode), not just this one Studio design -- so opening it elsewhere also brings
+  // back a visitor's followed places, and saving here never touches a design saved for a different place.
   var RELAY = 'https://threadlands-relay.rob41pitt.workers.dev/';
   // Built isn't the same as live: the two buttons stay hidden until the relay itself reports save codes are on,
   // so nothing in the UI offers something the server can't yet do.
   fetch(RELAY + '?features=1').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (f) {
     if (f && f.saves) { $('#st-savecode').hidden = false; $('#st-opencode').hidden = false; }
   });
-  function myCode() { try { return JSON.parse(localStorage.getItem('threadlands:savecode') || 'null'); } catch (e) { return null; } }
   $('#st-savecode').addEventListener('click', function () {
     if (!S.items.size && !S.feats.length) { hint('Place something first, then save it.'); return; }
     var btn = this, was = btn.textContent; btn.disabled = true; btn.textContent = 'Saving…';
-    var mine = myCode();
     packDesign(serialize()).then(function (d) {
-      var body = { type: 'save', place: S.slug, data: d };
-      if (mine && mine.code && mine.token) { body.code = mine.code; body.token = mine.token; }
-      return fetch(RELAY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'failed'); return j; }); });
-    }).then(function (j) {
-      try { localStorage.setItem('threadlands:savecode', JSON.stringify({ code: j.code, token: j.token })); } catch (e) { /* ignore */ }
-      banner('Your save code: ' + j.code + '. Keep it — enter it under “Open a code” on this device or any other to come back to this design.', null,
-        ['Copy code', function () { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(j.code); }]);
+      var patch = { studios: {} }; patch.studios[S.slug] = d;
+      return window.TLP.saveCode(patch);
+    }).then(function (res) {
+      banner('Your save code: ' + res.code + '. Keep it — enter it under “Open a code” on this device or any other to come back to this design (and anything else you’ve saved).', null,
+        ['Copy code', function () { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(res.code); }]);
     }).catch(function () { hint('Could not save right now. Please try again in a minute.'); })
       .then(function () { btn.disabled = false; btn.textContent = was; });
   });
@@ -2160,17 +2155,18 @@
   });
   $('#st-codedlg').addEventListener('close', function () {
     if (this.returnValue !== 'open') return;
-    var code = $('#st-codein').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    var code = $('#st-codein').value.trim();
     if (!code) return;
-    fetch(RELAY + '?save=' + encodeURIComponent(code)).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'not found'); return j; }); })
-      .then(function (j) { return unpackDesign(j.data).then(function (o) { return { o: o, place: j.place }; }); })
-      .then(function (res) {
-        if (res.place && res.place !== S.slug) { hint('That code was saved for a different place. Open that place, then enter the code again.'); return; }
+    window.TLP.openCode(code).then(function (bundle) {
+      var design = bundle.studios && bundle.studios[S.slug];
+      if (!design) { banner('That code was opened, but it has no saved design for ' + S.P.place.name + ' (it may still hold designs for other places, and your followed places).', null); return; }
+      unpackDesign(design).then(function (o) {
         var had = (S.items.size || S.feats.length) ? serialize() : null;
-        deserialize(res.o); save(); refresh();
+        deserialize(o); save(); refresh();
         banner('Opened your saved design for ' + S.P.place.name + '.', null,
           had ? ['Go back to what I had', function () { deserialize(had); save(); refresh(); $('#st-banner').hidden = true; }] : null);
-      }).catch(function () { hint('That code was not found. Check it and try again.'); });
+      });
+    }).catch(function () { hint('That code was not found. Check it and try again.'); });
   });
 
   // ---- Workshop: teams take turns; every element remembers who placed it

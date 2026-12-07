@@ -189,6 +189,42 @@
   // relay, so it does not touch anyone's stand-with counts, only this browser's own labels.
   function setTies(o) { store(TIES_KEY, JSON.stringify(o && typeof o === 'object' ? o : {})); }
   function post(body) { return fetch(RELAY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
+
+  // ---- One save code for everything: the places you follow, how you stand with each, and any Studio designs
+  // you've made (one per place), all under a single short code kept on the server (Workers KV, free tier), so it
+  // all comes back on any device. No account: the code itself is both how you read it back and how you keep saving
+  // to it (see the relay's own note on that trade-off), so share it like a password, not like a link.
+  var CODE_KEY = 'threadlands:code';
+  function myCode() { return store(CODE_KEY) || ''; }
+  function emptyBundle() { return { follows: [], ties: {}, studios: {} }; }
+  function readBundle(j) { try { var o = JSON.parse(j.data); return { follows: Array.isArray(o.follows) ? o.follows : [], ties: o.ties && typeof o.ties === 'object' ? o.ties : {}, studios: o.studios && typeof o.studios === 'object' ? o.studios : {} }; } catch (e) { return emptyBundle(); } }
+  function fetchBundle(code) {
+    if (!code) return Promise.resolve(emptyBundle());
+    return fetch(RELAY + '?save=' + encodeURIComponent(code)).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { return j && j.data ? readBundle(j) : emptyBundle(); }).catch(function () { return emptyBundle(); });
+  }
+  // Merge a patch into whatever is already saved under this browser's code (making a code the first time), and save
+  // the result. patch.follows / patch.ties, if given, replace those parts whole; patch.studios is merged key by key,
+  // so saving a design for one place never touches a design saved for another place. Resolves to { code, bundle }.
+  function saveCode(patch) {
+    var code = myCode();
+    return fetchBundle(code).then(function (cur) {
+      var merged = { follows: patch.follows !== undefined ? patch.follows : cur.follows, ties: patch.ties !== undefined ? patch.ties : cur.ties, studios: Object.assign({}, cur.studios, patch.studios || {}) };
+      var body = { type: 'save', data: JSON.stringify(merged) }; if (code) body.code = code;
+      return fetch(RELAY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'failed'); return j; }); })
+        .then(function (j) { store(CODE_KEY, j.code); return { code: j.code, bundle: merged }; });
+    });
+  }
+  // Open someone's code (maybe this browser's own, maybe one typed in from elsewhere) and return its bundle. Also
+  // adopts it as this browser's own code, so a Save right after an Open updates the same code rather than forking
+  // a new one -- the normal case of picking up your own save on a new device.
+  function openCode(code) {
+    code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!code) return Promise.reject(new Error('empty'));
+    return fetch(RELAY + '?save=' + encodeURIComponent(code)).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'not found'); return j; }); })
+      .then(function (j) { var bundle = readBundle(j); store(CODE_KEY, code); return bundle; });
+  }
   function standWith(slug, tie) {
     tie = TIES[tie] ? tie : 'care';
     var o = ties(); o[slug] = tie; store(TIES_KEY, JSON.stringify(o)); follow(slug);
@@ -228,5 +264,5 @@
 
   window.TLP = { follows: follows, follow: follow, unfollow: unfollow, isFollowed: isFollowed, setFollows: setFollows, units: units, setUnits: setUnits, temp: temp, rain: rain,
     setBase: setBase, data: data, all: all, weather: weather, air: air, aqiWord: aqiWord, alerts: alerts, sky: sky, icon: icon, day: day,
-    PRESS: PRESS, PRESS_F: PRESS_F, TOPIC: TOPIC, TONE: TONE, esc: esc, norm: norm, ndate: ndate, fmtN: fmtN, where: where, headline: headline, label: label, flag: flag, matches: matches, nearest: nearest, support: support, relayData: relayData, TIES: TIES, TIE_SHORT: TIE_SHORT, ties: ties, tieOf: tieOf, setTies: setTies, standWith: standWith, stepBack: stepBack, standers: standers, backProject: backProject, wireBacking: wireBacking, backed: backed, mapBackgrounds: mapBackgrounds };
+    PRESS: PRESS, PRESS_F: PRESS_F, TOPIC: TOPIC, TONE: TONE, esc: esc, norm: norm, ndate: ndate, fmtN: fmtN, where: where, headline: headline, label: label, flag: flag, matches: matches, nearest: nearest, support: support, relayData: relayData, TIES: TIES, TIE_SHORT: TIE_SHORT, ties: ties, tieOf: tieOf, setTies: setTies, myCode: myCode, saveCode: saveCode, openCode: openCode, standWith: standWith, stepBack: stepBack, standers: standers, backProject: backProject, wireBacking: wireBacking, backed: backed, mapBackgrounds: mapBackgrounds };
 })();

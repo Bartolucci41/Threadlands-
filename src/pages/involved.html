@@ -83,9 +83,8 @@
   document.querySelector('.mp-units').addEventListener('click', function (e) { var b = e.target.closest('[data-u]'); if (!b) return; T.setUnits(b.dataset.u); unitsUI(); cards(); });
   unitsUI();
 
-  // ---- Save a code for Your places: the places you follow and how you stand with each, kept on the server (not just
-  // this browser) under a short code, so it can come back on another device. Same relay and code format Studio uses
-  // for a design; the 'B' marker (for Bundle) tells "Open a code" here this isn't a Studio design.
+  // ---- Save a code: one code for Your places (and, if this browser has used Studio, any designs made there too).
+  // See assets/public.js's saveCode/openCode for how the bundle is merged so this never clobbers a Studio design.
   var RELAY = 'https://threadlands-relay.rob41pitt.workers.dev/';
   function mpBanner(msg, action) {
     var b = $('#mp-banner'); b.innerHTML = ''; b.appendChild(document.createTextNode(msg + ' '));
@@ -96,21 +95,14 @@
   fetch(RELAY + '?features=1').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (f) {
     if (f && f.saves) { $('#mp-savecode').hidden = false; $('#mp-opencode').hidden = false; }
   });
-  function myPlacesCode() { try { return JSON.parse(localStorage.getItem('threadlands:placescode') || 'null'); } catch (e) { return null; } }
   $('#mp-savecode').addEventListener('click', function () {
     var list = T.follows();
     if (!list.length) { mpBanner('Follow a place first, then save a code for it.'); return; }
     var btn = this, was = btn.textContent; btn.disabled = true; btn.textContent = 'Saving…';
-    var mine = myPlacesCode();
-    var body = { type: 'save', place: '', data: 'B' + JSON.stringify({ follows: list, ties: T.ties() }) };
-    if (mine && mine.code && mine.token) { body.code = mine.code; body.token = mine.token; }
-    fetch(RELAY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'failed'); return j; }); })
-      .then(function (j) {
-        try { localStorage.setItem('threadlands:placescode', JSON.stringify({ code: j.code, token: j.token })); } catch (e) { /* ignore */ }
-        mpBanner('Your save code: ' + j.code + '. Enter it under “Open a code” on any device to bring these places back.',
-          ['Copy code', function () { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(j.code); }]);
-      }).catch(function () { mpBanner('Could not save right now. Please try again in a minute.'); })
+    T.saveCode({ follows: list, ties: T.ties() }).then(function (res) {
+      mpBanner('Your save code: ' + res.code + '. Keep it — enter it under “Open a code” on this device or any other to bring everything back, including any Studio designs you’ve made.',
+        ['Copy code', function () { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(res.code); }]);
+    }).catch(function () { mpBanner('Could not save right now. Please try again in a minute.'); })
       .then(function () { btn.disabled = false; btn.textContent = was; });
   });
   $('#mp-opencode').addEventListener('click', function () {
@@ -118,19 +110,15 @@
   });
   $('#mp-codedlg').addEventListener('close', function () {
     if (this.returnValue !== 'open') return;
-    var code = $('#mp-codein').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    var code = $('#mp-codein').value.trim();
     if (!code) return;
-    fetch(RELAY + '?save=' + encodeURIComponent(code)).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'not found'); return j; }); })
-      .then(function (j) {
-        if (!j.data || j.data[0] !== 'B') { mpBanner('That code is not a Your-places code.'); return; }
-        var bundle; try { bundle = JSON.parse(j.data.slice(1)); } catch (e) { mpBanner('That code could not be read.'); return; }
-        var before = T.follows();
-        T.setFollows(Array.isArray(bundle.follows) ? bundle.follows : []);
-        T.setTies(bundle.ties || {});
-        cards();
-        mpBanner('Brought back ' + (bundle.follows || []).length + ' saved place' + ((bundle.follows || []).length === 1 ? '' : 's') + '.',
-          before.length ? ['Go back to what I had', function () { T.setFollows(before); cards(); $('#mp-banner').hidden = true; }] : null);
-      }).catch(function () { mpBanner('That code was not found. Check it and try again.'); });
+    T.openCode(code).then(function (bundle) {
+      var before = T.follows();
+      T.setFollows(bundle.follows); T.setTies(bundle.ties);
+      cards();
+      mpBanner('Brought back ' + bundle.follows.length + ' saved place' + (bundle.follows.length === 1 ? '' : 's') + '.',
+        before.length ? ['Go back to what I had', function () { T.setFollows(before); cards(); $('#mp-banner').hidden = true; }] : null);
+    }).catch(function () { mpBanner('That code was not found. Check it and try again.'); });
   });
 
   // A city dispatch: the place's own map portrait, one story from today, the Threadlands finding it connects to, the weather in a line

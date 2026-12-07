@@ -293,41 +293,35 @@ async function feedback(b, request, env, origin) {
   if (shot) await env.SUPPORT.put('fbshot:' + id, shot);
   return reply({ ok: true }, 201, origin);
 }
-// "Save your work": a short code for a Studio design, so a visitor can pick it up on another device without an
-// account, email or password. The code maps to the same compressed design string the browser already builds for
-// share links (see studio's packDesign). A private token, handed back only once, lets that same code be reused to
-// update the save later; without it (someone else's code, or a code with no token) a save always gets a fresh code,
-// so a guessed code can be read but never overwritten.
+// "Save your work": one short code for everything a visitor has built or followed on Threadlands (the places they
+// follow, how they stand with each, and any Studio designs), so it can all come back on another device without an
+// account, email or password. The code is opaque to this relay -- it just stores whatever JSON text the browser
+// sends under it (see assets/public.js's saveCode/openCode, which read and merge that JSON) -- and the code itself
+// is both how it's read back and how it's kept updated: there is no separate secret, so anyone who has the code can
+// change what's saved under it. That is deliberate (it is what lets someone type just the code on a new device and
+// keep saving), and is a reasonable trade-off at this scale: a 6-character code from a 32-letter alphabet is about a
+// billion combinations, well beyond casual guessing.
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no 0/O/1/I/L: unambiguous read aloud or handwritten
 function makeCode() { let s = ''; for (let i = 0; i < 6; i++) s += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)]; return s; }
-function makeToken() { return [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join(''); }
 async function saveDesign(b, request, env, origin) {
   if (!env.SUPPORT) return reply({ error: 'Save codes are not switched on yet.' }, 503, origin);
   const data = String(b.data || '');
-  if (!data || data.length > 300000) return reply({ error: 'Add something to your design first.' }, 400, origin);
-  const place = String(b.place || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 80);
+  if (!data || data.length > 300000) return reply({ error: 'There is nothing to save yet.' }, 400, origin);
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown', now = Date.now();
   const times = (recent.get('sc' + ip) || []).filter((t) => now - t < 3600e3);
-  if (times.length >= 20) return reply({ error: 'You have saved several times in the last hour. Please try again later.' }, 429, origin);
+  if (times.length >= 30) return reply({ error: 'You have saved several times in the last hour. Please try again later.' }, 429, origin);
   times.push(now); recent.set('sc' + ip, times);
-  const given = String(b.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
-  const givenToken = String(b.token || '').toLowerCase().replace(/[^a-f0-9]/g, '').slice(0, 32);
-  let code = given, reuse = false;
-  if (given && givenToken) {
-    const existing = await env.SUPPORT.get('sv:' + given, { type: 'json' });
-    reuse = !!existing && existing.token === givenToken;
-  }
-  if (!reuse) { code = makeCode(); for (let i = 0; i < 5 && (await env.SUPPORT.get('sv:' + code)); i++) code = makeCode(); }
-  const token = reuse ? givenToken : makeToken();
-  await env.SUPPORT.put('sv:' + code, JSON.stringify({ place, data, token, at: new Date(now).toISOString() }));
-  return reply({ code, token }, 200, origin);
+  let code = String(b.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+  if (!code) { code = makeCode(); for (let i = 0; i < 5 && (await env.SUPPORT.get('sv:' + code)); i++) code = makeCode(); }
+  await env.SUPPORT.put('sv:' + code, JSON.stringify({ data, at: new Date(now).toISOString() }));
+  return reply({ code }, 200, origin);
 }
 async function loadDesign(request, env, origin) {
   if (!env.SUPPORT) return reply({ error: 'Save codes are not switched on yet.' }, 503, origin);
   const code = String(new URL(request.url).searchParams.get('save') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
   const item = code && await env.SUPPORT.get('sv:' + code, { type: 'json' });
   if (!item) return reply({ error: 'That code was not found.' }, 404, origin);
-  return reply({ place: item.place, data: item.data, at: item.at }, 200, origin);
+  return reply({ data: item.data, at: item.at }, 200, origin);
 }
 function inboxOk(request, env) {
   const k = request.headers.get('X-Inbox-Key') || '';
