@@ -912,18 +912,28 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
   .gz-date .hl-orig { display: none; } html:not([lang="en"]) .gz-date .hl-orig { display: inline; }
   .gazette .nw2-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 22px; border-top: 0; max-width: none; }
   .gazette .nw2-list { border-top: 0; max-width: none; gap: 0; display: block; }
-  /* Three editorial lanes below the lead story, each its own small column, instead of one flat filterable grid */
-  .nw2-lanes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 30px; margin-top: 28px; }
-  .nw2-lane { border-top: 2px solid var(--ink); padding-top: 14px; }
-  .nw2-lane-h { font: 750 1.02rem/1.25 var(--font-display); margin: 0 0 6px; display: flex; flex-direction: column; gap: 2px; }
-  .nw2-lane-sub { font: 400 0.78rem var(--font-body); color: var(--ink2); font-weight: 400; }
-  .nw2.nw2-compact { padding: 12px 0; margin: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; gap: 4px; }
+  /* Three editorial lanes below the lead story: full-width bands, stacked, so a short lane just ends and the next
+     band starts clean below it -- no fixed three-column grid where an uneven lane leaves a blank column beside
+     others still running. Each band's own row list reflows into as many text columns as its width allows. */
+  .nw2-lanes { display: block; margin-top: 10px; }
+  .nw2-lane { border-top: 2px solid var(--ink); padding-top: 14px; margin-top: 34px; }
+  .nw2-lane:first-child { margin-top: 0; }
+  .nw2-lane-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 20px; justify-content: space-between; }
+  .nw2-lane-h { font: 750 1.05rem/1.25 var(--font-display); margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+  .nw2-lane-n { font: 500 0.82rem var(--font-body); color: var(--ink2); }
+  .nw2-lane-sub { font: 400 0.78rem var(--font-body); color: var(--ink2); font-weight: 400; flex-basis: 100%; }
+  .nw2-lane-more { font: 600 0.84rem var(--font-body); color: var(--accent); white-space: nowrap; }
+  .nw2-lane.lb-now { border-top-color: #A04A28; } .nw2-lane.lb-decide { border-top-color: #5B4B8A; } .nw2-lane.lb-progress { border-top-color: var(--accent); }
+  /* Open rows, not cards: a rule between stories and one small color accent per lane, instead of a white box each */
+  .nw2-lane .nw2-list { margin-top: 6px; column-width: 300px; column-gap: 36px; }
+  .nw2-lane .nw2 { break-inside: avoid; padding: 14px 0 14px 14px; margin: 0; border: 0; border-bottom: 1px solid var(--line); border-left: 3px solid transparent; border-radius: 0; background: none; gap: 4px; }
+  .nw2-lane.lb-now .nw2 { border-left-color: #A04A28; } .nw2-lane.lb-decide .nw2 { border-left-color: #5B4B8A; } .nw2-lane.lb-progress .nw2 { border-left-color: var(--accent); }
+  .nw2.nw2-compact { gap: 4px; }
   .nw2-compact .nw2-tag { font-size: 0.72rem; }
   .nw2-compact .nw2-hd { font-size: 0.98rem; line-height: 1.32; }
   .nw2-compact .nw2-m { font-size: 0.76rem; }
-  .nw2-lane .nw2-list .nw2:last-child, .nw2-lane .nw2-list .nw2-compact:last-child { border-bottom: 0; }
-  .nw2-lane.lb-now { border-top-color: #A04A28; } .nw2-lane.lb-decide { border-top-color: #5B4B8A; } .nw2-lane.lb-progress { border-top-color: var(--accent); }
-  .gazette .nw2 { padding: 18px; margin: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); gap: 8px; }
+  /* The lead story stays the one distinct panel: a bordered card, its map tied directly beside the text */
+  .gazette .nw2-grid .nw2 { padding: 18px; margin: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); gap: 8px; }
   .gazette .nw2-h { display: grid; gap: 6px; color: var(--ink); text-decoration: none; } .gazette .nw2-h:hover .nw2-hd { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
   .nw2-kick { font: 600 0.78rem var(--font-body); color: var(--accent); }
   .nw2-hd { font: 750 1.22rem/1.18 var(--font-display); letter-spacing: -0.008em; }
@@ -944,8 +954,6 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
   .nw2-filters button:hover { border-color: var(--ink2); color: var(--ink); }
   .nw2-filters button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
   .nw2-empty { padding: 20px 0; color: var(--ink2); }
-  .nw2-more { margin: 20px 0 0; }
-  .nw2-more .linkbtn { font-weight: 600; color: var(--accent); }
   .hs-try .chip { font-size: 1.02rem; padding: 8px 16px; min-height: 42px; gap: 8px; } .hs-try .chip .fi, .hs-try .tl-flag { width: 1.5em; height: 1.1em; } .hs-tl { font-weight: 700; color: #fff; }
   .news.gazette { margin-top: 72px; }
   .mth-head { max-width: 46rem; } .mth-head .page-lede a { color: var(--accent); font-weight: 600; }
@@ -1440,7 +1448,7 @@ def head(base, title, desc):
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             f'<title>{title}</title>\n<meta name="description" content="{desc}">\n'
             f'<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n'
-            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=110">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + (f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' if DATA_URL else '') + ANALYTICS + '</head>\n<body>\n')
+            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=111">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + (f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' if DATA_URL else '') + ANALYTICS + '</head>\n<body>\n')
 
 
 def nav(base, here):

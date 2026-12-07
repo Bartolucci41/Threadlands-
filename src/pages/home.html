@@ -60,7 +60,6 @@
     <ol class="nw2-grid nw2-lead-grid" id="news-lead"></ol>
     <div class="nw2-lanes" id="news-lanes"></div>
     <p class="nw2-empty" id="news-empty" hidden>No headlines right now.</p>
-    <p class="nw2-more" id="news-more" hidden><button type="button" class="linkbtn" id="news-more-btn">Show more in each lane &rarr;</button></p>
   </section>
 
   <section class="sect story" aria-labelledby="story-h">
@@ -209,9 +208,10 @@
     // Across the world: an editorial dashboard — one lead story, a few supporting cards, filterable by status
     var top = d.news.top || [];
     if (top.length) {
-      var expanded = false, COMPACT = 4;
-      // One featured story up top (with its map picture), then the rest in three editorial lanes rather than one
-      // flat, filterable grid -- so the feed reads as edited, not accumulated.
+      var OPEN = {}, COMPACT = 4;
+      // One featured story up top (with its map picture), then the rest in three full-width editorial lanes,
+      // each with its own count and its own "See more" -- so a short lane just ends and the next starts clean,
+      // instead of three fixed columns where an uneven lane leaves a blank gap beside ones still running.
       function render() {
         var lead = top[0], rest = top.slice(1), groups = T.laneGroups(rest);
         $('#news-empty').hidden = top.length > 0;
@@ -219,16 +219,14 @@
         $('#news-lead').innerHTML = lead ? T.headline(lead, names, ccs) : '';
         var l0 = $('#news-lead .nw2');
         if (l0 && lead.place) l0.insertAdjacentHTML('afterbegin', leadPic(lead, names));
-        var canExpand = false;
         $('#news-lanes').innerHTML = groups.map(function (g) {
-          var shown = expanded ? g.items : g.items.slice(0, COMPACT);
-          if (!expanded && g.items.length > COMPACT) canExpand = true;
-          return '<div class="nw2-lane lb-' + g.key + '"><h3 class="nw2-lane-h">' + g.title + '<span class="nw2-lane-sub">' + g.sub + '</span></h3><ol class="nw2-list">' +
+          var open = OPEN[g.key], shown = open ? g.items : g.items.slice(0, COMPACT);
+          var more = !open && g.items.length > COMPACT ? '<button type="button" class="linkbtn nw2-lane-more" data-lane="' + g.key + '">See all ' + g.items.length + ' &rarr;</button>' : '';
+          return '<div class="nw2-lane lb-' + g.key + '"><div class="nw2-lane-top"><h3 class="nw2-lane-h">' + g.title + ' <span class="nw2-lane-n">' + g.items.length + '</span><span class="nw2-lane-sub">' + g.sub + '</span></h3>' + more + '</div><ol class="nw2-list">' +
             shown.map(function (it) { return T.headline(it, names, ccs, null, { compact: true }); }).join('') + '</ol></div>';
         }).join('');
-        $('#news-more').hidden = !canExpand;
       }
-      $('#news-more-btn').addEventListener('click', function () { expanded = true; render(); });
+      $('#news-lanes').addEventListener('click', function (e) { var b = e.target.closest('[data-lane]'); if (!b) return; OPEN[b.dataset.lane] = true; render(); });
       render();
       $('#gz-date').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
       if (d.news.updated) $('#news-sub').textContent = 'Risks, progress and decisions in cities around the world. Updated ' + T.ndate(d.news.updated.replace(/-/g, '')) + '.';
