@@ -162,6 +162,7 @@
   // title (the outlet's own wording, kept as written). The reader sees title_en, with a small, closed-by-default
   // note that names the source language and reveals the original on request -- real local coverage stays in the
   // feed and stays legible, without quietly rewriting what the outlet actually said.
+  function dispTitle(it) { return (it.lang && it.lang !== 'en' && it.title_en) ? it.title_en : it.title; }
   function trNote(it) {
     if (!it.lang || it.lang === 'en' || !it.title_en) return '';
     return '<details class="nw2-tr"><summary>Translated from ' + esc(LANGNAME[it.lang] || it.lang) + '</summary><p class="nw2-tr-orig" lang="' + esc(it.lang) + '" translate="no">' + esc(it.title) + '</p></details>';
@@ -170,7 +171,7 @@
   // cards in a lane read tight and don't repeat the same explanatory module story after story. opts.tag=false drops
   // the tag line entirely (topic included) for the tightest, most compact presentation.
   function headline(it, names, ccs, slug, opts) {
-    opts = opts || {}; var L = label(it), disp = (it.lang && it.lang !== 'en' && it.title_en) ? it.title_en : it.title, h = splitHead(disp), sl = it.place || slug;
+    opts = opts || {}; var L = label(it), h = splitHead(dispTitle(it)), sl = it.place || slug;
     var tag = opts.tag === false ? '' : '<span class="nw2-tag">' + (opts.compact ? '' : '<b>' + L[1] + '</b>') + (TOPIC[it.topic] ? (opts.compact ? '' : ' · ') + TOPIC[it.topic] : '') + '</span>';
     return '<li class="nw2 lb-' + L[0] + (opts.compact ? ' nw2-compact' : '') + '">' + tag +
       // The deck shows whenever the headline naturally splits into one: a lane row should never be just a bare
@@ -307,5 +308,5 @@
   window.TLP = { follows: follows, follow: follow, unfollow: unfollow, isFollowed: isFollowed, setFollows: setFollows, units: units, setUnits: setUnits, temp: temp, rain: rain,
     setBase: setBase, data: data, all: all, weather: weather, air: air, aqiWord: aqiWord, alerts: alerts, sky: sky, icon: icon, day: day,
     activity: activity, addActivity: addActivity, activityStatus: activityStatus,
-    PRESS: PRESS, PRESS_F: PRESS_F, TOPIC: TOPIC, TONE: TONE, KIND_OBS: KIND_OBS, esc: esc, norm: norm, ndate: ndate, fmtN: fmtN, where: where, headline: headline, label: label, laneGroups: laneGroups, laneHead: laneHead, flag: flag, matches: matches, nearest: nearest, support: support, relayData: relayData, TIES: TIES, TIE_SHORT: TIE_SHORT, ties: ties, tieOf: tieOf, setTies: setTies, myCode: myCode, saveCode: saveCode, openCode: openCode, standWith: standWith, stepBack: stepBack, standers: standers, backProject: backProject, wireBacking: wireBacking, backed: backed, mapBackgrounds: mapBackgrounds };
+    PRESS: PRESS, PRESS_F: PRESS_F, TOPIC: TOPIC, TONE: TONE, KIND_OBS: KIND_OBS, esc: esc, norm: norm, ndate: ndate, fmtN: fmtN, where: where, headline: headline, trNote: trNote, dispTitle: dispTitle, label: label, laneGroups: laneGroups, laneHead: laneHead, flag: flag, matches: matches, nearest: nearest, support: support, relayData: relayData, TIES: TIES, TIE_SHORT: TIE_SHORT, ties: ties, tieOf: tieOf, setTies: setTies, myCode: myCode, saveCode: saveCode, openCode: openCode, standWith: standWith, stepBack: stepBack, standers: standers, backProject: backProject, wireBacking: wireBacking, backed: backed, mapBackgrounds: mapBackgrounds };
 })();

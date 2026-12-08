@@ -38,7 +38,7 @@
 <main class="wrap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="../assets/public.js?v=15"></script>
+<script src="../assets/public.js?v=16"></script>
 <script src="../assets/propose.js?v=4"></script>
   <div class="pf-missing" id="pf-missing" hidden></div>
   <article class="pf" id="pf" hidden>
@@ -491,7 +491,7 @@
       '<h2 id="pf-lead-h">' + esc(lead.f || lead.t) + '</h2>' +
       (function () { var w = String(lead.what || ''), m = w.match(/^.*?[.!?](\s|$)/), first = (m ? m[0] : w).trim(), rest = w.slice(first.length).trim();
         return '<p class="pfl-who">' + esc(first) + '</p>' + (rest || lead.who ? '<p class="pfl-what">' + esc([lead.who, rest].filter(Boolean).join(' ')) + '</p>' : ''); })() +
-      (linked && story ? '<p class="pfl-news"><span>In the news:</span> <a href="' + esc(story.url) + '" target="_blank" rel="noopener" translate="no">' + esc(story.title) + '</a></p>' : '') +
+      (linked && story ? '<p class="pfl-news"><span>In the news:</span> <a href="' + esc(story.url) + '" target="_blank" rel="noopener" translate="no">' + esc(T.dispTitle(story)) + '</a>' + T.trNote(story) + '</p>' : '') +
       (other ? '<p class="pfl-gap"><span>Today’s news is about ' + other + '; there’s no local ' + other + ' finding yet.</span> <a href="#news-sec">See the news</a></p>' : '') +
       '<div class="pfl-acts">' + (lead.layer ? '<a class="btn" href="#here" data-goto-ly="' + esc(lead.layer) + '" data-why="' + esc([lead.key].concat(sib.map(function (x) { return x.key; })).join(',')) + '">See it on the map</a>' : '') +
       '<a class="btn ghost" href="#pressing">' + (ps.length > 1 ? 'All ' + ps.length + ' findings' : 'More on this finding') + '</a></div>';
@@ -701,7 +701,7 @@
     var items = (((D.news || {}).places || {})[SLUG] || []).filter(function (x) { return x.named !== false; }).slice(0, 2);
     $('#td-news').innerHTML = '<span class="td-k">What&rsquo;s happening</span>' + (items.length ? items.map(function (it) {
       var ly = it.topic === 'flood' || it.topic === 'water' ? 'flood' : it.topic === 'heat' ? 'heat' : it.topic === 'greening' ? 'green' : '';
-      return '<p class="td-n"><span class="td-t">' + esc(T.TONE[it.tone] || 'News') + (T.TOPIC[it.topic] ? ' \u00b7 ' + T.TOPIC[it.topic] : '') + '</span><a translate="no" href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(it.title) + '</a>' +
+      return '<p class="td-n"><span class="td-t">' + esc(T.TONE[it.tone] || 'News') + (T.TOPIC[it.topic] ? ' \u00b7 ' + T.TOPIC[it.topic] : '') + '</span><a translate="no" href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(T.dispTitle(it)) + '</a>' + T.trNote(it) +
         (ly ? '<button type="button" class="linkbtn" data-goto-ly="' + ly + '">See it on the map &rarr;</button>' : '') + '</p>';
     }).join('') : '<p class="td-none">No headlines about ' + esc(e.name) + ' in the last two weeks.</p>');
   }

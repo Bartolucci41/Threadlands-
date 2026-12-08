@@ -36,7 +36,7 @@
 </header>
 <script>(function(){var n=document.querySelector('.topnav');if(!n)return;function f(){n.classList.toggle('at-end',n.scrollLeft+n.clientWidth>=n.scrollWidth-4);}n.addEventListener('scroll',f,{passive:true});window.addEventListener('resize',f);f();})();</script>
 <main class="wrap">
-<script src="../assets/public.js?v=15"></script>
+<script src="../assets/public.js?v=16"></script>
   <header class="page-head inv-head">
     <p class="page-kicker">Get involved</p>
     <h1>Take action in a place you care about.</h1>
@@ -202,7 +202,7 @@
       '</a>' +
       '<div class="dsp-body">' +
         '<span class="dsp-alert" id="al-' + esc(slug) + '" hidden></span>' +
-        (story ? '<div class="dsp-story"><p class="dsp-k"><span>' + newsDay(story.date) + '</span> · <span translate="no">' + esc(story.source || '') + '</span></p><a class="dsp-head" href="' + esc(story.url) + '" target="_blank" rel="noopener" translate="no">' + esc(story.title) + '</a></div>'
+        (story ? '<div class="dsp-story"><p class="dsp-k"><span>' + newsDay(story.date) + '</span> · <span translate="no">' + esc(story.source || '') + '</span></p><a class="dsp-head" href="' + esc(story.url) + '" target="_blank" rel="noopener" translate="no">' + esc(T.dispTitle(story)) + '</a>' + T.trNote(story) + '</div>'
           : '<div class="dsp-story dsp-quiet"><p class="dsp-k">This week</p><p class="dsp-head">No local climate news picked up this week.</p></div>') +
         (find ? '<a class="dsp-find" href="../place/#' + esc(slug) + '"><p class="dsp-k">' + (linked ? '<span>Same topic in Threadlands’ data</span>' : '<span>Threadlands finding</span>') + ' · <span>' + esc(KEY_NAME[find.key] || find.t) + '</span></p><p class="dsp-what">' + esc(firstSentence(find.what) || find.f) + '</p></a>' : '') +
       '</div>' +
