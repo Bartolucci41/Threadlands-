@@ -4,7 +4,7 @@
 <main class="wrap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="{B}assets/public.js?v=10"></script>
+<script src="{B}assets/public.js?v=11"></script>
 <script src="{B}assets/propose.js?v=4"></script>
   <div class="pf-missing" id="pf-missing" hidden></div>
   <article class="pf" id="pf" hidden>
@@ -642,7 +642,7 @@
     var cur = opts.filter(function (o) { return o[0] === SCOPE; })[0] || opts[0]; $('#gz-city').textContent = e.name;
     var groups = T.laneGroups(cur[2]);
     $('#pf-news').innerHTML = groups.length ? groups.map(function (g) {
-      return '<div class="nw2-lane lb-' + g.key + '"><h3 class="nw2-lane-h">' + g.title + '<span class="nw2-lane-sub">' + g.sub + '</span></h3><ol class="nw2-list">' +
+      return '<div class="nw2-lane lb-' + g.key + '">' + T.laneHead(g) + '<ol class="nw2-list">' +
         g.items.map(function (it, i) { return T.headline(it, null, null, SLUG, { compact: i > 0 }); }).join('') + '</ol></div>';
     }).join('') : '<p class="pf-none">No headlines in the last two weeks.</p>';
     if (nw.updated) $('#pf-news-sub').textContent = 'Risks, progress and decisions from the last two weeks. Updated ' + T.ndate(nw.updated.replace(/-/g, '')) + '.';

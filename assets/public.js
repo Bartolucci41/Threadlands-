@@ -122,6 +122,11 @@
     items.forEach(function (it) { by[label(it)[0]].push(it); });
     return LANES.map(function (l) { return { key: l[0], title: l[1], sub: l[2], items: by[l[0]] }; }).filter(function (g) { return g.items.length; });
   }
+  // A lane's header: a solid, status-colored button (name + count) so color reads as navigation, not decoration,
+  // plus the one-line sense of the lane underneath it. Shared by the global feed and a single place's news.
+  function laneHead(g) {
+    return '<div class="nw2-lane-top"><button type="button" class="nw2-lane-btn">' + g.title + ' <span class="nw2-lane-n">' + g.items.length + '</span></button><p class="nw2-lane-sub">' + g.sub + '</p></div>';
+  }
   // Why it matters here: a measured finding about the same place on the same topic, or a project there on it
   var TKEY = { flood: ['flood'], water: ['flood'], heat: ['heat'], greening: ['grey', 'trees'], drought: ['food'], fire: [] };
   var PKIND = { flood: ['wetland', 'rain', 'drain'], water: ['rain', 'wetland'], heat: ['trees', 'park', 'corridor'], greening: ['trees', 'park', 'corridor'], drought: ['rain', 'farm'] };
@@ -275,5 +280,5 @@
 
   window.TLP = { follows: follows, follow: follow, unfollow: unfollow, isFollowed: isFollowed, setFollows: setFollows, units: units, setUnits: setUnits, temp: temp, rain: rain,
     setBase: setBase, data: data, all: all, weather: weather, air: air, aqiWord: aqiWord, alerts: alerts, sky: sky, icon: icon, day: day,
-    PRESS: PRESS, PRESS_F: PRESS_F, TOPIC: TOPIC, TONE: TONE, esc: esc, norm: norm, ndate: ndate, fmtN: fmtN, where: where, headline: headline, label: label, laneGroups: laneGroups, flag: flag, matches: matches, nearest: nearest, support: support, relayData: relayData, TIES: TIES, TIE_SHORT: TIE_SHORT, ties: ties, tieOf: tieOf, setTies: setTies, myCode: myCode, saveCode: saveCode, openCode: openCode, standWith: standWith, stepBack: stepBack, standers: standers, backProject: backProject, wireBacking: wireBacking, backed: backed, mapBackgrounds: mapBackgrounds };
+    PRESS: PRESS, PRESS_F: PRESS_F, TOPIC: TOPIC, TONE: TONE, esc: esc, norm: norm, ndate: ndate, fmtN: fmtN, where: where, headline: headline, label: label, laneGroups: laneGroups, laneHead: laneHead, flag: flag, matches: matches, nearest: nearest, support: support, relayData: relayData, TIES: TIES, TIE_SHORT: TIE_SHORT, ties: ties, tieOf: tieOf, setTies: setTies, myCode: myCode, saveCode: saveCode, openCode: openCode, standWith: standWith, stepBack: stepBack, standers: standers, backProject: backProject, wireBacking: wireBacking, backed: backed, mapBackgrounds: mapBackgrounds };
 })();
