@@ -2682,5 +2682,22 @@
 "Notas que has añadido al mapa de un lugar, guardado en este dispositivo. No se sincronizará con otro dispositivo o navegador, y se puede perder si los datos de este navegador se limpian.",
 "Todavía no hay actividad.",
 "Cuando agregas algo que has notado en el mapa de un lugar, aparece aquí mientras espera la revisión.",
-"Buscar una ciudad o ciudad"
+"Buscar una ciudad o ciudad",
+"Cada ciudad depende de los ríos, tierras de cultivo, bosques y humedales alrededor de ella por su agua, su comida y su aire fresco - y por {0} casi {1} en {2} de nosotros vivirá en uno. Threadlands te permite explorar cualquier lugar en la Tierra junto con la tierra que la mantiene viva, ver cómo se mantiene hasta el calor, las inundaciones y la sequía, y compartir lo que te das cuenta allí.",
+"El Valle de México en Threadlands - terreno, calor de puntos calientes, probable inundaciones, y el agua que permanece.",
+"Lo que puedes hacer",
+"Explora tu lugar.",
+", o en cualquier lugar que te importe, y vea lo que lo alimenta, lo enfría e inunda.",
+"Compruébalo contra el futuro.",
+"Vea cómo se mantiene hasta el calor, inundaciones y sequía hoy, y en el clima de {0}.",
+"Comparta lo que note.",
+"Una inundación, un nuevo parque, un lecho de río seco — añade lo que ves donde estás.",
+"Prueba un cambio.",
+"prototipo público · evolución activa",
+"Threadlands ya trabaja para los lugares de su biblioteca: un mapa construido a partir de datos abiertos en minutos, el calor en vivo controlado contra satélites, y cinco puntajes de resiliencia para comparar opciones reales. Algunas cifras, como la cubierta verde, la cubierta de árboles, la extensión de las inundaciones, siguen siendo estimaciones de nivel de detección, que aún no se verifican con datos locales. Cada fuente, suposición y límite conocido está escrito en",
+"Para planificadores, investigadores y grupos comunitarios",
+"El mismo mapa y escenarios se construyen para el trabajo profesional también: métodos abiertos, puntajes que se pueden comparar a través de escenarios y lugares, y un estudio para los cambios de prueba antes de que se construyan. Comparte lo que el mapa falta sobre tu lugar, o trae Threadlands a un proyecto en tu ciudad.",
+"He pasado más de {0} años trabajando en la intersección de la planificación de infraestructura, sostenibilidad corporativa y ciencia climática. Construí Threadlands porque cada plan de la ciudad que vi se detuvo en los límites de la ciudad, mientras que los ríos, granjas y lugares salvajes que mantienen viva una ciudad nunca lo hicieron, y porque toda esa imagen no debería ser sólo visible para los planificadores.",
+"Para preguntas, asociaciones o un proyecto en su ciudad, pónganme en LinkedIn.",
+"Si usted trabaja en GIS, software, diseño, ecología, planificación, ingeniería o ciencia climática y quiere ayudar a construirlo, me gustaría escuchar de usted."
 ]
