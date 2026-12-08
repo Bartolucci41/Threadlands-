@@ -91,6 +91,7 @@
   var PRESS = { heat: 'Heat', flood: 'Flooding', grey: 'Trees & green space', trees: 'Trees & green space', food: 'Food' };
   var PRESS_F = { heat: 'Residents in local heat hot spots', flood: 'High modeled exposure', grey: 'Residents in low-green-cover cells', trees: 'Tree cover in residents\u2019 cells', food: 'Limited nearby farmland capacity' };
   var TOPIC = { flood: 'Flooding', heat: 'Heat', drought: 'Drought', fire: 'Fire', water: 'Rain and storms', greening: 'Green space', infrastructure: 'Infrastructure', policy: 'Policy', climate: 'Climate' };
+  var LANGNAME = { es: 'Spanish', pt: 'Portuguese', it: 'Italian', fr: 'French', de: 'German' };
   // What someone can say they noticed on a place's map -- shared with the submission form, so the label shown
   // under "Your activity" always matches the one they picked.
   var KIND_OBS = { heat: 'Too hot here', water: 'Water collects here', shade: 'Needs shade or trees', green: 'Green space matters here', change: 'Something is changing here', idea: 'An idea for this spot', other: 'Something else' };
@@ -157,16 +158,25 @@
     if (!line && !pj) return '';
     return '<span class="nw2-why"><b>Why it matters here</b> ' + esc(line) + (pj ? (line ? ' ' : '') + 'Related project: <a href="' + BASE + 'place/?pj=' + esc(pj.id) + '#' + esc(slug) + '" translate="no">' + esc(pj.name) + '</a>.' : '') + ' <a href="' + BASE + 'place/#' + esc(slug) + '">See it on the map</a></span>';
   }
+  // A non-English headline that the news pipeline could machine-translate carries title_en alongside its own
+  // title (the outlet's own wording, kept as written). The reader sees title_en, with a small, closed-by-default
+  // note that names the source language and reveals the original on request -- real local coverage stays in the
+  // feed and stays legible, without quietly rewriting what the outlet actually said.
+  function trNote(it) {
+    if (!it.lang || it.lang === 'en' || !it.title_en) return '';
+    return '<details class="nw2-tr"><summary>Translated from ' + esc(LANGNAME[it.lang] || it.lang) + '</summary><p class="nw2-tr-orig" lang="' + esc(it.lang) + '" translate="no">' + esc(it.title) + '</p></details>';
+  }
   // opts.compact drops the status word (a lane heading already says it) and the why-it-matters box, so supporting
   // cards in a lane read tight and don't repeat the same explanatory module story after story. opts.tag=false drops
   // the tag line entirely (topic included) for the tightest, most compact presentation.
   function headline(it, names, ccs, slug, opts) {
-    opts = opts || {}; var L = label(it), h = splitHead(it.title), sl = it.place || slug;
+    opts = opts || {}; var L = label(it), disp = (it.lang && it.lang !== 'en' && it.title_en) ? it.title_en : it.title, h = splitHead(disp), sl = it.place || slug;
     var tag = opts.tag === false ? '' : '<span class="nw2-tag">' + (opts.compact ? '' : '<b>' + L[1] + '</b>') + (TOPIC[it.topic] ? (opts.compact ? '' : ' · ') + TOPIC[it.topic] : '') + '</span>';
     return '<li class="nw2 lb-' + L[0] + (opts.compact ? ' nw2-compact' : '') + '">' + tag +
       // The deck shows whenever the headline naturally splits into one: a lane row should never be just a bare
       // title with nothing under it but the source line.
       '<a class="nw2-h" translate="no" href="' + esc(it.url) + '" target="_blank" rel="noopener">' + (h[0] ? '<span class="nw2-kick">' + esc(h[0]) + '</span>' : '') + '<span class="nw2-hd">' + esc(h[1]) + '</span>' + (h[2] ? '<span class="nw2-dk">' + esc(h[2]) + '</span>' : '') + '</a>' +
+      trNote(it) +
       (opts.compact ? '' : why(it, sl)) +
       '<span class="nw2-m">' + (names && it.place ? '<a href="' + BASE + 'place/#' + esc(it.place) + '">' + flag(ccs && ccs[it.place]) + esc(names[it.place] || it.place) + '</a> · ' : '') + esc(pub(it.source)) + (it.date ? ' · ' + ndate(it.date) : '') + '</span></li>';
   }

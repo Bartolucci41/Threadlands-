@@ -1158,6 +1158,8 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
   .pfl-areas { margin: 16px 0 0; font-size: 0.88rem; line-height: 1.7; color: var(--ink); } .pfl-areas span { font-weight: 700; margin-right: 6px; } .pfl-areas i { color: var(--ink2); font-style: normal; }
   .nw2-tag b { font-weight: 700; } .lb-now .nw2-tag b { color: #A04A28 !important; } .lb-decide .nw2-tag b { color: #5B4B8A !important; } .lb-progress .nw2-tag b { color: var(--accent) !important; }
   .nw2-why { display: block; font-size: 0.84rem; line-height: 1.5; color: var(--ink2); margin-top: 2px; padding: 9px 11px; border-radius: 8px; background: var(--surface2); } .nw2-why b { color: var(--ink); font-weight: 700; } .nw2-why a { color: var(--accent); font-weight: 600; white-space: nowrap; }
+  .nw2-tr { display: block; margin-top: 4px; font-size: 0.78rem; } .nw2-tr summary { cursor: pointer; list-style: none; color: var(--ink2); font-weight: 600; } .nw2-tr summary::-webkit-details-marker { display: none; } .nw2-tr summary::before { content: '▸ '; } .nw2-tr[open] summary::before { content: '▾ '; }
+  .nw2-tr-orig { margin: 4px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--surface2); color: var(--ink); font-style: italic; }
   .nw2-pic { display: block; margin: 0 0 6px; text-decoration: none; } .nw2-frame { position: relative; display: block; aspect-ratio: 16 / 8; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #E9E3D3; }
   .nw2-frame img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(1.2) contrast(1.12); }
   .nw2-chip { position: absolute; left: 10px; top: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; background: rgba(255,255,255,0.96); color: #24302D; font: 700 0.78rem var(--font-body); box-shadow: 0 1px 5px rgba(0,0,0,0.22); }
@@ -1485,7 +1487,7 @@ def head(base, title, desc):
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             f'<title>{title}</title>\n<meta name="description" content="{desc}">\n'
             f'<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n'
-            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=118">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + (f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' if DATA_URL else '') + ANALYTICS + '</head>\n<body>\n')
+            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=119">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + (f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' if DATA_URL else '') + ANALYTICS + '</head>\n<body>\n')
 
 
 def nav(base, here):

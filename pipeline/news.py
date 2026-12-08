@@ -3,6 +3,12 @@
 
 Source: Google News search feeds (RSS), in English and in the place's own language where that is Spanish, Portuguese,
 Italian, French or German. Only the headline, outlet, date and link are kept; readers go to the original story.
+
+A non-English headline also gets a machine translation into English (Argos Translate, free and offline, the same
+engine the site's i18n pipeline uses), stored alongside the original as title_en. The outlet's own wording in
+title is never replaced; the reader sees the English version with a "Translated from <language>" note that reveals
+the original on request. If no translation package is available for a language, the item is kept with its
+original-language title only, same as before this was added.
 Writes data/news.json. Run: python3 pipeline/news.py [max_places]
 """
 import email.utils
@@ -196,6 +202,57 @@ def gather(name, cc, slug, cutoff, seen, extra=()):
 
 BUDGET = 40 * 60   # seconds; whatever is not reached today keeps yesterday's headlines and goes first tomorrow
 
+LANGNAME = {"es": "Spanish", "pt": "Portuguese", "it": "Italian", "fr": "French", "de": "German"}
+TRANSLATORS = {}   # lang code -> Argos Translate translation object (or None if unavailable), cached for this run
+
+
+def get_translator(code):
+    """An Argos Translate <code>-to-English translator, installing the model package on first use. Returns None,
+    quietly, if Argos isn't installed or no such package exists; callers then just leave the headline untranslated."""
+    if code in TRANSLATORS:
+        return TRANSLATORS[code]
+    t = None
+    try:
+        import argostranslate.package as pkg
+        import argostranslate.translate as atr
+        installed = atr.get_installed_languages()
+        src = next((l for l in installed if l.code == code), None)
+        en = next((l for l in installed if l.code == "en"), None)
+        if not (src and en):
+            pkg.update_package_index()
+            avail = pkg.get_available_packages()
+            p = next((p for p in avail if p.from_code == code and p.to_code == "en"), None)
+            if p:
+                pkg.install_from_path(p.download())
+                installed = atr.get_installed_languages()
+                src = next((l for l in installed if l.code == code), None)
+                en = next((l for l in installed if l.code == "en"), None)
+            else:
+                print("no Argos model for", code, "-> en", file=sys.stderr)
+        if src and en:
+            t = src.get_translation(en)
+    except Exception as e:
+        print("translation unavailable for", code, ":", e, file=sys.stderr)
+    TRANSLATORS[code] = t
+    return t
+
+
+def translate_title(item):
+    """Fills in item['title_en'] for a non-English headline. item['title'] (the outlet's own wording) is never
+    touched. Safe to call on every item, every run: it skips English items and ones already translated."""
+    lang = item.get("lang")
+    if not lang or lang == "en" or item.get("title_en"):
+        return
+    t = get_translator(lang)
+    if not t:
+        return
+    try:
+        out = t.translate(item["title"])
+        if out and out.strip():
+            item["title_en"] = out.strip()
+    except Exception as e:
+        print("headline translation failed:", e, file=sys.stderr)
+
 
 def main():
     start = time.time()
@@ -247,6 +304,12 @@ def main():
         print(f"region {k + 1}/{len(regions)} {r}: {found} found, {len(items[:8])} kept", flush=True)
     out = {k: v for k, v in out.items() if v}
     reg_out = {k: v for k, v in reg_out.items() if v}
+    for items in out.values():
+        for it in items:
+            translate_title(it)
+    for items in reg_out.values():
+        for it in items:
+            translate_title(it)
     # The biggest stories across all places: the city named in the headline, newest first, hazards first; one per place
     top = [dict(it, place=slug) for slug, items in out.items() for it in items if it["named"]]
     top.sort(key=lambda x: (x["date"], PRIORITY.get(x["topic"], 0)), reverse=True)

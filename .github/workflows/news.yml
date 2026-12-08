@@ -1,5 +1,6 @@
 name: Daily news
-# Gathers the latest flood, heat, drought, fire and city-greening headlines for each library place (Google News) into data/news.json.
+# Gathers the latest flood, heat, drought, fire and city-greening headlines for each library place (Google News) into
+# data/news.json, and machine-translates non-English headlines into English (Argos Translate, free and offline).
 on:
   schedule:
     - cron: "17 11 * * *"
@@ -17,6 +18,11 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Tools
+        run: pip install argostranslate==1.9.6
       - run: python3 pipeline/news.py "${{ github.event.inputs.max_places || '0' }}"
       - name: Commit
         run: |
