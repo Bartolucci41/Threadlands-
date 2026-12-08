@@ -285,15 +285,26 @@
   cv.addEventListener('pointerup', function (ev) {
     if (lift(ev)) return;
     var dr = drag; drag = null;
-    if (dr && !dr.moved) { var d = hit(ev); if (d) { if (d.group) zoomGroup(d); else showTip(d, true); } else tip.hidden = true; }
+    if (dr && !dr.moved) { var d = hit(ev); if (d) { if (d.group) { if (V.z >= 59.9) groupList(d); else zoomGroup(d); } else showTip(d, true); } else tip.hidden = true; }
   });
   cv.addEventListener('pointercancel', function (ev) { lift(ev); drag = null; });
   window.TL_DOTS = function () { return dots; };
   function zoomGroup(d) {
     var L = d.group, a = Math.min.apply(null, L.map(function (e) { return e.lng; })), b = Math.max.apply(null, L.map(function (e) { return e.lng; }));
     var c = Math.min.apply(null, L.map(function (e) { return e.lat; })), dd = Math.max.apply(null, L.map(function (e) { return e.lat; }));
+    var z0 = V.z;
     V.z = Math.max(V.z * 2, Math.min(360 / Math.max(1.5, (b - a) * 2.2), H * 360 / (W * SY * Math.max(1.5, (dd - c) * 2.4)), 60));
     V.lng = (a + b) / 2; V.lat = (c + dd) / 2; clampV(); tip.hidden = true; drawMap();
+    // Places so close together that even the map's closest zoom can't split them apart: list them instead of zooming on the spot
+    if (V.z <= z0 + 0.01 && z0 >= 59.9) groupList(d);
+  }
+  // A cluster that's maxed out on zoom: show its places as a small clickable list instead of doing nothing
+  function groupList(d) {
+    tip.hidden = false; tip.style.pointerEvents = 'auto'; tip.innerHTML = '';
+    d.group.forEach(function (e) {
+      var a = document.createElement('a'); a.href = '../place/#' + e.slug; a.textContent = e.name + ', ' + e.country + ' →'; tip.appendChild(a);
+    });
+    tip.style.left = d.x + 'px'; tip.style.top = d.y + 'px';
   }
   function showTip(d, tap) {
     if (tap && !d.group) { tip.hidden = true; preview(d.e); return; }
