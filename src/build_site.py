@@ -330,8 +330,7 @@ css += """
   .st-carb { font-size: 0.75rem !important; color: var(--accent) !important; }
   .st-bom { margin: 10px 0 4px; border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; background: var(--surface); }
 .topright { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
-.topnav { font-size: 1.1rem; }
-.topnav > a:not(.nav-lab):not(.nav-events) { font-weight: 600; padding: 6px 2px; }
+.topnav > a:not(.nav-lab):not(.nav-events) { font-size: 1.15rem; padding: 6px 2px; }
 .lang-sel { font: 500 0.8125rem var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 10px; min-height: 34px; cursor: pointer; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 html[data-lang="zh"] { --font-body: 'Noto Sans SC', system-ui, sans-serif; --font-display: 'Noto Sans SC', system-ui, sans-serif; }
@@ -786,7 +785,7 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
     .site-head .lang-l { position: absolute; top: 14px; right: 0; }
     .lang-sel { font-size: 0.78rem; padding-left: 8px; }
     .topright { width: 100%; }
-    .topnav { gap: 6px 14px; font-size: 1rem; }
+    .topnav { gap: 6px 14px; } .topnav > a:not(.nav-lab):not(.nav-events) { font-size: 1.05rem; }
     .topnav a.nav-lab { padding: 3px 10px; }
     .lab-tabs { gap: 4px 16px; } .lab-tabs-k { display: none; }
   }
@@ -1024,8 +1023,8 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
   .home-search.mp-search { max-width: 46rem; gap: 10px; } .home-search input { min-height: 62px; font-size: 1.15rem; padding: 0 24px; } .home-search .btn { min-height: 62px; padding: 0 28px; font-size: 1.05rem; }
   @media (max-width: 560px) { .home-search.mp-search { flex-wrap: wrap; } .home-search input { flex: 1 1 100%; min-height: 56px; font-size: 1.05rem; } .home-search .btn { min-height: 50px; } }
   .topnav a { white-space: nowrap; }
-  @media (max-width: 430px) { .topnav { gap: 6px 11px; font-size: 0.95rem; } .topnav .nav-home { display: none; } .topnav a.nav-lab { padding: 3px 9px; } .topnav a.nav-events { padding: 2px 8px; } }
-  @media (max-width: 380px) { .topnav { gap: 6px 8px; font-size: 0.88rem; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); padding-right: 18px; } .topnav.at-end { -webkit-mask-image: none; mask-image: none; } .topnav a.nav-lab { padding: 3px 7px; gap: 4px; } .topnav a.nav-lab::before { display: none; } .topnav a.nav-events { padding: 2px 6px; gap: 3px; } .topnav a.nav-events::before { display: none; } }
+  @media (max-width: 430px) { .topnav { gap: 6px 11px; } .topnav > a:not(.nav-lab):not(.nav-events) { font-size: 1rem; } .topnav .nav-home { display: none; } .topnav a.nav-lab { padding: 3px 9px; } .topnav a.nav-events { padding: 2px 8px; } }
+  @media (max-width: 380px) { .topnav { gap: 6px 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); padding-right: 18px; } .topnav > a:not(.nav-lab):not(.nav-events) { font-size: 0.92rem; } .topnav.at-end { -webkit-mask-image: none; mask-image: none; } .topnav a.nav-lab { padding: 3px 7px; gap: 4px; } .topnav a.nav-lab::before { display: none; } .topnav a.nav-events { padding: 2px 6px; gap: 3px; } .topnav a.nav-events::before { display: none; } }
   .mp-kick strong { display: inline-block; margin-left: 2px; font: 800 1.3rem var(--font-display); letter-spacing: 0.02em; text-transform: none; color: #fff; }
   .pjc-area { font-size: 0.82rem; font-weight: 600; color: var(--ink); } .pjc-area::before { content: '●'; color: var(--accent); margin-right: 6px; font-size: 0.6rem; vertical-align: 2px; }
   .pjc-next { display: block; margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #E4F1EC; font-size: 0.85rem; line-height: 1.45; color: var(--ink); } .pf-proj .pjc .pjc-next b, .pjc .pjc-next b { display: inline; font: 700 0.85rem var(--font-body); color: var(--accent); margin-right: 2px; }
@@ -1491,7 +1490,7 @@ def head(base, title, desc):
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             f'<title>{title}</title>\n<meta name="description" content="{desc}">\n'
             f'<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n'
-            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=126">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + (f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' if DATA_URL else '') + ANALYTICS + '</head>\n<body>\n')
+            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=127">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + (f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' if DATA_URL else '') + ANALYTICS + '</head>\n<body>\n')
 
 
 def nav(base, here):
