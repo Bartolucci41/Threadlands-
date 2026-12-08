@@ -1457,21 +1457,35 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
     .nw2-lane .nw2 .nw2-m { grid-column: 2; grid-row: 1 / -1; align-self: center; text-align: right; white-space: nowrap; padding-left: 12px; }
   }
   /* The lead story stays the one distinct panel -- tinted by its own status color instead of a plain white card,
-     so it reads as part of the page rather than a dropped-in UI component. No picture: a generic topic chip read
-     as decoration standing in for the story, not the story itself, so the panel's own color and larger type carry
-     it alone now, with nothing else competing for the space. */
-  .gazette .nw2-grid .nw2 { padding: 22px; margin: 0; border: 0; border-radius: 14px; gap: 10px; max-width: 42rem; }
+     so it reads as part of the page rather than a dropped-in UI component. The panel itself always runs full
+     width (no max-width here) so it never leaves a blank gap beside the full-width rows below it; only the text
+     within it is capped to a readable line length. */
+  .gazette .nw2-grid .nw2 { padding: 22px; margin: 0; border: 0; border-radius: 14px; gap: 10px; }
   .gazette .nw2-grid .nw2.lb-now { background: #F2E2D9; } .gazette .nw2-grid .nw2.lb-decide { background: #E6E1F0; } .gazette .nw2-grid .nw2.lb-progress { background: #DCEAE5; }
-  .gazette .nw2-h { display: grid; gap: 8px; color: var(--ink); text-decoration: none; } .gazette .nw2-h:hover .nw2-hd { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+  .gazette .nw2-h { display: grid; gap: 8px; color: var(--ink); text-decoration: none; max-width: 42rem; } .gazette .nw2-h:hover .nw2-hd { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
   .nw2-kick { font: 600 0.78rem var(--font-body); color: var(--accent); }
   .nw2-hd { font: 750 1.22rem/1.18 var(--font-display); letter-spacing: -0.008em; }
   .nw2-dk { font: 400 0.9rem/1.42 var(--font-body); color: var(--ink2); }
   /* Inside the tinted lead panel, "why it matters" reads as the panel's own text, not a card dropped on top of it:
      no fill or radius of its own, just a hairline rule to separate it from the headline above. */
-  .gazette .nw2-grid .nw2 .nw2-why { background: none; padding: 10px 0 0; margin-top: 10px; border-radius: 0; border-top: 1px solid rgba(0,0,0,.1); }
+  .gazette .nw2-grid .nw2 .nw2-why { background: none; padding: 10px 0 0; margin-top: 10px; border-radius: 0; border-top: 1px solid rgba(0,0,0,.1); max-width: 42rem; }
   .gazette .nw2-grid .nw2:first-child .nw2-hd { font-size: 1.7rem; line-height: 1.16; }
   .gazette .nw2-grid .nw2:first-child .nw2-dk { font-size: 1rem; }
   @media (max-width: 560px) { .gazette .nw2-grid .nw2:first-child .nw2-hd { font-size: 1.4rem; } }
+  /* When the lead has its picture (most places do; a few quietly fall back to the plain panel above), it fills
+     the space beside the text instead of leaving it blank -- the same locator map used for the "Four cities"
+     cards and a place's own page, so it's a real image, not decoration standing in for this story's own data.
+     The script groups the existing text nodes into one .nw2-body so a simple two-item flex row (text, picture)
+     can stretch the picture to match the text's own height -- a flex row does this in one step; a grid item
+     spanning several auto-sized rows won't reliably stretch to their combined height. */
+  .gazette .nw2-grid .nw2 .nw2-pic { display: block; margin: 0; text-decoration: none; }
+  .gazette .nw2-grid .nw2 .nw2-pic .nw2-frame { aspect-ratio: 16 / 9; border: 0; }
+  @media (min-width: 760px) {
+    .gazette .nw2-grid .nw2:has(.nw2-pic) { display: flex; align-items: stretch; gap: 28px; }
+    .gazette .nw2-grid .nw2:has(.nw2-pic) .nw2-body { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+    .gazette .nw2-grid .nw2:has(.nw2-pic) .nw2-pic { flex: 0 0 42%; }
+    .gazette .nw2-grid .nw2:has(.nw2-pic) .nw2-pic .nw2-frame { height: 100%; aspect-ratio: auto; }
+  }
   .nw2-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 20px; }
   .nw2-filters button { font: 600 0.82rem var(--font-body); padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink2); cursor: pointer; }
   .nw2-filters button:hover { border-color: var(--ink2); color: var(--ink); }
