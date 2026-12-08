@@ -1184,7 +1184,7 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
   .story-pj { list-style: none; margin: 18px 0 22px; padding: 0; display: grid; gap: 10px; } .story-pj li { display: grid; gap: 2px; padding-left: 12px; border-left: 3px solid var(--accent); } .story-pj a { font-weight: 700; color: var(--ink); } .story-pj span { font-size: 0.88rem; color: var(--ink2); }
   @media (max-width: 820px) { .story { grid-template-columns: 1fr; gap: 18px; } }
   .hs-try { margin: 14px 0 0; color: #a9c6bd; font-size: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-  .hs-tl { color: #fff; font-weight: 600; }
+  .hs-tl { color: #fff; font-weight: 600; margin-right: 4px; }
   .hs-chip { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.35); color: #fff !important; text-decoration: none; margin-right: 6px; }
   .hs-chip:hover { background: rgba(255,255,255,0.12); }
   @media (max-width: 560px) { .band-deep .doors a.door-places { display: none; } .door { min-height: 0; } }
@@ -1487,7 +1487,7 @@ def head(base, title, desc):
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             f'<title>{title}</title>\n<meta name="description" content="{desc}">\n'
             f'<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n'
-            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=120">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + (f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' if DATA_URL else '') + ANALYTICS + '</head>\n<body>\n')
+            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=121">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + (f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' if DATA_URL else '') + ANALYTICS + '</head>\n<body>\n')
 
 
 def nav(base, here):
