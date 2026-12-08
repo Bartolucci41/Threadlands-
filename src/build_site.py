@@ -1247,6 +1247,8 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
   .pft { background: var(--surface); border-radius: 16px; padding: 18px 20px; }
   .pft-n { display: block; font: 800 2.1rem/1.05 var(--font-display); letter-spacing: -0.02em; margin: 6px 0 8px; color: var(--deep, #123B38); }
   .pft p { margin: 0; color: var(--ink2); line-height: 1.5; }
+  .pft-scope { margin-top: 10px !important; padding-top: 10px; border-top: 1px solid var(--line); font-size: 0.86rem !important; }
+  .pft-scope b { color: var(--ink); }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pft-n { color: var(--accent); } }
   .pf-ready { display: grid; grid-template-columns: minmax(180px, 240px) minmax(0, 1fr); gap: 20px 40px; align-items: start; background: var(--surface); border-radius: 18px; padding: 22px; }
   @media (max-width: 640px) { .pf-ready { grid-template-columns: 1fr; } }
@@ -1487,7 +1489,7 @@ def head(base, title, desc):
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             f'<title>{title}</title>\n<meta name="description" content="{desc}">\n'
             f'<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n'
-            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=121">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + (f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' if DATA_URL else '') + ANALYTICS + '</head>\n<body>\n')
+            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=122">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + (f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' if DATA_URL else '') + ANALYTICS + '</head>\n<body>\n')
 
 
 def nav(base, here):

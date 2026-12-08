@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Nunito:wght@700&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="../assets/site.css?v=121">
+<link rel="stylesheet" href="../assets/site.css?v=122">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
 <script src="../assets/i18n.js?v=5" defer></script>
 <script src="../assets/feedback.js?v=1" defer></script>
@@ -109,7 +109,7 @@
       <button type="button" role="tab" id="t-findings" data-tab="findings" aria-controls="tp-findings" aria-selected="true">Findings</button>
       <button type="button" role="tab" id="t-involved" data-tab="involved" aria-controls="tp-involved" aria-selected="false" tabindex="-1">Get involved</button>
       <button type="button" role="tab" id="t-today" data-tab="today" aria-controls="tp-today" aria-selected="false" tabindex="-1">Today &amp; news</button>
-      <button type="button" role="tab" id="t-depends" data-tab="depends" aria-controls="tp-depends" aria-selected="false" tabindex="-1">Depends on</button>
+      <button type="button" role="tab" id="t-depends" data-tab="depends" aria-controls="tp-depends" aria-selected="false" tabindex="-1">Landscape</button>
       <button type="button" role="tab" id="t-shared" data-tab="shared" aria-controls="tp-shared" aria-selected="false" tabindex="-1">Shared land</button>
       <button type="button" role="tab" id="t-ready" data-tab="ready" aria-controls="tp-ready" aria-selected="false" tabindex="-1">Readiness</button>
       <button type="button" role="tab" id="t-visit" data-tab="visit" aria-controls="tp-visit" aria-selected="false" tabindex="-1" hidden>Visit</button>
@@ -161,7 +161,7 @@
     <div class="pf-tp" id="tp-depends" role="tabpanel" aria-labelledby="t-depends" hidden>
     <section class="pf-local" id="pf-local" hidden aria-labelledby="pf-local-h"></section>
     <section class="sect pf-sec" id="tied" aria-labelledby="tied-h">
-      <div class="sect-top"><div><h2 id="tied-h">What it depends on</h2><p id="tied-sub">Every city lives off land and water it doesn&rsquo;t see. These are the threads that tie this one to the region around it.</p></div></div>
+      <div class="sect-top"><div><h2 id="tied-h">Its wider landscape</h2><p id="tied-sub">Each of these is a different kind of tie to the region around this city &mdash; some measured, some modeled. The label on each says which, and what it doesn&rsquo;t show.</p></div></div>
       <div class="pf-tied" id="pf-tied"></div>
     </section>
     </div>
@@ -307,10 +307,13 @@
   function renderTied(e, sm) {
     var t = sm.threads || {}, out = [], n = esc(e.name);
     if (t.basin_km2) out.push(['Water', 'water', t.basin_km2 >= 10000 ? T.fmtN(t.basin_km2) + ' km²' : t.basin_km2.toLocaleString('en-US') + ' km²',
-      'of river basin drains through ' + n + '.' + (t.basin_built != null ? ' ' + t.basin_built + '% of it is built over' + (t.basin_built >= 25 ? ', so rain runs off fast instead of soaking in.' : '.') : '') + (t.basin_forest ? ' ' + t.basin_forest + '% is still forest or wetland, which holds water back.' : '')]);
-    if (t.food50 != null) out.push(['Food', 'food', (t.food50 < 1 ? 'Under 1' : t.food50) + '%', 'of the people within 50 km could be fed from the farmland within 50 km.' + (t.food250 != null ? ' Widen the circle to 250 km and it is ' + (t.food250 < 1 ? 'under 1' : t.food250) + '%.' : '') + (t.food50 < 20 ? ' Most of the food the region needs would have to come from farther away.' : '')]);
-    if (t.wild_km != null) out.push(['Nature', 'nature', t.wild_km < 1 ? 'Under 1 km' : t.wild_km + ' km', 'from the center to the nearest forest or wetland.' + (t.natural != null ? ' ' + t.natural + '% of the surrounding region is still forest, wetland or open land.' : '')]);
-    $('#pf-tied').innerHTML = out.length ? out.map(function (o) { return '<article class="pft"><span class="eyebrow">' + o[0] + '</span><b class="pft-n">' + o[2] + '</b><p>' + o[3] + '</p>' + nextSteps(GOAL_OF[o[1]]) + '</article>'; }).join('') : '<p class="pf-none">The regional data for this place is still being built.</p>';
+      'of river basin drains through ' + n + '.' + (t.basin_built != null ? ' ' + t.basin_built + '% of it is built over' + (t.basin_built >= 25 ? ', so rain runs off fast instead of soaking in.' : '.') : '') + (t.basin_forest ? ' ' + t.basin_forest + '% is still forest or wetland, which holds water back.' : ''),
+      'Upstream drainage basin', 'Shows where water flows toward ' + n + ' &mdash; not necessarily where its drinking water actually comes from. Many cities import water from outside their own basin.']);
+    if (t.food50 != null) out.push(['Food', 'food', (t.food50 < 1 ? 'Under 1' : t.food50) + '%', 'of the people within 50 km could be fed from the farmland within 50 km.' + (t.food250 != null ? ' Widen the circle to 250 km and it is ' + (t.food250 < 1 ? 'under 1' : t.food250) + '%.' : '') + (t.food50 < 20 ? ' Most of the food the region needs would have to come from farther away.' : ''),
+      'Modeled nearby food-growing capacity', 'An estimate of what nearby land could grow, from land cover and population alone &mdash; not a record of where this city&rsquo;s food is actually sourced.']);
+    if (t.wild_km != null) out.push(['Nature', 'nature', t.wild_km < 1 ? 'Under 1 km' : t.wild_km + ' km', 'from the center to the nearest forest or wetland.' + (t.natural != null ? ' ' + t.natural + '% of the surrounding region is still forest, wetland or open land.' : ''),
+      'Nearby land cover', 'Satellite land cover near this city, not a mapped or protected ecosystem or habitat corridor.']);
+    $('#pf-tied').innerHTML = out.length ? out.map(function (o) { return '<article class="pft"><span class="eyebrow">' + o[0] + '</span><b class="pft-n">' + o[2] + '</b><p>' + o[3] + '</p><p class="pft-scope"><b>' + o[4] + '.</b> ' + o[5] + '</p>' + nextSteps(GOAL_OF[o[1]]) + '</article>'; }).join('') : '<p class="pf-none">The regional data for this place is still being built.</p>';
   }
   // Which area and how many people every number refers to, on a small map, and the evidence behind the scores
   function studyArea(e, st) {
