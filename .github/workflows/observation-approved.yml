@@ -19,7 +19,7 @@ jobs:
           python3 - <<'PY'
           import json, os, datetime
           o = json.loads(os.environ['O'])
-          keep = {k: o.get(k) for k in ['id', 'place', 'kind', 'text', 'source_url', 'lat', 'lng', 'precision_m', 'review']}
+          keep = {k: o.get(k) for k in ['id', 'place', 'kind', 'text', 'source_url', 'lat', 'lng', 'precision_m', 'review', 'source_id']}
           keep['added'] = datetime.date.today().isoformat()
           path = 'data/observations.json'
           d = json.load(open(path)) if os.path.exists(path) else {'observations': []}

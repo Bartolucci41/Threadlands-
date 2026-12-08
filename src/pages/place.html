@@ -4,7 +4,7 @@
 <main class="wrap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="{B}assets/public.js?v=11"></script>
+<script src="{B}assets/public.js?v=12"></script>
 <script src="{B}assets/propose.js?v=4"></script>
   <div class="pf-missing" id="pf-missing" hidden></div>
   <article class="pf" id="pf" hidden>
@@ -661,7 +661,7 @@
 
   // ---- What's here? The place's own data on a real map: tap a spot to see the area around it, nearby projects and what to do
   var HM = null, HLAYER = null, HCELLS = null, HPIN = null, HDATA = null, HGEN = null, LY = 'heat', OBSV = [];
-  var KIND_OBS = { heat: 'Too hot here', water: 'Water collects here', shade: 'Needs shade or trees', green: 'Green space matters here', change: 'Something is changing here', idea: 'An idea for this spot', other: 'Something else' };
+  var KIND_OBS = T.KIND_OBS;
   function pctOf(arr, v) { var n = 0, k = 0; for (var i = 0; i < arr.length; i++) { if (arr[i] == null) continue; n++; if (arr[i] <= v) k++; } return n ? k / n : null; }
   function cellVals(c) {
     var N = c.lat.length, heat = [], flood = [], green = [];
@@ -895,11 +895,16 @@
   });
   document.addEventListener('submit', function (ev) {
     if (ev.target.id !== 'here-form') return; ev.preventDefault();
-    var msg = $('#here-msg'), kind = (document.querySelector('#here-form input[name="ok"]:checked') || {}).value || 'other';
+    var msg = $('#here-msg'), kind = (document.querySelector('#here-form input[name="ok"]:checked') || {}).value || 'other', text = $('#here-txt').value;
     msg.textContent = 'Sending\u2026';
-    fetch('https://threadlands-relay.rob41pitt.workers.dev/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'observation', place: SLUG, kind: kind, text: $('#here-txt').value, source_url: $('#here-src').value, lat: HERE_LL[0], lng: HERE_LL[1] }) })
-      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'failed'); }); })
-      .then(function () { $('#here-form').innerHTML = '<p class="here-ok"><b>Thank you.</b> Your note is private while it waits for review. Once it is checked it appears on this map, with what the review confirmed and the spot shown to about 100 m.</p>'; })
+    fetch('https://threadlands-relay.rob41pitt.workers.dev/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'observation', place: SLUG, kind: kind, text: text, source_url: $('#here-src').value, lat: HERE_LL[0], lng: HERE_LL[1] }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'failed'); return j; }); })
+      .then(function (j) {
+        // Saved locally so it can show up under "Your activity" on Get Involved -- the id is the relay's own
+        // queue id, the one thing that can later match this to a published record without guessing.
+        if (j && j.id && window.T) T.addActivity({ id: j.id, place: SLUG, kind: kind, text: text, sent: new Date().toISOString().slice(0, 10) });
+        $('#here-form').innerHTML = '<p class="here-ok"><b>Saved on this device.</b> You can check it under Your activity on Get Involved.</p><p><a class="btn ghost" href="{B}involved/#activity">View your activity &rarr;</a></p><p class="here-ok-fine">It won\u2019t sync to another device or browser, and it can be lost if this browser\u2019s data is cleared.</p>';
+      })
       .catch(function (e) { msg.textContent = (e && e.message && !/fetch/i.test(e.message) ? e.message : 'It could not be sent right now. Please try again later.'); });
   });
   // Keep each effort label inside the map: if it would run off one side, mirror it to the other

@@ -1324,6 +1324,16 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
   .mp-empty-h { margin: 0 0 4px !important; font: 700 1.15rem var(--font-display); color: var(--ink); }
   .inv-else { padding-top: 8px; }
   .inv-first { padding-top: 24px; }
+  .inv-activity { padding-top: 24px; scroll-margin-top: 16px; }
+  .act-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .act-item { display: grid; gap: 4px; padding: 16px 18px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); position: relative; }
+  .act-kind { font: 600 0.78rem var(--font-body); color: var(--ink2); }
+  .act-text { margin: 0; font-weight: 600; max-width: 56ch; }
+  .act-m { margin: 0; font-size: 0.85rem; color: var(--ink2); } .act-m a { color: var(--accent); font-weight: 600; }
+  .act-status { justify-self: start; font: 600 0.78rem var(--font-body); padding: 3px 10px; border-radius: 999px; background: var(--surface2); color: var(--ink2); }
+  .act-item.act-published .act-status { background: #DCEAE5; color: #0B6B5B; }
+  .act-empty { padding: 22px; border-radius: 18px; border: 1.5px dashed var(--line); color: var(--ink2); }
+  .act-empty p { margin: 0 0 6px; } .act-empty p:last-child { margin-bottom: 0; }
   .inv-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
   .inv-way { display: grid; gap: 6px; align-content: start; padding: 20px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
   a.inv-way:hover { border-color: var(--deep, #123B38); }
@@ -1869,7 +1879,8 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
   .here-kinds { display: grid; gap: 4px; font-size: 0.9rem; } .here-kinds label { display: flex; gap: 8px; align-items: center; }
   .here-l { display: grid; gap: 4px; font-size: 0.85rem; color: var(--ink2); } .here-l textarea, .here-l input { font: inherit; font-size: 0.95rem; color: var(--ink); padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }
   .here-fn { margin: 0; font-size: 0.8rem; color: var(--ink2); line-height: 1.45; }
-  .here-msg { margin: 0; font-size: 0.85rem; color: var(--warm, #C0603A); } .here-ok { margin: 0; line-height: 1.5; }
+  .here-msg { margin: 0; font-size: 0.85rem; color: var(--warm, #C0603A); } .here-ok { margin: 0 0 8px; line-height: 1.5; }
+  .here-ok-fine { margin: 6px 0 0; font-size: 0.78rem; color: var(--ink2); line-height: 1.4; }
   .here-key { margin-top: 8px; } .hk-bar { height: 10px; border-radius: 5px; }
   .hk-heat { background: linear-gradient(90deg, hsl(48,70%,82%), hsl(4,90%,48%)); } .hk-flood { background: linear-gradient(90deg, hsl(205,40%,86%), hsl(215,85%,42%)); } .hk-green { background: linear-gradient(90deg, hsl(90,25%,86%), hsl(130,65%,40%)); }
   .hk-l { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--ink2); margin-top: 4px; } .hk-n { margin: 6px 0 0; font-size: 0.78rem; color: var(--ink2); line-height: 1.4; }

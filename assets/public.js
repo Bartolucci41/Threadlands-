@@ -1,13 +1,24 @@
 /* Threadlands for everyone: followed places, live weather and alerts, and the shared data files.
    Used by the home page (My places) and the city profile page. Plain JavaScript, no build step. */
 (function () {
-  var KEY = 'threadlands:follows', UNITS = 'threadlands:units';
+  var KEY = 'threadlands:follows', UNITS = 'threadlands:units', ACT = 'threadlands:activity';
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } return null; }
   function follows() { try { var a = JSON.parse(store(KEY) || '[]'); return Array.isArray(a) ? a.filter(function (s) { return typeof s === 'string'; }) : []; } catch (e) { return []; } }
   function setFollows(a) { store(KEY, JSON.stringify(a)); }
   function follow(slug) { var a = follows(); if (a.indexOf(slug) < 0) { a.push(slug); setFollows(a); } }
   function unfollow(slug) { setFollows(follows().filter(function (s) { return s !== slug; })); }
   function isFollowed(slug) { return follows().indexOf(slug) >= 0; }
+  // What this device has submitted (so far, just map notes): saved only here, no account. "id" is the relay's own
+  // queue id for the note, returned when it was sent -- the one thing that can later match it to a published record
+  // without guessing from text and a timestamp.
+  function activity() { try { var a = JSON.parse(store(ACT) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function addActivity(item) { var a = activity(); a.push(item); store(ACT, JSON.stringify(a.slice(-50))); }
+  // Published only when a submission's own id shows up as a public record's source_id -- an exact match, never a
+  // guess from similar text and a nearby time, so the status shown is never confidently wrong.
+  function activityStatus(item, published) {
+    var hit = (published || []).filter(function (p) { return p.source_id && item.id && p.source_id === item.id; })[0];
+    return hit ? { state: 'published', pub: hit } : { state: 'pending' };
+  }
   function units() { var u = store(UNITS); if (u === 'c' || u === 'f') return u; return /^en-US/.test(navigator.language || '') ? 'f' : 'c'; }
   function setUnits(u) { store(UNITS, u); }
   function temp(c) { if (c == null || !isFinite(c)) return '–'; return Math.round(units() === 'f' ? c * 9 / 5 + 32 : c) + '°'; }
@@ -80,6 +91,9 @@
   var PRESS = { heat: 'Heat', flood: 'Flooding', grey: 'Trees & green space', trees: 'Trees & green space', food: 'Food' };
   var PRESS_F = { heat: 'Residents in local heat hot spots', flood: 'High modeled exposure', grey: 'Residents in low-green-cover cells', trees: 'Tree cover in residents\u2019 cells', food: 'Limited nearby farmland capacity' };
   var TOPIC = { flood: 'Flooding', heat: 'Heat', drought: 'Drought', fire: 'Fire', water: 'Rain and storms', greening: 'Green space', infrastructure: 'Infrastructure', policy: 'Policy', climate: 'Climate' };
+  // What someone can say they noticed on a place's map -- shared with the submission form, so the label shown
+  // under "Your activity" always matches the one they picked.
+  var KIND_OBS = { heat: 'Too hot here', water: 'Water collects here', shade: 'Needs shade or trees', green: 'Green space matters here', change: 'Something is changing here', idea: 'An idea for this spot', other: 'Something else' };
   var TONE = { concern: 'Risk', gain: 'Progress', update: 'Update' };
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function norm(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
@@ -280,5 +294,6 @@
 
   window.TLP = { follows: follows, follow: follow, unfollow: unfollow, isFollowed: isFollowed, setFollows: setFollows, units: units, setUnits: setUnits, temp: temp, rain: rain,
     setBase: setBase, data: data, all: all, weather: weather, air: air, aqiWord: aqiWord, alerts: alerts, sky: sky, icon: icon, day: day,
-    PRESS: PRESS, PRESS_F: PRESS_F, TOPIC: TOPIC, TONE: TONE, esc: esc, norm: norm, ndate: ndate, fmtN: fmtN, where: where, headline: headline, label: label, laneGroups: laneGroups, laneHead: laneHead, flag: flag, matches: matches, nearest: nearest, support: support, relayData: relayData, TIES: TIES, TIE_SHORT: TIE_SHORT, ties: ties, tieOf: tieOf, setTies: setTies, myCode: myCode, saveCode: saveCode, openCode: openCode, standWith: standWith, stepBack: stepBack, standers: standers, backProject: backProject, wireBacking: wireBacking, backed: backed, mapBackgrounds: mapBackgrounds };
+    activity: activity, addActivity: addActivity, activityStatus: activityStatus,
+    PRESS: PRESS, PRESS_F: PRESS_F, TOPIC: TOPIC, TONE: TONE, KIND_OBS: KIND_OBS, esc: esc, norm: norm, ndate: ndate, fmtN: fmtN, where: where, headline: headline, label: label, laneGroups: laneGroups, laneHead: laneHead, flag: flag, matches: matches, nearest: nearest, support: support, relayData: relayData, TIES: TIES, TIE_SHORT: TIE_SHORT, ties: ties, tieOf: tieOf, setTies: setTies, myCode: myCode, saveCode: saveCode, openCode: openCode, standWith: standWith, stepBack: stepBack, standers: standers, backProject: backProject, wireBacking: wireBacking, backed: backed, mapBackgrounds: mapBackgrounds };
 })();

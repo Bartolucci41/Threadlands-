@@ -78,7 +78,9 @@ async function observation(b, request, env, origin) {
   times.push(now); recent.set('o' + ip, times);
   const id = String(9999999999999 - now).padStart(13, '0') + '-' + Math.random().toString(36).slice(2, 8);
   await env.SUPPORT.put('oq:' + id, JSON.stringify(Object.assign({ id, at: new Date(now).toISOString() }, o)), { expirationTtl: 60 * 60 * 24 * 90, metadata: { place: o.place } });
-  return reply({ ok: true }, 201, origin);
+  // The id goes back to whoever sent it: it's the only reliable way they can later tell this note apart from
+  // every other one about the same place, once (if) it's published.
+  return reply({ ok: true, id }, 201, origin);
 }
 async function notesInbox(request, env, origin) {
   if (!inboxOk(request, env)) return reply({ error: 'Wrong inbox key.' }, 401, origin);
@@ -101,6 +103,9 @@ async function noteReview(b, request, env, origin) {
     source_url: e.source_url === undefined ? item.source_url : url(e.source_url),
     lat: Math.round(item.lat * k) / k, lng: Math.round(item.lng * k) / k, precision_m: dp === 4 ? 10 : dp === 3 ? 100 : 1000,
     review: b.review === 'corroborated' ? 'corroborated' : 'checked',
+    // Carries the original submission id through to the public record, so the device that sent it can match its
+    // own saved copy to this published one exactly -- never by guessing from similar text and a nearby time.
+    source_id: item.id,
   };
   if (!pub.text) return reply({ error: 'The note is empty.' }, 400, origin);
   const r = await fetch(`https://api.github.com/repos/${env.REPO || 'Bartolucci41/Threadlands-'}/dispatches`, {

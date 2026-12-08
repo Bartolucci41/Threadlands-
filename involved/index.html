@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Nunito:wght@700&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="../assets/site.css?v=112">
+<link rel="stylesheet" href="../assets/site.css?v=113">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
 <script src="../assets/i18n.js?v=5" defer></script>
 <script src="../assets/feedback.js?v=1" defer></script>
@@ -36,7 +36,7 @@
 </header>
 <script>(function(){var n=document.querySelector('.topnav');if(!n)return;function f(){n.classList.toggle('at-end',n.scrollLeft+n.clientWidth>=n.scrollWidth-4);}n.addEventListener('scroll',f,{passive:true});window.addEventListener('resize',f);f();})();</script>
 <main class="wrap">
-<script src="../assets/public.js?v=11"></script>
+<script src="../assets/public.js?v=12"></script>
   <header class="page-head inv-head">
     <p class="page-kicker">Get involved</p>
     <h1>Take action in a place you care about.</h1>
@@ -81,6 +81,15 @@
       <p class="mp-empty-h">No places saved yet.</p>
       <p>Search for a place above, or follow one of these to see its warnings, news and projects here:</p>
       <div class="mp-pop" id="mp-pop"></div>
+    </div>
+  </section>
+
+  <section class="sect inv-activity" id="activity" aria-labelledby="activity-h">
+    <div class="sect-top"><div><h2 id="activity-h" tabindex="-1">Your activity</h2><p>Notes you&rsquo;ve added to a place&rsquo;s map, saved on this device. It won&rsquo;t sync to another device or browser, and it can be lost if this browser&rsquo;s data is cleared.</p></div></div>
+    <ol class="act-list" id="act-list"></ol>
+    <div class="act-empty" id="act-empty" hidden>
+      <p class="act-empty-h">No activity yet.</p>
+      <p>When you add something you&rsquo;ve noticed on a place&rsquo;s map, it shows up here while it waits for review.</p>
     </div>
   </section>
 
@@ -225,6 +234,20 @@
   $('#mp-grid').addEventListener('change', function (e) { var sel = e.target.closest('[data-tie]'); if (!sel) return; if (sel.value) T.standWith(sel.dataset.tie, sel.value); else T.stepBack(sel.dataset.tie); sel.parentNode.classList.toggle('on', !!sel.value); });
   $('#mp-pop').addEventListener('click', function (e) { var b = e.target.closest('[data-add]'); if (b) add(b.dataset.add); });
 
+  // ---- Your activity: notes sent from this device, kept separate from Your places -- someone who contributes
+  // without following anywhere should never have their activity hide behind "No places saved yet".
+  function renderActivity(published) {
+    var items = T.activity().slice().reverse();
+    $('#act-empty').hidden = items.length > 0;
+    $('#act-list').innerHTML = items.map(function (it) {
+      var st = T.activityStatus(it, published), nm = (D && D.lib[it.place] && D.lib[it.place].name) || it.place;
+      return '<li class="act-item act-' + st.state + '"><span class="act-kind">' + esc(T.KIND_OBS[it.kind] || 'Note') + '</span>' +
+        '<p class="act-text">' + esc(it.text) + '</p>' +
+        '<p class="act-m"><a href="../place/#' + esc(it.place) + '">' + esc(nm) + '</a>' + (it.sent ? ' · ' + esc(it.sent) : '') + '</p>' +
+        '<span class="act-status">' + (st.state === 'published' ? 'Published' : 'Submitted — no public update yet') + '</span></li>';
+    }).join('');
+  }
+
   // ---- Where? Find a place, then see what you can do there (searching does not follow it)
   var STW = { proposed: 'Proposed', approved: 'Approved', underway: 'Under way' }, OPENS = { proposed: 0, approved: 1, underway: 2 };
   function pjLink(p) { return '../place/?pj=' + encodeURIComponent(p.id) + '#' + esc(p.place); }
@@ -303,6 +326,8 @@
 
   T.all().then(function (d) {
     D = d; cards();
+    renderActivity([]);
+    if (T.activity().length) T.data('observations').then(function (o) { renderActivity(o.observations || []); }).catch(function () { /* stays "no public update yet" */ });
     var want = new URLSearchParams(location.search).get('place'); if (want && d.lib[want]) showHere(want);
     var names = {}, ccs = {}; d.list.forEach(function (e) { names[e.slug] = e.name; ccs[e.slug] = e.cc; });
     var mine = T.follows().filter(function (s) { return d.lib[s]; });
