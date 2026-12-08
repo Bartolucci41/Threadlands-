@@ -876,7 +876,7 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
   .hm-cap { padding: 14px 18px 16px; color: #24302D; }
   .hm-kick { margin: 0 0 4px; font: 700 0.72rem var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: #3C6B62; }
   .hm-h { margin: 0 0 10px; font: 700 1.05rem/1.35 var(--font-display); color: #123B38; }
-  .hm-go { font-weight: 600; font-size: 0.95rem; color: #1F6B5C !important; }
+  .hm-go { display: inline-block; font: 700 1.15rem var(--font-display); color: #123B38 !important; }
   .mp-sub { margin: 16px 0 8px; font-size: 1.08rem; line-height: 1.55; color: #cfe0da; max-width: 52ch; }
   .mp-status { margin: 2px 0 20px; font-size: 0.92rem; line-height: 1.5; color: #a9c7bf; max-width: 50ch; }
   .mp-status-tag { font-weight: 700; color: #8fd3bf; }
@@ -1487,7 +1487,7 @@ def head(base, title, desc):
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             f'<title>{title}</title>\n<meta name="description" content="{desc}">\n'
             f'<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n'
-            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=119">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + (f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' if DATA_URL else '') + ANALYTICS + '</head>\n<body>\n')
+            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=120">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + (f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' if DATA_URL else '') + ANALYTICS + '</head>\n<body>\n')
 
 
 def nav(base, here):
