@@ -2,7 +2,7 @@
 <!-- description: A civic climate map. See what’s happening where you live, pin what you notice, and explore what could change. -->
 
 <main class="wrap">
-<script src="{B}assets/public.js?v=12"></script>
+<script src="{B}assets/public.js?v=13"></script>
   <section class="mp-hero bleed band-deep" aria-labelledby="mp-h">
     <div class="mp-hero-in">
     <div class="mp-hero-txt">
@@ -190,32 +190,22 @@
       $('#mp-mine-txt').textContent = 'Following ' + shown.join(', ') + (extra > 0 ? ', and ' + extra + (extra === 1 ? ' more place' : ' more places') : '') + '.';
       $('#mp-mine').hidden = false;
     }
-    // The lead story's visual: a simple, topic-colored illustration (never the raw satellite map \u2014 that read as
-    // the specific event, not Threadlands' standing screen, and was often too small/busy to actually read).
-    // The map stays one click away: the "why it matters" box below already links to it ("See it on the map").
-    var ART = {
-      flood: ['nw2-art-flood', 'Flood screening'], water: ['nw2-art-flood', 'Flood screening'],
-      heat: ['nw2-art-heat', 'Surface heat'], greening: ['nw2-art-green', 'Green space'],
-      drought: ['nw2-art-drought', 'Drought'], fire: ['nw2-art-fire', 'Fire']
-    };
-    function leadArt(it) {
-      var a = ART[it.topic]; if (!a) return '';
-      return '<span class="nw2-art ' + a[0] + '"><span class="nw2-art-shape"></span><span class="nw2-chip">' + esc(a[1]) + '</span></span>';
-    }
+    // The lead story carries no picture: a generic topic chip (a flood-colored icon reading "Flood screening"
+    // under any flood headline, Bangkok or not) didn't tell the specific story, and there's no real per-story
+    // image ready to use instead. The tinted panel and larger type carry the lead now; the map is one tap
+    // away either way, from the "why it matters" box's "See it on the map" link.
     // Across the world: an editorial dashboard — one lead story, a few supporting cards, filterable by status
     var top = d.news.top || [];
     if (top.length) {
       var OPEN = {}, COMPACT = 3;
-      // One featured story up top (with a simple topic visual, not the raw map), then the rest in three
-      // full-width editorial lanes, each its own color-led button with a count, and its own independent
-      // "Show all / Show fewer" -- a short lane just ends; it never leaves a blank gap beside a longer one.
+      // One featured story up top, then the rest in three full-width editorial lanes, each its own color-led
+      // button with a count, and its own independent "Show all / Show fewer" -- a short lane just ends; it
+      // never leaves a blank gap beside a longer one.
       function render() {
         var lead = top[0], rest = top.slice(1), groups = T.laneGroups(rest);
         $('#news-empty').hidden = top.length > 0;
         $('#news-lead').hidden = !lead;
         $('#news-lead').innerHTML = lead ? T.headline(lead, names, ccs) : '';
-        var l0 = $('#news-lead .nw2');
-        if (l0) { var art = leadArt(lead); if (art) l0.insertAdjacentHTML('afterbegin', art); }
         $('#news-lanes').innerHTML = groups.map(function (g) {
           var open = OPEN[g.key], shown = open ? g.items : g.items.slice(0, COMPACT);
           var more = g.items.length > COMPACT ? '<button type="button" class="linkbtn nw2-lane-more" data-lane="' + g.key + '">' +

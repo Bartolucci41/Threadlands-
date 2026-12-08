@@ -940,46 +940,41 @@ html[dir="rtl"] .st-bom th:nth-child(n+2), html[dir="rtl"] .st-bom td:nth-child(
   .nw2-lane.lb-now .nw2-lane-btn { background: #A04A28; } .nw2-lane.lb-now .nw2-lane-more { color: #A04A28; }
   .nw2-lane.lb-decide .nw2-lane-btn { background: #5B4B8A; } .nw2-lane.lb-decide .nw2-lane-more { color: #5B4B8A; }
   .nw2-lane.lb-progress .nw2-lane-btn { background: var(--accent); } .nw2-lane.lb-progress .nw2-lane-more { color: var(--accent); }
-  /* Open rows, not cards: a rule between stories and one small color accent per lane, instead of a white box each */
+  /* Open rows, not cards: a rule between stories and one small color accent per lane, instead of a white box each.
+     flex: 0 0 auto overrides the base .nw2 rule's flex-basis below -- without it, a column flex list stretches
+     every short row to fill the lane's height, leaving a tall blank field under a one-line headline. */
   .nw2-lane .nw2-list { margin-top: 16px; display: flex; flex-direction: column; }
-  .nw2-lane .nw2 { padding: 18px 0 18px 16px; margin: 0; border: 0; border-bottom: 1px solid var(--line); border-left: 4px solid transparent; border-radius: 0; background: none; gap: 5px; }
+  .nw2-lane .nw2 { flex: 0 0 auto; padding: 15px 0 15px 16px; margin: 0; border: 0; border-bottom: 1px solid var(--line); border-left: 4px solid transparent; border-radius: 0; background: none; gap: 4px 20px; }
   .nw2-lane.lb-now .nw2 { border-left-color: #A04A28; } .nw2-lane.lb-decide .nw2 { border-left-color: #5B4B8A; } .nw2-lane.lb-progress .nw2 { border-left-color: var(--accent); }
-  .nw2.nw2-compact { gap: 5px; }
+  .nw2.nw2-compact { gap: 4px; }
   .nw2-compact .nw2-tag { font-size: 0.8rem; }
   .nw2-compact .nw2-hd { font-size: 1.12rem; line-height: 1.3; }
+  .nw2-compact .nw2-dk { font-size: 0.86rem; margin-top: 1px; }
   .nw2-compact .nw2-m { font-size: 0.86rem; }
+  /* Full width, not a tall card: the headline (and its deck, when the headline has one) sits on the left, the
+     place/source/date on the right -- so a short, one-line story takes a short row instead of being stretched
+     to match a longer one next to it. */
+  @media (min-width: 640px) {
+    .nw2-lane .nw2 { grid-template-columns: minmax(0, 1fr) auto; column-gap: 20px; align-items: start; }
+    .nw2-lane .nw2 .nw2-tag, .nw2-lane .nw2 .nw2-h { grid-column: 1; }
+    .nw2-lane .nw2 .nw2-m { grid-column: 2; grid-row: 1 / -1; align-self: center; text-align: right; white-space: nowrap; padding-left: 12px; }
+  }
   /* The lead story stays the one distinct panel -- tinted by its own status color instead of a plain white card,
-     so it reads as part of the page rather than a dropped-in UI component. */
-  .gazette .nw2-grid .nw2 { padding: 22px; margin: 0; border: 0; border-radius: 14px; gap: 10px; }
+     so it reads as part of the page rather than a dropped-in UI component. No picture: a generic topic chip read
+     as decoration standing in for the story, not the story itself, so the panel's own color and larger type carry
+     it alone now, with nothing else competing for the space. */
+  .gazette .nw2-grid .nw2 { padding: 22px; margin: 0; border: 0; border-radius: 14px; gap: 10px; max-width: 42rem; }
   .gazette .nw2-grid .nw2.lb-now { background: #F2E2D9; } .gazette .nw2-grid .nw2.lb-decide { background: #E6E1F0; } .gazette .nw2-grid .nw2.lb-progress { background: #DCEAE5; }
   .gazette .nw2-h { display: grid; gap: 8px; color: var(--ink); text-decoration: none; } .gazette .nw2-h:hover .nw2-hd { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
   .nw2-kick { font: 600 0.78rem var(--font-body); color: var(--accent); }
   .nw2-hd { font: 750 1.22rem/1.18 var(--font-display); letter-spacing: -0.008em; }
   .nw2-dk { font: 400 0.9rem/1.42 var(--font-body); color: var(--ink2); }
-  .gazette .nw2-grid .nw2 .nw2-why { background: rgba(255,255,255,.6); }
-  .gazette .nw2-grid .nw2:first-child .nw2-hd { font-size: 1.95rem; line-height: 1.1; }
-  .gazette .nw2-grid .nw2:first-child .nw2-dk { font-size: 1.05rem; }
-  /* The lead story's visual: a simple, topic-colored illustration (never the raw satellite composite, which read
-     as too small and too busy to actually tell what it showed). The real map stays one click away, in the
-     "why it matters" box's own link, so it's never mistaken for a map of this specific event. */
-  .nw2-art { position: relative; display: block; border-radius: 10px; overflow: hidden; min-height: 220px; }
-  .nw2-art-flood { background: linear-gradient(175deg, #1B4F72, #2874A6 55%, #85C1E9 100%); }
-  .nw2-art-flood .nw2-art-shape { position: absolute; left: -10%; bottom: 10%; width: 120%; height: 30%; background: #154360; opacity: .55; transform: rotate(-8deg); border-radius: 50%; }
-  .nw2-art-heat { background: linear-gradient(175deg, #7A1F0A, #C4341E 55%, #F28C28 100%); }
-  .nw2-art-heat .nw2-art-shape { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 55% at 50% 60%, rgba(255,222,128,.85) 0%, transparent 70%); }
-  .nw2-art-green { background: linear-gradient(175deg, #1F4A2E, #4F8A5B 55%, #A9C46A 100%); }
-  .nw2-art-green .nw2-art-shape { position: absolute; left: 10%; bottom: -10%; width: 80%; height: 60%; background: #2E5E3A; opacity: .5; border-radius: 50% 50% 0 0; }
-  .nw2-art-drought { background: linear-gradient(175deg, #7A5A2A, #C9A227 55%, #E3CE8A 100%); }
-  .nw2-art-drought .nw2-art-shape { position: absolute; inset: 0; background: repeating-linear-gradient(115deg, rgba(0,0,0,.08) 0 2px, transparent 2px 22px); }
-  .nw2-art-fire { background: linear-gradient(175deg, #5C1A0A, #A32D2D 55%, #E89A3C 100%); }
-  .nw2-art-fire .nw2-art-shape { position: absolute; inset: 0; background: radial-gradient(ellipse 50% 60% at 50% 100%, rgba(255,180,90,.8) 0%, transparent 70%); }
-  .nw2-art .nw2-chip { position: absolute; left: 14px; top: 14px; }
-  @media (min-width: 760px) {
-    .gazette .nw2-grid .nw2:first-child { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-auto-rows: min-content; gap: 8px 26px; }
-    .gazette .nw2-grid .nw2:first-child .nw2-art { grid-column: 1; grid-row: 1 / -1; margin: 0; align-self: stretch; height: 100%; }
-    .gazette .nw2-grid .nw2:first-child .nw2-tag, .gazette .nw2-grid .nw2:first-child .nw2-h, .gazette .nw2-grid .nw2:first-child .nw2-why, .gazette .nw2-grid .nw2:first-child .nw2-m { grid-column: 2; align-self: start; }
-  }
-  @media (max-width: 560px) { .gazette .nw2-grid .nw2:first-child .nw2-hd { font-size: 1.45rem; } }
+  /* Inside the tinted lead panel, "why it matters" reads as the panel's own text, not a card dropped on top of it:
+     no fill or radius of its own, just a hairline rule to separate it from the headline above. */
+  .gazette .nw2-grid .nw2 .nw2-why { background: none; padding: 10px 0 0; margin-top: 10px; border-radius: 0; border-top: 1px solid rgba(0,0,0,.1); }
+  .gazette .nw2-grid .nw2:first-child .nw2-hd { font-size: 1.7rem; line-height: 1.16; }
+  .gazette .nw2-grid .nw2:first-child .nw2-dk { font-size: 1rem; }
+  @media (max-width: 560px) { .gazette .nw2-grid .nw2:first-child .nw2-hd { font-size: 1.4rem; } }
   .nw2-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 20px; }
   .nw2-filters button { font: 600 0.82rem var(--font-body); padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink2); cursor: pointer; }
   .nw2-filters button:hover { border-color: var(--ink2); color: var(--ink); }
@@ -1480,7 +1475,7 @@ def head(base, title, desc):
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             f'<title>{title}</title>\n<meta name="description" content="{desc}">\n'
             f'<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n'
-            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=113">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + (f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' if DATA_URL else '') + ANALYTICS + '</head>\n<body>\n')
+            + FONTS + f'<link rel="stylesheet" href="{base}assets/site.css?v=115">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">\n' + APP(base) + (f'<script>window.TL_DATA = "{DATA_URL}";</script>\n' if DATA_URL else '') + ANALYTICS + '</head>\n<body>\n')
 
 
 def nav(base, here):

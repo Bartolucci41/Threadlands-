@@ -164,7 +164,9 @@
     opts = opts || {}; var L = label(it), h = splitHead(it.title), sl = it.place || slug;
     var tag = opts.tag === false ? '' : '<span class="nw2-tag">' + (opts.compact ? '' : '<b>' + L[1] + '</b>') + (TOPIC[it.topic] ? (opts.compact ? '' : ' · ') + TOPIC[it.topic] : '') + '</span>';
     return '<li class="nw2 lb-' + L[0] + (opts.compact ? ' nw2-compact' : '') + '">' + tag +
-      '<a class="nw2-h" translate="no" href="' + esc(it.url) + '" target="_blank" rel="noopener">' + (h[0] ? '<span class="nw2-kick">' + esc(h[0]) + '</span>' : '') + '<span class="nw2-hd">' + esc(h[1]) + '</span>' + (h[2] && !opts.compact ? '<span class="nw2-dk">' + esc(h[2]) + '</span>' : '') + '</a>' +
+      // The deck shows whenever the headline naturally splits into one: a lane row should never be just a bare
+      // title with nothing under it but the source line.
+      '<a class="nw2-h" translate="no" href="' + esc(it.url) + '" target="_blank" rel="noopener">' + (h[0] ? '<span class="nw2-kick">' + esc(h[0]) + '</span>' : '') + '<span class="nw2-hd">' + esc(h[1]) + '</span>' + (h[2] ? '<span class="nw2-dk">' + esc(h[2]) + '</span>' : '') + '</a>' +
       (opts.compact ? '' : why(it, sl)) +
       '<span class="nw2-m">' + (names && it.place ? '<a href="' + BASE + 'place/#' + esc(it.place) + '">' + flag(ccs && ccs[it.place]) + esc(names[it.place] || it.place) + '</a> · ' : '') + esc(pub(it.source)) + (it.date ? ' · ' + ndate(it.date) : '') + '</span></li>';
   }
