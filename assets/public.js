@@ -198,12 +198,14 @@
   // "Back this project": counts come from the Threadlands relay; this device remembers what it backed
   // Map backgrounds, the same three everywhere: Streets (default), Satellite, Terrain. They change the backdrop only;
   // Threadlands' heat, water, land and project layers draw on top and the scores don't change.
-  var ESRI_KEY = 'AAPTaocneTrJayeMxPQ9Sg5fUdw..O1VrUkUA0lfRD0N6gwf52PmxyLiPrNNyJ-5w5JgY1-4tQHO8XN13FgFY3diYhkzKcdfa76L6G6wzBN0EmY5e96evsF59JucvA6itv1Ny7COxNQ52H6h6WOrUi9LuwMYmGPKgT_PH4swdHd6p6uz0guauG5P';
   function mapBackgrounds(L, map) {
     var OSMA = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
     var B = {
       Streets: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: OSMA }),
-      Satellite: L.tileLayer('https://static-map-tiles-api.arcgis.com/arcgis/rest/services/static-basemap-tiles-service/v1/arcgis/imagery/labels/static/tile/{z}/{y}/{x}?token=' + ESRI_KEY, { maxZoom: 19, tileSize: 512, zoomOffset: -1, attribution: 'Imagery: <a href="https://www.esri.com">Esri</a>, Maxar, Earthstar Geographics' }),
+      // The classic, free, no-key Esri World Imagery service: the token-gated "static-basemap-tiles-service" API this
+      // used before expires its keys periodically, which is also a paid-service dependency the project's own rule
+      // against paid services (see the roadmap) rules out anyway.
+      Satellite: L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Imagery: <a href="https://www.esri.com">Esri</a>, Maxar, Earthstar Geographics' }),
       Terrain: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17, subdomains: 'abc', attribution: 'Map data ' + OSMA + ', SRTM &middot; style &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)' })
     };
     var keyOf = { Streets: 'streets', Satellite: 'satellite', Terrain: 'terrain' }, saved = null;
